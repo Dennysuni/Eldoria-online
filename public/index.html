@@ -2226,6 +2226,7 @@ function carregar(){
 // ----- entrar numa hunt, nascer e renascer monstros -----
 function entrar(i,silencio){
   if(S.lvl<HUNTS[i].min)return;
+  if(S.local==='cidade'||typeof S.refu!=='number')S.refu=0;   // refúgio: o contador zera ao sair da cidade para a hunt
   S.hunt=i;S.local='hunt';mons=[];hero.alvo=null;hero.desc=false;hero.x=100;hero.y=200;
   montarBg(H_().bioma);if(window.montar)montar();
   for(let k=0;k<NMON;k++)spawn();
@@ -2486,12 +2487,22 @@ function cair(){
   const perda=Math.floor(S.gold*.1);S.gold-=perda;S.hp=Math.max(1,Math.ceil(maxhp()/2));
   hero.x=camp.x;hero.y=camp.y;mons.forEach(m=>{m.x=m.hx;m.y=m.hy;m.hpa=m.hp;m.dest=null;m.morto=false});hero.alvo=null;hero.desc=true;S.buf.sg=0;S.buf.sw=0;
   log('☠️ Você caiu! Acorda na fogueira com metade dos PV e perde '+perda+' de ouro.');
+  if(!refugioOk()){hero.desc=false;if(S.bot){S.bot=false;log('⛺ O refúgio está esgotado: o bot foi desligado. Volte à cidade, compre poções e entre na hunt de novo.')}}
 }
+const REFU_MAX=10;   // usos do refúgio por ida à hunt (a hunt 1, de iniciante, é ilimitada)
+const refuIlim=()=>S.hunt===0;
+const refuRest=()=>refuIlim()?Infinity:Math.max(0,REFU_MAX-(S.refu||0));
+const refugioOk=()=>refuRest()>0;
 function restaurarNoRefugio(){
   restaurar();hero.desc=false;hero.rt=0;
   log('🏕️ Descanso completo: PV'+(cls().cast?', magias':'')+' e habilidades restaurados.');
+  if(!refuIlim()){S.refu=(S.refu||0)+1;const r=refuRest();
+    if(r>0)log('🏕️ Refúgio usado: '+S.refu+'/'+REFU_MAX+(r<=3?' — restam só '+r+'!':'.'));
+    else log('⛺ O refúgio se esgotou ('+REFU_MAX+'/'+REFU_MAX+'). Daqui em diante só poções salvam você: compre mais na cidade e volte à hunt para zerar o contador.')}
+  hud()
 }
 function precisaDescanso(){
+  if(!refugioOk())return false;
   if(S.hp<=maxhp()*.3)return true;
   const tot=slotsTot().reduce((a,b)=>a+b,0);
   return(S.classe==='mago'||S.classe==='clerigo')&&tot>=4&&S.sl.every(x=>x===0);
@@ -2516,18 +2527,19 @@ function tick(dt){
   hero.cd-=dt;hero.mov=false;hero.cast=Math.max(0,hero.cast-dt);const hpmax=maxhp();
   if(S.bot){
     hero.pcd=Math.max(0,(hero.pcd||0)-dt);
-    if(S.hp<=hpmax*.6&&hero.pcd<=0&&dist(hero,camp)>=SAFE&&melhorPocao()){beber();hero.pcd=2}
+    if(S.hp<=hpmax*.6&&hero.pcd<=0&&(dist(hero,camp)>=SAFE||!refugioOk())&&melhorPocao()){beber();hero.pcd=2}
+    if(!refugioOk()&&S.hp<=hpmax*.3&&!melhorPocao()){S.bot=false;hero.alvo=null;log('⛺ Sem refúgio e sem poções: o bot foi desligado para proteger você. Volte à cidade e compre poções.')}
     if(!hero.desc&&precisaDescanso())hero.desc=true;
   }
   if(!mons.includes(hero.alvo)||hero.alvo.morto)hero.alvo=null;
   if(S.bot&&!hero.alvo&&!hero.desc)
     hero.alvo=mons.filter(m=>!m.morto).reduce((a,m)=>!a||dist(m,hero)<dist(a,hero)?m:a,null);
   const seguro=dist(hero,camp)<SAFE;
-  if(seguro)S.hp=Math.min(hpmax,S.hp+hpmax*.12*dt);
+  if(seguro&&refugioOk())S.hp=Math.min(hpmax,S.hp+hpmax*.12*dt);
   const alcance=(S.classe==='mago'||S.classe==='clerigo')?72:30;
   if(hero.desc){
     if(dist(hero,camp)>10)mover(hero,camp.x,camp.y,100,dt);
-    if(seguro){hero.rt+=dt;if(S.hp>=hpmax&&hero.rt>=2.5)restaurarNoRefugio()}else hero.rt=0;
+    if(!refugioOk()){hero.desc=false}else if(seguro){hero.rt+=dt;if(S.hp>=hpmax&&hero.rt>=2.5)restaurarNoRefugio()}else hero.rt=0;
   }else if(hero.alvo){
     const m=hero.alvo,dd=dist(m,hero);
     if(dd>alcance)mover(hero,m.x,m.y,95,dt);
@@ -7283,7 +7295,7 @@ function hud(){
   const base=XPT[S.lvl-1];
   $('xptxt').textContent=prox?'XP '+S.xp+'/'+prox:'XP '+S.xp+' (nível máximo)';
   $('xpb').style.width=prox?((S.xp-base)/(prox-base)*100)+'%':'100%';
-  $('inv').textContent='💰 '+S.gold+' po   🧪 '+(S.inv.cura+S.inv.maior+S.inv.superior+S.inv.suprema)+' poções';
+  $('inv').textContent='💰 '+S.gold+' po   🧪 '+(S.inv.cura+S.inv.maior+S.inv.superior+S.inv.suprema)+' poções'+(S.local==='hunt'&&!refuIlim()?'   🏕️ '+refuRest()+'/'+REFU_MAX:'');
   const w=statsArma(),dano=w.q?w.q+'d'+w.f+sg(w.m):String(w.m);
   $('der').innerHTML=(racaInfo()?'<b>'+racaInfo().ic+' '+racaInfo().n+'</b> · '+racaInfo().tr.map(t=>t[0]).join(', ')+'<br>':'')+'Proficiência +'+prof(S.lvl)+' · Ataque '+sg(w.b)+' ('+w.n+(w.pf===false?', sem proficiência: sem bônus de ataque e mais lento':'')+') · Dano '+dano+(critMin()<20?' · Crítico '+critMin()+'–20':'')+(cls().cast?'<br>CD de magia '+dcMagia()+' · Ataque de magia '+sg(bonusMagia()):'')+'<br>Iniciativa '+sg(mod(S.A.DES))+' · Salvaguardas: '+cls().sv.map(k=>k+' '+sg(bonusSalva(k))).join(', ');
   $('bot').textContent='🤖 Bot: '+(S.bot?'LIGADO':'DESLIGADO');$('bot').className=S.bot?'':'off';
