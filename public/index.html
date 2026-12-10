@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Eldória Online</title>
-<meta name="claude:search" content="Eldória IDLE, RPG idle de fantasia no navegador baseado nas regras de Dungeons & Dragons 5e: crie Guerreiro, Paladino, Mago ou Clérigo com compra de pontos, cace monstros do SRD automaticamente e suba até o nível 20.">
+<meta name="claude:search" content="Eldória IDLE, RPG idle de fantasia no navegador baseado nas regras de Dungeons & Dragons 5e: crie Guerreiro, Paladino, Mago ou Clérigo com compra de pontos, cace monstros do SRD automaticamente e suba até o nível 20. Na Cidade do Dragão há taverna, mercado, leilão e a Estalagem da Meia Caneca, com caldeirão compartilhado, contratos diários, quartos, queda de braço e mural de recados.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4efe6;--card:#fff;--tx:#2b2118;--mut:#7d6e5e;--bd:#dccfbb;--ac:#b5472a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -193,6 +193,13 @@ main{max-width:1560px!important;padding:10px 16px!important}
 #recomp .rc.lend{border-color:#e0b020;background:linear-gradient(180deg,#4a3516,#2a1c0b)}
 #recomp .rc.hoje{border:2px solid #ffe08a;box-shadow:0 0 12px rgba(255,200,80,.55)}
 #recomp .rc.hoje.pronto{animation:rpulse 1.2s infinite}
+#recomp .rc.marco{border-color:#7fb8ff;box-shadow:inset 0 0 8px rgba(127,184,255,.25)}
+#recomp .rc.rep{cursor:pointer;opacity:1!important;filter:none!important;border:2px dashed #7be08a;animation:rpulse 1.6s infinite}
+#recomp .rmarco{margin-top:8px;font-size:12px;color:#d9c595;line-height:1.5}#recomp .rmarco b{color:#ffe08a}#recomp .rmarco small{color:#a8946b}
+#recomp #rres:not(:disabled){animation:rpulse 1.2s infinite}
+#recomp .rbau{text-align:center;height:62px;overflow:hidden}#recomp .rbau span{display:inline-block;font-size:46px;animation:rbau 1.1s ease-out both}
+@keyframes rbau{0%{transform:translateY(8px) scale(.6) rotate(-8deg)}25%{transform:translateY(0) scale(1) rotate(8deg)}40%{transform:rotate(-8deg)}55%{transform:rotate(7deg)}70%{transform:scale(1.35);filter:drop-shadow(0 0 18px #ffd24d)}100%{transform:scale(1.15);filter:drop-shadow(0 0 10px #ffd24d)}}
+#menu .tab.quase{border-color:rgba(255,224,138,.5);box-shadow:0 0 10px rgba(255,200,80,.35);animation:rpulse 2s infinite}
 @keyframes rpulse{50%{box-shadow:0 0 20px rgba(255,220,120,.95)}}
 #recomp .rmsg{margin-top:10px;padding:10px;border:1px solid #ffe08a;border-radius:10px;background:rgba(230,184,76,.12);font-size:13px;line-height:1.5}
 #recomp .rnota{margin-top:8px;font-size:10px;color:#a8946b;line-height:1.4}
@@ -215,6 +222,12 @@ main{max-width:1560px!important;padding:10px 16px!important}
 #passe .pz-ban span{font-size:12px;color:#d9c595;letter-spacing:3px}
 #passe .pz-nv{text-align:center;min-width:92px;padding:8px 10px;border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;border:2px solid #ffe08a;background:rgba(0,0,0,.4);box-shadow:0 0 14px rgba(255,200,80,.4)}
 #passe .pz-nv b{font-size:28px;line-height:1}#passe .pz-nv span{font-size:10px;letter-spacing:0;color:#d9c595}
+#passe .pz-ms{margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.28);border:1px solid #5a4125}
+#passe .pz-mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}#passe .pz-mh small{font-size:10px;color:#a8946b}
+#passe .pz-mi{display:grid;grid-template-columns:minmax(150px,1.4fr) 1fr auto;gap:10px;align-items:center;padding:3px 0;font-size:12px}
+#passe .pz-mi.ok{opacity:.6}#passe .pz-mb{height:7px;border-radius:5px;background:#140d07;border:1px solid #5a4125;overflow:hidden}#passe .pz-mb i{display:block;height:100%;background:linear-gradient(90deg,#c98f27,#ffe08a)}
+#passe .pz-mp{font-size:11px;color:#d9c595;white-space:nowrap}#passe .pz-mp b{color:#ffe08a}#passe .pz-lim{margin-top:4px;font-size:10px;color:#a8946b}#passe .pz-lim b{color:#d9c595}
+#perfil .pf-cos{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12px}#perfil .pf-cos select{margin-left:4px}
 #passe .pz-tabs{display:flex;gap:6px;margin:12px 0 8px}
 #passe .pz-tabs button{margin:0;padding:6px 20px;border-radius:99px;border:1px solid #8c6a30;background:rgba(0,0,0,.3);color:#d9c595;font-weight:700;font-size:12px;cursor:pointer}
 #passe .pz-tabs button.on{background:linear-gradient(180deg,#ffe49a,#c98f27);color:#2a1a08;border-color:#ffe08a;box-shadow:0 0 10px rgba(255,200,80,.4)}
@@ -373,36 +386,36 @@ h1{text-shadow:0 1px 0 rgba(255,255,255,.4);letter-spacing:.3px}
 
 
 /* ===== tema medieval unificado nos modais (madeira escura + dourado) ===== */
-#loja .shop,#ladino .shop,#leilao .shop,#hunts .shop,#dgov .shop,#dgluta .shop,#esc .shop,#ferr .shop,#raca .shop,#criar .shop,#loja .crt,#ladino .crt,#leilao .crt,#hunts .crt,#dgov .crt,#dgluta .crt,#esc .crt,#ferr .crt,#raca .crt,#criar .crt{--bg:#1f160e;--card:#2a1d13;--tx:#f1e2c0;--mut:#b9a47a;--bd:#6b4f26;--ac:#d9a441;background:linear-gradient(180deg,#2a1d13,#1a120b);color:#f1e2c0;border:2px solid #b8893a;border-radius:16px;box-shadow:0 0 0 2px #3b2a1a,0 16px 50px rgba(0,0,0,.65)}
-#loja .sh-top,#ladino .sh-top,#leilao .sh-top,#hunts .sh-top,#dgov .sh-top,#dgluta .sh-top,#esc .sh-top,#ferr .sh-top,#raca .sh-top,#criar .sh-top{background:linear-gradient(180deg,#4a3420,#34241a);border-bottom:1px solid #6b4f26;color:#ffe08a;text-transform:uppercase;letter-spacing:1.4px}
-#loja .sh-top b,#ladino .sh-top b,#leilao .sh-top b,#hunts .sh-top b,#dgov .sh-top b,#dgluta .sh-top b,#esc .sh-top b,#ferr .sh-top b,#raca .sh-top b,#criar .sh-top b{color:#ffe08a;font-size:15px}
-#loja .sh-top small,#ladino .sh-top small,#leilao .sh-top small,#hunts .sh-top small,#dgov .sh-top small,#dgluta .sh-top small,#esc .sh-top small,#ferr .sh-top small,#raca .sh-top small,#criar .sh-top small{text-transform:none;letter-spacing:.2px;color:#cdbb95;opacity:1}
-#loja .gold,#ladino .gold,#leilao .gold,#hunts .gold,#dgov .gold,#dgluta .gold,#esc .gold,#ferr .gold,#raca .gold,#criar .gold{background:rgba(0,0,0,.35);border:1px solid #8c6a30;color:#ffe08a}
-#loja .x,#ladino .x,#leilao .x,#hunts .x,#dgov .x,#dgluta .x,#esc .x,#ferr .x,#raca .x,#criar .x{background:rgba(0,0,0,.3);color:#f1e2c0;border:1px solid #8c6a30}
-#loja .item,#ladino .item,#leilao .item,#hunts .item,#dgov .item,#dgluta .item,#esc .item,#ferr .item,#raca .item,#criar .item{background:linear-gradient(180deg,#34251a,#25190f);border:1px solid #6b4f26;box-shadow:inset 0 1px 0 rgba(255,235,190,.08)}
-#loja .ico,#ladino .ico,#leilao .ico,#hunts .ico,#dgov .ico,#dgluta .ico,#esc .ico,#ferr .ico,#raca .ico,#criar .ico{background:radial-gradient(circle,rgba(230,184,76,.28),rgba(0,0,0,.25) 75%);border:1px solid #8c6a30}
-#loja .it-t b,#ladino .it-t b,#leilao .it-t b,#hunts .it-t b,#dgov .it-t b,#dgluta .it-t b,#esc .it-t b,#ferr .it-t b,#raca .it-t b,#criar .it-t b{color:#ffe9b0}
-#loja .tag,#ladino .tag,#leilao .tag,#hunts .tag,#dgov .tag,#dgluta .tag,#esc .tag,#ferr .tag,#raca .tag,#criar .tag,#loja .pill,#ladino .pill,#leilao .pill,#hunts .pill,#dgov .pill,#dgluta .pill,#esc .pill,#ferr .pill,#raca .pill,#criar .pill{background:rgba(230,184,76,.14);color:#ffe08a;border:1px solid #6b4f26}
-#loja button,#ladino button,#leilao button,#hunts button,#dgov button,#dgluta button,#esc button,#ferr button,#raca button,#criar button{background:linear-gradient(180deg,#c58a2a,#8f5f1a);color:#fff7e0;border:1px solid #e0b25a;text-shadow:0 1px 0 rgba(0,0,0,.45);box-shadow:inset 0 1px 0 rgba(255,235,190,.3)}
-#loja button.off,#ladino button.off,#leilao button.off,#hunts button.off,#dgov button.off,#dgluta button.off,#esc button.off,#ferr button.off,#raca button.off,#criar button.off{background:linear-gradient(180deg,#4f3d29,#3a2c1d);color:#d9c595;border:1px solid #6b4f26;text-shadow:none;box-shadow:none}
-#loja button:disabled,#ladino button:disabled,#leilao button:disabled,#hunts button:disabled,#dgov button:disabled,#dgluta button:disabled,#esc button:disabled,#ferr button:disabled,#raca button:disabled,#criar button:disabled{filter:grayscale(.6)}
-#loja .x,#ladino .x,#leilao .x,#hunts .x,#dgov .x,#dgluta .x,#esc .x,#ferr .x,#raca .x,#criar .x{text-shadow:none;box-shadow:none}
-#loja .tabs2,#ladino .tabs2,#leilao .tabs2,#hunts .tabs2,#dgov .tabs2,#dgluta .tabs2,#esc .tabs2,#ferr .tabs2,#raca .tabs2,#criar .tabs2{border-bottom:1px solid #5a4125;margin:0 14px;padding:12px 0 0;gap:2px}
-#loja .tabs2 button,#ladino .tabs2 button,#leilao .tabs2 button,#hunts .tabs2 button,#dgov .tabs2 button,#dgluta .tabs2 button,#esc .tabs2 button,#ferr .tabs2 button,#raca .tabs2 button,#criar .tabs2 button{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:#a8946b;font-weight:700;font-size:12px;letter-spacing:.6px;text-transform:uppercase;box-shadow:none;text-shadow:none;margin:0 0 -1px}
-#loja .tabs2 button.on,#ladino .tabs2 button.on,#leilao .tabs2 button.on,#hunts .tabs2 button.on,#dgov .tabs2 button.on,#dgluta .tabs2 button.on,#esc .tabs2 button.on,#ferr .tabs2 button.on,#raca .tabs2 button.on,#criar .tabs2 button.on{color:#ffe08a;border-bottom-color:#ffe08a;background:transparent}
-#loja .sec,#ladino .sec,#leilao .sec,#hunts .sec,#dgov .sec,#dgluta .sec,#esc .sec,#ferr .sec,#raca .sec,#criar .sec{color:#e0b25a}
-#loja input[type=text],#ladino input[type=text],#leilao input[type=text],#hunts input[type=text],#dgov input[type=text],#dgluta input[type=text],#esc input[type=text],#ferr input[type=text],#raca input[type=text],#criar input[type=text],#loja select,#ladino select,#leilao select,#hunts select,#dgov select,#dgluta select,#esc select,#ferr select,#raca select,#criar select,#loja textarea,#ladino textarea,#leilao textarea,#hunts textarea,#dgov textarea,#dgluta textarea,#esc textarea,#ferr textarea,#raca textarea,#criar textarea{background:rgba(0,0,0,.35);color:#f1e2c0;border:1px solid #6b4f26}
-#loja .cls,#ladino .cls,#leilao .cls,#hunts .cls,#dgov .cls,#dgluta .cls,#esc .cls,#ferr .cls,#raca .cls,#criar .cls,#loja .esccard,#ladino .esccard,#leilao .esccard,#hunts .esccard,#dgov .esccard,#dgluta .esccard,#esc .esccard,#ferr .esccard,#raca .esccard,#criar .esccard{background:linear-gradient(180deg,#34251a,#25190f);border:1.5px solid #6b4f26;color:#f1e2c0}
-#loja .cls.on,#ladino .cls.on,#leilao .cls.on,#hunts .cls.on,#dgov .cls.on,#dgluta .cls.on,#esc .cls.on,#ferr .cls.on,#raca .cls.on,#criar .cls.on,#loja .esccard.on,#ladino .esccard.on,#leilao .esccard.on,#hunts .esccard.on,#dgov .esccard.on,#dgluta .esccard.on,#esc .esccard.on,#ferr .esccard.on,#raca .esccard.on,#criar .esccard.on{border-color:#ffe08a;box-shadow:0 0 0 1px rgba(255,224,138,.4),0 0 14px rgba(255,200,80,.2);background:linear-gradient(180deg,#43301d,#2c1e10)}
-#loja .cls b,#ladino .cls b,#leilao .cls b,#hunts .cls b,#dgov .cls b,#dgluta .cls b,#esc .cls b,#ferr .cls b,#raca .cls b,#criar .cls b,#loja .esccard b,#ladino .esccard b,#leilao .esccard b,#hunts .esccard b,#dgov .esccard b,#dgluta .esccard b,#esc .esccard b,#ferr .esccard b,#raca .esccard b,#criar .esccard b{color:#ffe9b0}
-#loja table td,#ladino table td,#leilao table td,#hunts table td,#dgov table td,#dgluta table td,#esc table td,#ferr table td,#raca table td,#criar table td{border-color:#4a3420}
-#loja .mais,#ladino .mais,#leilao .mais,#hunts .mais,#dgov .mais,#dgluta .mais,#esc .mais,#ferr .mais,#raca .mais,#criar .mais{min-width:26px}
-#loja .warn,#ladino .warn,#leilao .warn,#hunts .warn,#dgov .warn,#dgluta .warn,#esc .warn,#ferr .warn,#raca .warn,#criar .warn{color:#ffb35a}
-#loja .lst,#ladino .lst,#leilao .lst,#hunts .lst,#dgov .lst,#dgluta .lst,#esc .lst,#ferr .lst,#raca .lst,#criar .lst{scrollbar-color:#8c6a30 #1a120b}
+#loja .shop,#ladino .shop,#leilao .shop,#estal .shop,#hunts .shop,#dgov .shop,#dgluta .shop,#esc .shop,#ferr .shop,#raca .shop,#criar .shop,#loja .crt,#ladino .crt,#leilao .crt,#estal .crt,#hunts .crt,#dgov .crt,#dgluta .crt,#esc .crt,#ferr .crt,#raca .crt,#criar .crt{--bg:#1f160e;--card:#2a1d13;--tx:#f1e2c0;--mut:#b9a47a;--bd:#6b4f26;--ac:#d9a441;background:linear-gradient(180deg,#2a1d13,#1a120b);color:#f1e2c0;border:2px solid #b8893a;border-radius:16px;box-shadow:0 0 0 2px #3b2a1a,0 16px 50px rgba(0,0,0,.65)}
+#loja .sh-top,#ladino .sh-top,#leilao .sh-top,#estal .sh-top,#hunts .sh-top,#dgov .sh-top,#dgluta .sh-top,#esc .sh-top,#ferr .sh-top,#raca .sh-top,#criar .sh-top{background:linear-gradient(180deg,#4a3420,#34241a);border-bottom:1px solid #6b4f26;color:#ffe08a;text-transform:uppercase;letter-spacing:1.4px}
+#loja .sh-top b,#ladino .sh-top b,#leilao .sh-top b,#estal .sh-top b,#hunts .sh-top b,#dgov .sh-top b,#dgluta .sh-top b,#esc .sh-top b,#ferr .sh-top b,#raca .sh-top b,#criar .sh-top b{color:#ffe08a;font-size:15px}
+#loja .sh-top small,#ladino .sh-top small,#leilao .sh-top small,#estal .sh-top small,#hunts .sh-top small,#dgov .sh-top small,#dgluta .sh-top small,#esc .sh-top small,#ferr .sh-top small,#raca .sh-top small,#criar .sh-top small{text-transform:none;letter-spacing:.2px;color:#cdbb95;opacity:1}
+#loja .gold,#ladino .gold,#leilao .gold,#estal .gold,#hunts .gold,#dgov .gold,#dgluta .gold,#esc .gold,#ferr .gold,#raca .gold,#criar .gold{background:rgba(0,0,0,.35);border:1px solid #8c6a30;color:#ffe08a}
+#loja .x,#ladino .x,#leilao .x,#estal .x,#hunts .x,#dgov .x,#dgluta .x,#esc .x,#ferr .x,#raca .x,#criar .x{background:rgba(0,0,0,.3);color:#f1e2c0;border:1px solid #8c6a30}
+#loja .item,#ladino .item,#leilao .item,#estal .item,#hunts .item,#dgov .item,#dgluta .item,#esc .item,#ferr .item,#raca .item,#criar .item{background:linear-gradient(180deg,#34251a,#25190f);border:1px solid #6b4f26;box-shadow:inset 0 1px 0 rgba(255,235,190,.08)}
+#loja .ico,#ladino .ico,#leilao .ico,#estal .ico,#hunts .ico,#dgov .ico,#dgluta .ico,#esc .ico,#ferr .ico,#raca .ico,#criar .ico{background:radial-gradient(circle,rgba(230,184,76,.28),rgba(0,0,0,.25) 75%);border:1px solid #8c6a30}
+#loja .it-t b,#ladino .it-t b,#leilao .it-t b,#estal .it-t b,#hunts .it-t b,#dgov .it-t b,#dgluta .it-t b,#esc .it-t b,#ferr .it-t b,#raca .it-t b,#criar .it-t b{color:#ffe9b0}
+#loja .tag,#ladino .tag,#leilao .tag,#estal .tag,#hunts .tag,#dgov .tag,#dgluta .tag,#esc .tag,#ferr .tag,#raca .tag,#criar .tag,#loja .pill,#ladino .pill,#leilao .pill,#estal .pill,#hunts .pill,#dgov .pill,#dgluta .pill,#esc .pill,#ferr .pill,#raca .pill,#criar .pill{background:rgba(230,184,76,.14);color:#ffe08a;border:1px solid #6b4f26}
+#loja button,#ladino button,#leilao button,#estal button,#hunts button,#dgov button,#dgluta button,#esc button,#ferr button,#raca button,#criar button{background:linear-gradient(180deg,#c58a2a,#8f5f1a);color:#fff7e0;border:1px solid #e0b25a;text-shadow:0 1px 0 rgba(0,0,0,.45);box-shadow:inset 0 1px 0 rgba(255,235,190,.3)}
+#loja button.off,#ladino button.off,#leilao button.off,#estal button.off,#hunts button.off,#dgov button.off,#dgluta button.off,#esc button.off,#ferr button.off,#raca button.off,#criar button.off{background:linear-gradient(180deg,#4f3d29,#3a2c1d);color:#d9c595;border:1px solid #6b4f26;text-shadow:none;box-shadow:none}
+#loja button:disabled,#ladino button:disabled,#leilao button:disabled,#estal button:disabled,#hunts button:disabled,#dgov button:disabled,#dgluta button:disabled,#esc button:disabled,#ferr button:disabled,#raca button:disabled,#criar button:disabled{filter:grayscale(.6)}
+#loja .x,#ladino .x,#leilao .x,#estal .x,#hunts .x,#dgov .x,#dgluta .x,#esc .x,#ferr .x,#raca .x,#criar .x{text-shadow:none;box-shadow:none}
+#loja .tabs2,#ladino .tabs2,#leilao .tabs2,#estal .tabs2,#hunts .tabs2,#dgov .tabs2,#dgluta .tabs2,#esc .tabs2,#ferr .tabs2,#raca .tabs2,#criar .tabs2{border-bottom:1px solid #5a4125;margin:0 14px;padding:12px 0 0;gap:2px}
+#loja .tabs2 button,#ladino .tabs2 button,#leilao .tabs2 button,#estal .tabs2 button,#hunts .tabs2 button,#dgov .tabs2 button,#dgluta .tabs2 button,#esc .tabs2 button,#ferr .tabs2 button,#raca .tabs2 button,#criar .tabs2 button{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:#a8946b;font-weight:700;font-size:12px;letter-spacing:.6px;text-transform:uppercase;box-shadow:none;text-shadow:none;margin:0 0 -1px}
+#loja .tabs2 button.on,#ladino .tabs2 button.on,#leilao .tabs2 button.on,#estal .tabs2 button.on,#hunts .tabs2 button.on,#dgov .tabs2 button.on,#dgluta .tabs2 button.on,#esc .tabs2 button.on,#ferr .tabs2 button.on,#raca .tabs2 button.on,#criar .tabs2 button.on{color:#ffe08a;border-bottom-color:#ffe08a;background:transparent}
+#loja .sec,#ladino .sec,#leilao .sec,#estal .sec,#hunts .sec,#dgov .sec,#dgluta .sec,#esc .sec,#ferr .sec,#raca .sec,#criar .sec{color:#e0b25a}
+#loja input[type=text],#ladino input[type=text],#leilao input[type=text],#estal input[type=text],#hunts input[type=text],#dgov input[type=text],#dgluta input[type=text],#esc input[type=text],#ferr input[type=text],#raca input[type=text],#criar input[type=text],#loja select,#ladino select,#leilao select,#estal select,#hunts select,#dgov select,#dgluta select,#esc select,#ferr select,#raca select,#criar select,#loja textarea,#ladino textarea,#leilao textarea,#estal textarea,#hunts textarea,#dgov textarea,#dgluta textarea,#esc textarea,#ferr textarea,#raca textarea,#criar textarea{background:rgba(0,0,0,.35);color:#f1e2c0;border:1px solid #6b4f26}
+#loja .cls,#ladino .cls,#leilao .cls,#estal .cls,#hunts .cls,#dgov .cls,#dgluta .cls,#esc .cls,#ferr .cls,#raca .cls,#criar .cls,#loja .esccard,#ladino .esccard,#leilao .esccard,#estal .esccard,#hunts .esccard,#dgov .esccard,#dgluta .esccard,#esc .esccard,#ferr .esccard,#raca .esccard,#criar .esccard{background:linear-gradient(180deg,#34251a,#25190f);border:1.5px solid #6b4f26;color:#f1e2c0}
+#loja .cls.on,#ladino .cls.on,#leilao .cls.on,#estal .cls.on,#hunts .cls.on,#dgov .cls.on,#dgluta .cls.on,#esc .cls.on,#ferr .cls.on,#raca .cls.on,#criar .cls.on,#loja .esccard.on,#ladino .esccard.on,#leilao .esccard.on,#estal .esccard.on,#hunts .esccard.on,#dgov .esccard.on,#dgluta .esccard.on,#esc .esccard.on,#ferr .esccard.on,#raca .esccard.on,#criar .esccard.on{border-color:#ffe08a;box-shadow:0 0 0 1px rgba(255,224,138,.4),0 0 14px rgba(255,200,80,.2);background:linear-gradient(180deg,#43301d,#2c1e10)}
+#loja .cls b,#ladino .cls b,#leilao .cls b,#estal .cls b,#hunts .cls b,#dgov .cls b,#dgluta .cls b,#esc .cls b,#ferr .cls b,#raca .cls b,#criar .cls b,#loja .esccard b,#ladino .esccard b,#leilao .esccard b,#estal .esccard b,#hunts .esccard b,#dgov .esccard b,#dgluta .esccard b,#esc .esccard b,#ferr .esccard b,#raca .esccard b,#criar .esccard b{color:#ffe9b0}
+#loja table td,#ladino table td,#leilao table td,#estal table td,#hunts table td,#dgov table td,#dgluta table td,#esc table td,#ferr table td,#raca table td,#criar table td{border-color:#4a3420}
+#loja .mais,#ladino .mais,#leilao .mais,#estal .mais,#hunts .mais,#dgov .mais,#dgluta .mais,#esc .mais,#ferr .mais,#raca .mais,#criar .mais{min-width:26px}
+#loja .warn,#ladino .warn,#leilao .warn,#estal .warn,#hunts .warn,#dgov .warn,#dgluta .warn,#esc .warn,#ferr .warn,#raca .warn,#criar .warn{color:#ffb35a}
+#loja .lst,#ladino .lst,#leilao .lst,#estal .lst,#hunts .lst,#dgov .lst,#dgluta .lst,#esc .lst,#ferr .lst,#raca .lst,#criar .lst{scrollbar-color:#8c6a30 #1a120b}
 
 
 #hunts .shop,#dgov .shop,#loja .shop,#ladino .shop,#leilao .shop{max-width:500px}
-#loja .tag,#ladino .tag,#leilao .tag,#hunts .tag,#dgov .tag,#ferr .tag,#esc .tag{white-space:nowrap;display:inline-block;margin:1px 0 1px 6px}
+#loja .tag,#ladino .tag,#leilao .tag,#estal .tag,#hunts .tag,#dgov .tag,#ferr .tag,#esc .tag{white-space:nowrap;display:inline-block;margin:1px 0 1px 6px}
 .rcz{max-width:640px}.rgrid{display:flex;gap:10px;flex-wrap:wrap}
 .rc{flex:1 1 170px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:linear-gradient(#2a1d13,#1a120b);color:#f3e6c8;border:2px solid #5a4126;margin:0;padding:10px 10px 12px;border-radius:12px}
 .rc.on{border-color:#ffe08a;box-shadow:0 0 0 2px rgba(255,224,138,.3),0 0 18px rgba(255,200,80,.25)}
@@ -431,6 +444,9 @@ h1{text-shadow:0 1px 0 rgba(255,255,255,.4);letter-spacing:.3px}
 .dgic{font-size:26px}.dge.boss .dgic{font-size:46px}.dgh{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px;font-size:12px}.dgh.eu{border-color:var(--ac)}.dgh.morto{opacity:.5}
 .dgb{height:8px;background:var(--card);border:1px solid var(--bd);border-radius:5px;overflow:hidden;margin:3px 0}.dgb i{display:block;height:100%}
 .dgsk{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.dgsk button{margin:0;font-size:13px}
+.dgsk small.ok{color:#6fd08a}.dgsp{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 10px;font-size:12px;margin:4px 0}
+.dgpots{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.dgpots button{margin:0;font-size:13px}.dgpots b{color:#ffd24d}
+.dgmi{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}.dgmi span{position:relative;font-size:14px;padding:1px 3px;border-radius:5px;background:#0003}.dgmi span.cd{opacity:.45}.dgmi span i{font-style:normal;font-size:9px;position:absolute;right:-1px;bottom:-3px;color:#fff;text-shadow:0 0 3px #000}
 .dglog{max-height:120px;overflow:auto;font-size:12px;line-height:1.45;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;margin-top:8px}
 
 
@@ -520,6 +536,15 @@ h1{text-shadow:0 1px 0 rgba(255,255,255,.4);letter-spacing:.3px}
   <div id="labody" class="lst"></div>
  </div>
 </div>
+<div id="estal" class="ov" hidden>
+ <div class="shop" style="max-width:560px" role="dialog" aria-label="Estalagem da Meia Caneca">
+  <div class="sh-top"><div><b>🍺 Estalagem da Meia Caneca</b><small>Grunilda cuida de tudo por aqui</small></div><div class="gold" id="egold">💰 0</div><button class="x" id="ex" aria-label="Fechar">✕</button></div>
+  <div class="tabs2"><button id="et1" class="on">🍲 Caldeirão</button><button id="et2">📜 Contrato</button><button id="et3">🛏️ Quartos</button><button id="et4">💪 Braço</button><button id="et5">📌 Mural</button></div>
+  <div id="emsg" class="mut" style="padding:8px 16px 0;font-size:12px;min-height:20px"></div>
+  <div id="ebody" class="lst"></div>
+ </div>
+</div>
+<div id="braconv" hidden><div id="bracn"></div><button id="braok">💪 Aceitar</button><button id="brano" class="off">Recusar</button></div>
 <div id="hunts" class="ov" hidden>
  <div class="shop" role="dialog" aria-label="Hunts">
   <div class="sh-top"><div><b>🧭 Escolha a hunt</b><small>Locais de caça, por nível</small></div><button class="x" id="hx" aria-label="Fechar">✕</button></div>
@@ -2057,11 +2082,11 @@ MATS.peca_armadura={n:'Peça de Armadura',ic:'⚙️',r:'incomum',v:0,esp:true};
 MATS.essencia={n:'Essência da Magia',ic:'🔴',r:'raro',v:0,esp:true};
 const crTxt=c=>c===.125?'1/8':c===.25?'1/4':c===.5?'1/2':String(c);
 const HUNTS=[
- {nome:'Campina',emoji:'🌿',min:1,max:3,bioma:'campo',ids:['kobold','giant-rat']},
+ {nome:'Pradaria de Avel',emoji:'🌿',min:1,max:3,bioma:'campo',ids:['kobold','giant-rat']},
  {nome:'Cripta',emoji:'💀',min:3,max:5,bioma:'cripta',ids:['skeleton','ghoul']},
  {nome:'Floresta Sombria',emoji:'🌲',min:5,max:7,bioma:'floresta',ids:['dire-wolf','giant-boar']},
  {nome:'Pântano Nebuloso',emoji:'🐊',min:7,max:9,bioma:'pantano',ids:['green-hag','mummy']},
- {nome:'Colinas Rochosas',emoji:'⛰️',min:9,max:11,bioma:'colinas',ids:['manticore','minotaur']},
+ {nome:'Ruínas de Thar-Gul',emoji:'🏚️',min:9,max:11,bioma:'colinas',ids:['manticore','minotaur']},
  {nome:'Cavernas de Cristal',emoji:'💎',min:11,max:13,bioma:'cristal',ids:['ettin','chuul']},
  {nome:'Tundra Gélida',emoji:'❄️',min:13,max:15,bioma:'tundra',ids:['troll','mammoth']},
  {nome:'Deserto de Cinzas',emoji:'🏜️',min:15,max:17,bioma:'deserto',ids:['stone-giant','young-bronze-dragon']},
@@ -2094,9 +2119,18 @@ const RACAS={
   resumo:'Robusto, teimoso e difícil de derrubar (Anão da Colina).',
   tr:[['Tenacidade Anã','+1 ponto de vida por nível.'],['Resiliência Anã','Resistência a dano de veneno (metade do dano).'],['Visão no Escuro','Enxerga melhor em locais escuros: a escuridão das hunts fica 50% mais fraca.'],['Treinamento Anão','Proficiência com machadinha, machado de batalha e martelo de guerra.']]}
 };
+const nomeHeroi=()=>S.nome+' · '+cls().n+' '+S.lvl+(S.titulo?' · «'+S.titulo+'»':'');
 const racaInfo=()=>(typeof S!=='undefined'&&S&&RACAS[S.raca])||null;
 const bonusHp=()=>{let n=(S.raca==='anao'?S.lvl:0);for(const k in S.equip){const it=ITENS[S.equip[k]];if(it&&it.bhp)n+=it.bhp}return n};
-const maxhp=()=>{const c=cls();return Math.max(1,Math.round(c.dv+(S.lvl-1)*(c.dv/2+1)+S.lvl*mod(S.A.CON))+bonusHp())};
+// PV por nível: nível 1 = dado de vida no máximo; a cada nível seguinte rola-se 1d(dado de vida) (S.hpR guarda cada rolagem); soma-se CON em todo nível.
+function hpRolls(){
+  const c=cls(),n=Math.max(0,S.lvl-1);
+  if(!Array.isArray(S.hpR))S.hpR=[];
+  while(S.hpR.length<n)S.hpR.push(1+Math.floor(Math.random()*c.dv));   // personagens antigos: rola os níveis que faltam uma vez e guarda
+  if(S.hpR.length>n)S.hpR.length=n;
+  return S.hpR;
+}
+const maxhp=()=>{const c=cls(),r=hpRolls();let t=c.dv+S.lvl*mod(S.A.CON);for(let i=0;i<r.length;i++)t+=r[i];return Math.max(1,t+bonusHp())};
 const castMod=()=>cls().cast?mod(S.A[cls().cast]):0;
 const bonusMagia=()=>prof(S.lvl)+castMod();
 const dcMagia=()=>8+prof(S.lvl)+castMod();
@@ -2154,16 +2188,16 @@ function danoMed(q,f,m){return q*(f+1)/2+(m||0)}
 
 // ===================== PROGRESSÃO =====================
 function subirNivel(){
-  const antes=slotsTot(),recA=recMax();
+  hpRolls();const antes=slotsTot(),recA=recMax();
   S.lvl++;somFx('nivel');const c=cls();
-  const ganho=Math.max(1,Math.round(c.dv/2+1+mod(S.A.CON)));S.hp=Math.min(maxhp(),S.hp+ganho);
+  const dado=1+Math.floor(Math.random()*c.dv);S.hpR.push(dado);const ganho=Math.max(1,dado+mod(S.A.CON));S.hp=Math.min(maxhp(),S.hp+ganho);
   if(c.asi.includes(S.lvl)){S.pts+=2;log('✨ <b>+2 pontos de atributo</b> para distribuir (máx. 20 em cada).')}
   const dep=slotsTot();S.sl=dep.map((v,i)=>Math.min(v,(S.sl[i]||0)+Math.max(0,v-(antes[i]||0))));
   const recN=recMax();for(const k in recN)S.rec[k]=(S.rec[k]||0)+Math.max(0,recN[k]-(recA[k]||0));
   if(c.feat[S.lvl])log('🆕 Nível '+S.lvl+': '+c.feat[S.lvl]);
   if(S.classe==='mago'&&S.lvl===2)log('🆕 Tradição Arcana: Evocação.');
   popup(hero.x,hero.y-44,'NÍVEL '+S.lvl+'!','#ffd24d');faiscas(hero.x,hero.y,20,'#ffd24d');
-  log('⭐ <b>Nível '+S.lvl+'!</b> +'+ganho+' PV (dado de vida médio + CON).');
+  log('⭐ <b>Nível '+S.lvl+'!</b> +'+ganho+' PV (rolou d'+c.dv+': '+dado+(mod(S.A.CON)?' '+(mod(S.A.CON)>0?'+':'−')+' '+Math.abs(mod(S.A.CON))+' CON':'')+').');
 }
 
 // ===================== MUNDO E COMBATE =====================
@@ -2246,8 +2280,8 @@ function matar(m){
 function ganhar(m){
   faiscas(m.x,m.y,14,'#c9c9c9');if(S.lvl<H_().max)somFx('moeda');
   if(S.lvl>=H_().max){log('💀 '+m.n+' derrotado, mas você já superou esta hunt: sem XP nem loot.');return}
-  const H=H_();const K=m.chefe?3:1;let xp=Math.max(1,Math.round(m.xp*K*(H.fx||1)*xpMult(S.lvl))),ouro=Math.max(1,Math.round(ouroMedio(m.cr)*K*rnd(.5,1.5)*(H.fg||1)));let roubo=0;if(vgAtiva()){roubo=Math.max(1,Math.round(xp*.1));xp-=roubo}
-  S.xp+=xp;S.gold+=ouro;anGanho(m,xp,ouro);passeXp(m.chefe?PASSE_BOSS:PASSE_KILL);
+  const H=H_();const K=m.chefe?3:1;let xp=Math.max(1,Math.round(m.xp*K*(H.fx||1)*xpMult(S.lvl)*estMultXp())),ouro=Math.max(1,Math.round(ouroMedio(m.cr)*K*rnd(.5,1.5)*(H.fg||1)*estMultOuro()));try{estKill(m)}catch(e){}let roubo=0;if(vgAtiva()){roubo=Math.max(1,Math.round(xp*.1));xp-=roubo}
+  S.xp+=xp;S.gold+=ouro;anGanho(m,xp,ouro);passeKill(!!m.chefe);
   log('💀 '+m.n+' derrotado! +'+xp+' XP'+(roubo?' (+'+roubo+' para a Vingadora)':'')+', +'+ouro+' ouro.');
   for(let rr=0;rr<K;rr++)for(const id of DROPS[m.id]||[])if(Math.random()<RAR[MATS[id].r].ch){
     S.bag[id]=(S.bag[id]||0)+1;anLoot(id);
@@ -2277,7 +2311,7 @@ function melhorPocao(){
 function beber(){
   if(S.hp>=maxhp())return;
   const p=melhorPocao();if(!p)return;
-  somFx('pocao');S.inv[p.id]--;anPocao(p.id);curar(rollq(p.q,4)+p.b,'Você bebe '+p.n);
+  somFx('pocao');S.inv[p.id]--;anPocao(p.id);curar(rollq(p.q,4)+p.b,'Você bebe '+p.n);msProg('pot',1);
 }
 
 // ----- espaços de magia -----
@@ -2850,8 +2884,17 @@ function figuraRaw2(t,o){
   if(luva)P(-2,-2,4,4,luva);
   g.restore();
 }
+// aura exclusiva do Passe (Premium, nível 30): brilho dourado, anel no chão e fagulhas em órbita
+function auraHeroi(t,x,y){
+  g.save();g.globalCompositeOperation='lighter';const pu=.5+.5*Math.sin(t/420);
+  g.globalAlpha=.3+.12*pu;g.drawImage(LUZF,x-36,y-34,72,64);
+  g.globalAlpha=.7;g.strokeStyle='#ffd24d';g.lineWidth=1.5;g.beginPath();g.ellipse(x,y+13,25+pu*3,8+pu,0,0,7);g.stroke();
+  for(let i=0;i<7;i++){const a=t/650+i*Math.PI*2/7,px=x+Math.cos(a)*23,py=y+8+Math.sin(a)*7-8*(.5+.5*Math.sin(t/300+i*1.7));g.globalAlpha=.9;g.fillStyle=i%2?'#fff3b0':'#ffd24d';g.fillRect(Math.round(px),Math.round(py),2,2);g.globalAlpha=.4;g.drawImage(LUZF,px-5,py-5,10,10)}
+  g.restore();
+}
 function heroi(t){
   const x=hero.x,y=hero.y;
+  if(S.aura&&S.auraOn!==false)auraHeroi(t,x,y);
   if(S.buf.sg>0){g.strokeStyle='rgba(255,240,150,'+(.35+.2*Math.sin(t/120))+')';g.beginPath();g.arc(x,y,60+Math.sin(t/200)*3,0,7);g.stroke()}
   figura(t,{x,y,face:hero.face,mov:hero.mov,c:S.classe,r:S.raca,eq:S.equip,cd:hero.cd,rd:hero.rd,cast:hero.cast});
   if(S.buf.sw>0){const a=t/300,sx=x+Math.cos(a)*26,sy=y-22+Math.sin(a*1.3)*6;P(sx-1,sy-6,3,12,'#cfe8ff');P(sx-3,sy+2,7,2,'#e8d27a')}
@@ -2986,7 +3029,7 @@ function desenhar(t){
   // nomes e barras de vida (acima da iluminação)
   g.font='10px sans-serif';g.textAlign='center';
   for(const e of lista){const o=e.o;if(o.morto)continue;const es=e.h?1:(o.esc||1);
-    const nm=e.h?S.nome+' · '+cls().n+' '+S.lvl:o.n+' ND '+crTxt(o.cr),top=e.h?-34:-Math.round((['dragao','ettin'].includes(o.tipo)?44:(['minotauro','diabo','ogro','mamute','chuul'].includes(o.tipo)?40:30))*es)-4;
+    const nm=e.h?nomeHeroi():o.n+' ND '+crTxt(o.cr),top=e.h?-34:-Math.round((['dragao','ettin'].includes(o.tipo)?44:(['minotauro','diabo','ogro','mamute','chuul'].includes(o.tipo)?40:30))*es)-4;
     g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(nm,o.x,o.y+top-4);g.fillStyle=o.chefe?'#ffd24d':'#fff';g.fillText(nm,o.x,o.y+top-4);
     const hp=e.h?S.hp:o.hpa,mx=e.h?maxhp():o.hp,pc=Math.max(0,hp/mx),bw=32,bx=o.x-bw/2;
     g.fillStyle='#0b0814';g.fillRect(bx-1,o.y+top-1,bw+2,6);
@@ -3032,7 +3075,7 @@ function somMontar(c,teste){
   SOM.aIn=c.createGain();SOM.aIn.connect(SOM.gA);send(SOM.aIn,.2);           // entrada do ambiente
   const nl=c.sampleRate*2,nb=c.createBuffer(1,nl,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nl;i++)nd[i]=Math.random()*2-1;SOM.nb=nb;
   somVol();
-  if(!teste){SOM.cenaAtual=null;somSync()}
+  if(!teste){SOM.cenaAtual=null;vzGerar();somSync()}
 }
 function somVol(){
   if(!SOM.ctx)return;const t=SOM.ctx.currentTime;
@@ -3160,12 +3203,15 @@ const EVS={
   uivo(t,d){const f=ruidoBurst(t,2.4,'bandpass',500,4,.4,d,1);f.frequency.setValueAtTime(450,t);f.frequency.linearRampToValueAtTime(900,t+1.2);f.frequency.linearRampToValueAtTime(500,t+2.4)},
   rugido(t,d){ruidoBurst(t,1.6,'lowpass',110,1.5,.16,d,.5)},
   borbulha(t,d){tomBip(t,250,520,.09,.06,'sine',d)},
-  sino(t,d){[1,2.76,5.4].forEach((r,i)=>tomBip(t,330*r,330*r,2.2/(i+1),.05/(i+1),'sine',d,.003))}
+  sino(t,d){[1,2.76,5.4].forEach((r,i)=>tomBip(t,330*r,330*r,2.2/(i+1),.05/(i+1),'sine',d,.003))},
+  // vozes humanas: pré-renderizadas em vozes.js (formantes, sílabas, entonação)
+  risada(t,d){vzTocar('ris',d,.09,t)},
+  pregao(t,d){vzTocar('preg',d,.09,t)}
 };
 // camadas: r = ruído filtrado [tipo,freq,q,vol,lfoHz,profundidade]; o = oscilador [freq,tipo,vol,trêmuloHz]; ev = [evento,mín s,máx s]
 const AMBS={
-  cidade:{r:[['bandpass',2300,.5,.03,.22,.6],['lowpass',420,.5,.04,.07,.7]],ev:[['passaro',3,8],['sino',40,90]]},
-  taverna:{r:[['lowpass',700,.6,.05,.5,.35],['bandpass',480,.9,.045,.37,.5],['bandpass',950,1,.025,.61,.5]],ev:[['estalo',.1,.5],['brasa',2,6],['tilintar',3,8]]},
+  cidade:{r:[['lowpass',380,.5,.022,.07,.6],['bandpass',620,.7,.012,.3,.6]],w:['walla',.075],ev:[['pregao',9,22],['risada',14,34],['passaro',5,12],['sino',40,90]]},
+  taverna:{r:[['lowpass',700,.6,.05,.5,.35],['bandpass',480,.9,.045,.37,.5],['bandpass',950,1,.025,.61,.5]],w:['tav',.09],ev:[['estalo',.1,.5],['brasa',2,6],['tilintar',3,8]]},
   campo:{r:[['lowpass',500,.5,.05,.09,.7],['bandpass',1800,.6,.012,.2,.8]],ev:[['passaro',2,6],['grilo',5,10]]},
   floresta:{r:[['bandpass',1000,.5,.04,.13,.7],['lowpass',350,.5,.03,.06,.6]],ev:[['passaro',3,7],['coruja',12,25],['grilo',6,12]]},
   pantano:{r:[['bandpass',3600,2,.012,.3,.8],['lowpass',300,.5,.035,.08,.6]],ev:[['sapo',1.5,4],['grilo',3,7],['borbulha',3,8]]},
@@ -3195,6 +3241,7 @@ function ambIniciar(nome){
     const o=c.createOscillator(),g=c.createGain();o.type=tipo;o.frequency.value=freq;g.gain.value=vol;o.connect(g);g.connect(a.g);o.start();a.fontes.push(o);
     if(trem){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=trem;lg.gain.value=vol*.6;l.connect(lg);lg.connect(g.gain);l.start();a.fontes.push(l)}
   });
+  if(P.w)vzAnexar(a,P.w[0],P.w[1]);
   (P.ev||[]).forEach(([ev,mn,mx])=>{
     const rod=()=>{if(!a.vivo||!SOM.ctx)return;try{if(SOM.ctx.state==='running')EVS[ev](SOM.ctx.currentTime+.02,a.g)}catch(e){}a.timers.push(setTimeout(rod,(mn+Math.random()*(mx-mn))*1000))};
     a.timers.push(setTimeout(rod,(mn+Math.random()*(mx-mn))*1000*Math.random()+200));
@@ -3238,6 +3285,7 @@ const SFX={
   sombra(t,d){tomBip(t,130,60,.5,.12,'sawtooth',d,.05);ruidoBurst(t,.5,'lowpass',260,1,.12,d,.1)},
   veneno(t,d){tomBip(t,300,520,.1,.08,'sine',d);tomBip(t+.11,260,480,.1,.08,'sine',d)},
   magia(t,d){tomBip(t,600,1500,.28,.07,'sine',d,.02);tomBip(t+.05,900,2100,.25,.05,'sine',d,.02)},
+  bau(t,d){tomBip(t,200,160,.12,.1,'triangle',d,.005);ruidoBurst(t+.14,.3,'highpass',4200,.5,.05,d,.02);[523,659,784,1047,1319].forEach((f,i)=>tomBip(t+.2+i*.075,f,f,.55,.055,'sine',d,.003))},
   nova(t,d){tomBip(t,150,40,.4,.35,'sine',d);const f=ruidoBurst(t,.45,'bandpass',800,.8,.2,d,.02);f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(2600,t+.35)},
   dano(t,d){tomBip(t,130,55,.16,.4,'sine',d);ruidoBurst(t,.1,'lowpass',650,1,.2,d)},
   cura(t,d){[660,880,1100].forEach((f,i)=>tomBip(t+i*.09,f,f,.35,.07,'sine',d,.01))},
@@ -3250,7 +3298,7 @@ const SFX={
   dado(t,d){for(let i=0;i<7;i++){const tt=t+i*.065+i*i*.004;ruidoBurst(tt,.035,'bandpass',1400+Math.random()*1800,3,.12*(1-i*.08),d,.001);tomBip(tt,300+Math.random()*180,180,.04,.06,'square',d,.001)}},
   falar(t,d){tomBip(t,520,520,.06,.06,'sine',d,.003);tomBip(t+.07,680,680,.09,.06,'sine',d,.003)}
 };
-const SFX_MIN={dado:300,passo:140,golpe:50,critico:90,moeda:90,dano:90,conjurar:80,espada:90,morte:120,clique:40,cura:150,fogo:80,gelo:80,raio:70,luz:90,sombra:90,magia:80,nova:100};
+const SFX_MIN={bau:400,dado:300,passo:140,golpe:50,critico:90,moeda:90,dano:90,conjurar:80,espada:90,morte:120,clique:40,cura:150,fogo:80,gelo:80,raio:70,luz:90,sombra:90,magia:80,nova:100};
 function somFx(nome,o){
   try{
     const c=SOM.ctx;if(!c||c.state!=='running'||SOM.vol.mudo||!SFX[nome])return;
@@ -3262,32 +3310,34 @@ const SFX_TD={fire:'fogo',cold:'gelo',lightning:'raio',radiant:'luz',necrotic:'s
 const somTd=td=>SFX_TD[td]||'golpe';
 
 // ---------- controle de volume e mudo (no cabeçalho) ----------
+let SOMW=null;
+function somMenuBtn(){const m=document.getElementById('menu');if(m&&SOMW&&SOMW.parentNode!==m)m.appendChild(SOMW)}
 function somUI(){
-  if(document.getElementById('somb'))return;const on=document.getElementById('online');if(!on||!on.parentNode)return;
+  if(SOMW)return;
   const st=document.createElement('style');
-  st.textContent='.hdr{display:flex;align-items:center;gap:8px}.somw{position:relative}#somb{font-size:13px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:20px;padding:4px 12px;margin:0;cursor:pointer;line-height:1.3}'
-   +'#somp{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:230px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:13px;display:flex;flex-direction:column;gap:8px;text-align:left}'
+  st.textContent='.somw{position:relative;flex:0 0 auto;align-self:center;margin-left:2px}#somb{font-size:15px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);color:var(--tx);border:1px solid rgba(255,255,255,.14);border-radius:50%;padding:0;margin:0;cursor:pointer;line-height:1}#somb:hover{background:rgba(255,255,255,.14)}'
+   +'#somp{position:fixed;z-index:60;min-width:230px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.45);font-size:13px;display:flex;flex-direction:column;gap:8px;text-align:left}'
    +'#somp[hidden]{display:none}#somp label{display:flex;align-items:center;justify-content:space-between;gap:10px}#somp input[type=range]{flex:1;min-width:90px}#somp small{color:var(--mut);font-size:11px;line-height:1.3}';
   document.head.appendChild(st);
-  const wrap=document.createElement('div');wrap.className='hdr';on.parentNode.insertBefore(wrap,on);wrap.appendChild(on);
-  const w=document.createElement('div');w.className='somw';
-  w.innerHTML='<button id="somb" type="button" aria-haspopup="true" aria-expanded="false" title="Som">🔊 Som</button>'
+  const w=document.createElement('div');w.className='somw';SOMW=w;
+  w.innerHTML='<button id="somb" type="button" aria-haspopup="true" aria-expanded="false" title="Som: ligar, desligar e volume" aria-label="Som">🔊</button>'
    +'<div id="somp" role="group" aria-label="Som do jogo" hidden>'
    +'<label><span>Mudo</span><input type="checkbox" id="som-mudo"></label>'
    +'<label><span>Música</span><input type="range" id="som-m" min="0" max="100" step="1" aria-label="Volume da música"></label>'
-   +'<label><span>Efeitos</span><input type="range" id="som-e" min="0" max="100" step="1" aria-label="Volume dos efeitos e do ambiente"></label>'
+   +'<label><span>Efeitos e ambiente</span><input type="range" id="som-e" min="0" max="100" step="1" aria-label="Volume dos efeitos e do ambiente"></label>'
    +'<small>Todos os sons são gerados no seu navegador. A música toca dentro da Taverna.</small></div>';
-  wrap.appendChild(w);
-  const b=document.getElementById('somb'),p=document.getElementById('somp'),cm=document.getElementById('som-mudo'),sm=document.getElementById('som-m'),se=document.getElementById('som-e');
-  const rot=()=>{b.textContent=(SOM.vol.mudo?'🔇':'🔊')+' Som';cm.checked=SOM.vol.mudo;sm.value=Math.round(SOM.vol.m*100);se.value=Math.round(SOM.vol.e*100)};
+  const b=w.querySelector('#somb'),p=w.querySelector('#somp'),cm=w.querySelector('#som-mudo'),sm=w.querySelector('#som-m'),se=w.querySelector('#som-e');
+  const rot=()=>{b.textContent=SOM.vol.mudo?'🔇':'🔊';cm.checked=SOM.vol.mudo;sm.value=Math.round(SOM.vol.m*100);se.value=Math.round(SOM.vol.e*100)};
   rot();
-  b.onclick=e=>{e.stopPropagation();const ab=p.hidden;p.hidden=!ab;b.setAttribute('aria-expanded',String(ab));somIniciar()};
+  const fechar=()=>{if(!p.hidden){p.hidden=true;b.setAttribute('aria-expanded','false')}};
+  b.onclick=e=>{e.stopPropagation();const ab=p.hidden;if(ab){const r=b.getBoundingClientRect();p.hidden=false;p.style.top=(r.bottom+8)+'px';p.style.right=Math.max(8,innerWidth-r.right)+'px';p.style.left='auto'}else p.hidden=true;b.setAttribute('aria-expanded',String(ab));somIniciar()};
   p.onclick=e=>e.stopPropagation();
-  document.addEventListener('click',()=>{if(!p.hidden){p.hidden=true;b.setAttribute('aria-expanded','false')}});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!p.hidden){p.hidden=true;b.setAttribute('aria-expanded','false')}});
+  document.addEventListener('click',fechar);addEventListener('resize',fechar);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
   cm.onchange=()=>{SOM.vol.mudo=cm.checked;somVol();somSalvarPref();rot()};
   sm.oninput=()=>{SOM.vol.m=sm.value/100;somVol();somSalvarPref()};
   se.oninput=()=>{SOM.vol.e=se.value/100;somVol();somSalvarPref();somFx('moeda')};
+  somMenuBtn();
 }
 somUI();
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,somIniciar,{passive:true}));
@@ -3296,6 +3346,141 @@ document.addEventListener('visibilitychange',()=>{
   if(!SOM.ctx||SOM.teste)return;
   if(document.hidden)SOM.ctx.suspend().catch(()=>{});else if(SOM.ctx.state==='suspended')SOM.ctx.resume().catch(()=>{});
 });
+
+// ===================== MURMÚRIO HUMANO (vozes de multidão sintetizadas por formantes) =====================
+// Cada falante tem fonte glótica (pulso suave + sopro), três ressoadores de vogal que deslizam de uma sílaba para a outra,
+// consoantes (fricativas e plosivas), entonação de frase com declínio e pausas. Dezenas de falantes se sobrepõem e o conjunto
+// é pré-renderizado em loop (sem "bips" soltos). Não é gravação real: é o mais próximo de voz humana possível sem arquivo de áudio.
+const VZ_VOG={a:[800,1250,2600],e:[480,1950,2700],E:[600,1750,2650],i:[300,2250,3000],o:[500,950,2600],u:[330,800,2400],an:[700,1100,2500],eh:[560,1500,2600]};
+const VZ_VK=Object.keys(VZ_VOG),VZ_SR=24000;
+const vzR=(a,b)=>a+Math.random()*(b-a);
+// renderiza uma sílaba somando em buf (circular); retorna nada
+function vzSilaba(buf,i0,sr,o){
+  const len=buf.length,N=Math.max(8,Math.floor(o.dur*sr)),fs=o.fem?1.16:(o.crianca?1.32:1);
+  const k=[0,0,0],B=[85,105,160],y1=[0,0,0],y2=[0,0,0],c1=[0,0,0],c2=[0,0,0],g=[1,.5,.22];
+  let ph=o.ph||0,prevN=0,idx=i0;
+  // consoante antes da vogal
+  if(o.cons){
+    const cl=Math.floor((o.cons==='f'?vzR(.05,.09):vzR(.012,.025))*sr),am=o.cons==='f'?.08:.12;
+    for(let n=0;n<cl;n++){const u=n/cl,e=o.cons==='f'?Math.sin(Math.PI*u):(1-u)*(1-u);const z=Math.random()*2-1,hp=z-prevN*.6;prevN=z;buf[idx%len]+=hp*e*am*o.amp;idx++}
+    if(o.cons==='p')idx+=Math.floor(.012*sr);
+  }
+  let jit=0;
+  for(let n=0;n<N;n++){
+    const u=n/N;
+    if((n&31)===0){
+      const gl=Math.min(1,u*2.2),s=gl*gl*(3-2*gl);
+      for(let q=0;q<3;q++){const F=(o.v0[q]+(o.v1[q]-o.v0[q])*s)*fs,r=Math.exp(-Math.PI*B[q]/sr),th=2*Math.PI*F/sr;c1[q]=2*r*Math.cos(th);c2[q]=-r*r;k[q]=(1-r)*g[q]}
+      jit=(Math.random()-.5)*.012;
+    }
+    const f0=o.f0*(1+jit+.006*Math.sin(2*Math.PI*5.2*(o.t+n/sr)));ph+=f0/sr;if(ph>=1)ph-=1;
+    // pulso glótico suave: fase aberta (cosseno) + fechamento rápido
+    const gp=ph<.55?.5*(1-Math.cos(Math.PI*ph/.55)):ph<.7?Math.cos(Math.PI*.5*(ph-.55)/.15):0;
+    const env=Math.pow(Math.sin(Math.PI*Math.min(1,u*1.04)),.7);
+    const x=env*(gp*.9+(Math.random()*2-1)*o.sopro);
+    let out=0;
+    for(let q=0;q<3;q++){const y=x*k[q]+c1[q]*y1[q]+c2[q]*y2[q];y2[q]=y1[q];y1[q]=y;out+=y}
+    buf[idx%len]+=out*o.amp*(1+.12*Math.sin(n*.013));idx++;
+  }
+  o.ph=ph;return idx;
+}
+// uma fala (frase com várias sílabas) começando em t0 segundos
+function vzFrase(buf,sr,t0,o){
+  const nsil=o.nsil||(2+Math.floor(Math.random()*8)),ritmo=o.ritmo||vzR(4,6.2);let t=t0,vp=VZ_VOG[VZ_VK[Math.floor(Math.random()*VZ_VK.length)]];
+  const decl=o.sobe?1.18:vzR(.8,.92),est={ph:Math.random()};
+  for(let s=0;s<nsil;s++){
+    const v=VZ_VOG[VZ_VK[Math.floor(Math.random()*VZ_VK.length)]],dur=(1/ritmo)*vzR(.78,1.3)*(s===nsil-1?1.4:1),pr=s/nsil;
+    const f0=o.f0*(o.sobe?1+(decl-1)*pr:1-(1-decl)*pr)*(Math.random()<.28?1.09:1);
+    vzSilaba(buf,Math.floor(t*sr),sr,{dur,f0,v0:vp,v1:v,amp:o.amp*vzR(.75,1),sopro:o.sopro,fem:o.fem,crianca:o.crianca,cons:Math.random()<(o.pcons==null?.6:o.pcons)?(Math.random()<.5?'f':'p'):null,t,ph:est.ph});
+    est.ph=est.ph;vp=v;t+=dur*vzR(.95,1.15);
+  }
+  return t;
+}
+// um falante: frases e pausas até preencher a duração (circular)
+function vzFalante(buf,sr,o){
+  const total=buf.length/sr;let t=Math.random()*3;
+  while(t<total){const f=vzFrase(buf,sr,t,o);t=f+vzR(.35,2.6)/(o.fala||1)}
+}
+function vzGauss(){return(Math.random()+Math.random()+Math.random()-1.5)/1.5}
+// mistura de uma multidão: nf falantes sobrepostos, estéreo, filtrados (distância) e normalizados por RMS
+function vzMultidaoPassos(sr,seg,nf,o){
+  o=o||{};const len=Math.floor(sr*seg),L=new Float32Array(len),R=new Float32Array(len),passos=[];let res=null;
+  for(let i=0;i<nf;i++)passos.push(()=>{
+    const m=new Float32Array(len),fem=Math.random()<(o.fem==null?.45:o.fem),crianca=!fem&&Math.random()<.07;
+    const f0=crianca?vzR(250,310):fem?vzR(175,235):vzR(92,135),perto=i<Math.max(2,Math.round(nf*.2));
+    vzFalante(m,sr,{f0,fem,crianca,amp:perto?1:vzR(.3,.65),sopro:vzR(.05,.16),fala:o.fala||1});
+    const p=Math.max(-.9,Math.min(.9,vzGauss()*.8)),gl=Math.cos((p+1)*Math.PI/4),gr=Math.sin((p+1)*Math.PI/4);
+    for(let n=0;n<len;n++){L[n]+=m[n]*gl;R[n]+=m[n]*gr}
+  });
+  passos.push(()=>{
+    // passa-baixas (voz distante) e passa-altas (sem rumble)
+    const a=Math.exp(-2*Math.PI*(o.lp||3200)/sr),b=Math.exp(-2*Math.PI*110/sr);
+    for(const X of [L,R]){let y=0,lp2=0,hp=0;for(let n=0;n<len;n++){y=y*a+X[n]*(1-a);lp2=lp2*a+y*(1-a);hp=hp*b+lp2*(1-b);X[n]=lp2-hp}}
+    let s=0;for(let n=0;n<len;n++)s+=L[n]*L[n]+R[n]*R[n];const rms=Math.sqrt(s/(2*len))||1,k=(o.rms||.1)/rms;
+    for(let n=0;n<len;n++){L[n]*=k;R[n]*=k}
+    const fz=Math.floor(sr*.05);for(let n=0;n<fz;n++){const w=n/fz;L[n]*=w;R[n]*=w;L[len-1-n]*=w;R[len-1-n]*=w}
+    res={L,R,sr,len};
+  });
+  return{passos,res:()=>res};
+}
+function vzMultidao(sr,seg,nf,o){const m=vzMultidaoPassos(sr,seg,nf,o);m.passos.forEach(f=>f());return m.res()}
+// falas avulsas (pregões de vendedor e risadas), mono, com fade
+function vzPregao(sr){
+  const fem=Math.random()<.4,m=new Float32Array(Math.floor(sr*3.2));
+  vzFrase(m,sr,.05,{f0:fem?vzR(210,250):vzR(120,150),fem,amp:1,sopro:.08,nsil:5+Math.floor(Math.random()*4),ritmo:vzR(3.2,4.2),sobe:Math.random()<.5,pcons:.75});
+  return vzFim(m,sr,.18);
+}
+function vzRisada(sr){
+  const fem=Math.random()<.5,m=new Float32Array(Math.floor(sr*1.4)),f0=fem?vzR(240,290):vzR(130,170);
+  const ph={ph:0};let t=.05;const nn=4+Math.floor(Math.random()*3);
+  for(let i=0;i<nn;i++){
+    vzSilaba(m,Math.floor(t*sr),sr,{dur:.1,f0:f0*(1.08-i*.035),v0:VZ_VOG.a,v1:VZ_VOG.a,amp:1-i*.1,sopro:.35,fem,cons:null,t,ph:0});
+    t+=.14+i*.012;
+  }
+  return vzFim(m,sr,.15);
+}
+function vzFim(m,sr,alvo){
+  let s=0;for(let n=0;n<m.length;n++)s+=m[n]*m[n];const k=alvo/(Math.sqrt(s/m.length)||1);const fz=Math.floor(sr*.03);
+  for(let n=0;n<m.length;n++){m[n]*=k;if(n<fz)m[n]*=n/fz;if(n>m.length-fz)m[n]*=(m.length-n)/fz}
+  const a=Math.exp(-2*Math.PI*3600/sr);let y=0;for(let n=0;n<m.length;n++){y=y*a+m[n]*(1-a);m[n]=y}
+  return m;
+}
+// monta tudo: síncrono (para testes) ou em etapas (no jogo, sem travar a tela)
+function vzGerarSinc(){
+  const o={walla:{},tav:{}};
+  o.walla=vzMultidao(VZ_SR,14,16,{rms:.1,lp:3000});
+  o.tav=vzMultidao(VZ_SR,14,20,{rms:.1,fala:1.5,lp:2600});
+  o.preg=[vzPregao(VZ_SR),vzPregao(VZ_SR),vzPregao(VZ_SR),vzPregao(VZ_SR)];o.ris=[vzRisada(VZ_SR),vzRisada(VZ_SR),vzRisada(VZ_SR)];
+  return o;
+}
+function vzBuf(ctx,A){const b=ctx.createBuffer(2,A.len,A.sr);b.copyToChannel(A.L,0);b.copyToChannel(A.R,1);return b}
+function vzMono(ctx,m){const b=ctx.createBuffer(1,m.length,VZ_SR);b.copyToChannel(m,0);return b}
+function vzPronto(ctx,o){
+  SOM.vz={walla:vzBuf(ctx,o.walla),tav:vzBuf(ctx,o.tav),preg:o.preg.map(m=>vzMono(ctx,m)),ris:o.ris.map(m=>vzMono(ctx,m))};
+  const w=SOM.vzEsp||[];SOM.vzEsp=[];w.forEach(f=>{try{f()}catch(e){}});
+}
+function vzGerar(){
+  if(SOM.vz||SOM.vzIni||!SOM.ctx)return;SOM.vzIni=true;const ctx=SOM.ctx,o={};
+  const w=vzMultidaoPassos(VZ_SR,14,16,{rms:.1,lp:3000}),t=vzMultidaoPassos(VZ_SR,14,20,{rms:.1,fala:1.5,lp:2600});
+  const passos=[...w.passos,()=>{o.walla=w.res()},...t.passos,()=>{o.tav=t.res()},
+    ()=>{o.preg=[vzPregao(VZ_SR),vzPregao(VZ_SR),vzPregao(VZ_SR),vzPregao(VZ_SR)];o.ris=[vzRisada(VZ_SR),vzRisada(VZ_SR),vzRisada(VZ_SR)]},()=>vzPronto(ctx,o)];
+  const rod=i=>{if(i>=passos.length)return;try{passos[i]()}catch(e){SOM.vzIni=false;return}setTimeout(()=>rod(i+1),25)};   // uma voz por vez: não trava a tela
+  setTimeout(()=>rod(0),600);
+}
+// camada de murmúrio em loop dentro de um ambiente (chamada por ambIniciar)
+function vzAnexar(a,qual,ganho){
+  const c=SOM.ctx;if(!c)return;
+  if(!SOM.vz){(SOM.vzEsp=SOM.vzEsp||[]).push(()=>vzAnexar(a,qual,ganho));return}
+  if(!a.vivo)return;
+  const s=c.createBufferSource(),g=c.createGain();s.buffer=SOM.vz[qual];s.loop=true;g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(ganho,c.currentTime+2);
+  s.connect(g);g.connect(a.g);s.start(0,Math.random()*13);a.fontes.push(s);
+}
+function vzTocar(lista,d,vol,t){
+  const c=SOM.ctx;if(!c||!SOM.vz)return;const b=SOM.vz[lista];if(!b||!b.length)return;
+  const s=c.createBufferSource(),g=c.createGain();s.buffer=b[Math.floor(Math.random()*b.length)];g.gain.value=vol;
+  if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=Math.random()*1.4-.7;s.connect(g);g.connect(p);p.connect(d)}else{s.connect(g);g.connect(d)}
+  s.start(t);
+}
 
 // ===================== CIDADE DO DRAGÃO (multijogador) =====================
 const CW=960,CH=640,cam={x:0,y:0};
@@ -3316,6 +3501,18 @@ const NPCS=[
 NPCS.forEach(n=>{n.x=n.cx;n.y=n.id==='leiloeiro'?406:392;n.ix=n.cx;n.iy=446;n.rect=[n.cx-44,362,88,70]});
 // Porta da Taverna do Troll Caolho (o interior fica em taverna.js)
 const PORTA={id:'taverna',modo:'taverna',n:'Taverna do Troll Caolho',x:805,y:196,ix:805,iy:214,rect:[776,140,58,70],dica:'Entrar'};
+const PORTA2={id:'estalagem',modo:'estalagem',n:'Estalagem da Meia Caneca',x:825,y:600,ix:825,iy:616,rect:[800,548,50,52],dica:'Entrar'};
+const MURALP={id:'mural',modo:'mural',n:'Mural de Recados',x:356,y:150,ix:356,iy:166,rect:[316,96,80,52],dica:'Ler e deixar recados'};
+// Guarda de Ferro: guerreiros em armadura completa e fechada de ferro, nos portões da cidade
+const GUARDAS=[[446,600,1],[514,600,-1],[34,276,1],[34,364,1],[926,276,-1],[926,364,-1]].map(([x,y,f],i)=>({id:'guarda',modo:'guarda',n:'Guarda de Ferro',k:i,x,y,f,ix:x+(f>0?20:-20),iy:y+4,rect:[x-12,y-30,24,46],dica:'Sentinela da cidade'}));
+const GFALAS=['Guarda de Ferro, às ordens. A Cidade do Dragão dorme tranquila enquanto estivermos de pé.',
+ 'Respondemos a Erick, o feiticeiro humano do clã Flor de Lótus. É ele quem comanda a Guarda de Ferro.',
+ 'Olhe para o céu: aquela é a Guarda Alada, guerreiros montados em dragões. Quem a comanda é Henk, o meio-orc bárbaro da Flor de Lótus.',
+ 'Toda a magia do reino passa pelas mãos de Elianis Nailo, o mago elfo da Flor de Lótus. Não queira vê-lo zangado.',
+ 'Circulando, aventureiro. E nada de confusão perto do portão.',
+ 'O Rei Tálion faz a ronda pela praça. Abra caminho quando ele passar.'];
+let gFala=null,gFalaI=0;
+const PONTOS=()=>[PORTA,PORTA2,MURALP,...GUARDAS];
 
 // ----- Rei Tálion Aurathar: NPC que patrulha a cidade. A posição vem só do relógio, então todos os jogadores o veem no mesmo lugar -----
 const REI_ROTA=[[300,170],[660,170],[700,240],[590,320],[570,480],[390,480],[390,320],[300,320]];
@@ -3425,7 +3622,21 @@ function montarCidade(){
   }
   casa(60,40,150,130,'#e6dbbd',['#cf5a30','#b04624','#7c2f14'],'Ferraria','🔨');
   igreja(60,468,150,130,'Capela');
-  casa(750,468,150,130,'#e6dbbd',['#dcc068','#c4a64a','#8f7a2c'],'Padaria','🥖');
+  // ESTALAGEM DA MEIA CANECA (Grunilda)
+  (function(){const x=750,y=468,w=150,h=130;
+    casa(x,y,w,h,'#e9d9b4',['#5f8a3a','#4c7430','#2f4a1c'],null,'');
+    Q(x+w/2-68,y+44,136,16,'#3a2616');Q(x+w/2-67,y+45,134,14,'#7a4a24');
+    c.fillStyle='#ffe9b0';c.font='bold 8px sans-serif';c.textAlign='center';c.fillText('ESTALAGEM DA MEIA CANECA',x+w/2,y+55);
+    // placa pendurada: caneca pela metade
+    const sx=x-4,sy=y+70;Q(sx-18,sy-4,40,4,'#2a1c10');Q(sx-16,sy,2,8,'#2a1c10');Q(sx+16,sy,2,8,'#2a1c10');
+    Q(sx-22,sy+8,48,42,'#4a3320');Q(sx-20,sy+10,44,38,'#8a5a30');
+    const mx=sx-8,my=sy+15;Q(mx,my,18,24,'#5b3a1e');Q(mx+2,my+2,14,21,'#2a1c10');Q(mx+2,my+12,14,11,'#e8a21f');Q(mx+2,my+11,14,2,'#fff6dc');Q(mx+4,my+14,2,7,'rgba(255,255,255,.35)');
+    Q(mx+18,my+5,6,3,'#5b3a1e');Q(mx+21,my+5,3,13,'#5b3a1e');Q(mx+18,my+15,6,3,'#5b3a1e');Q(mx,my+6,18,2,'#3a2616');Q(mx,my+18,18,2,'#3a2616');
+    c.fillStyle='#fff3d0';c.font='bold 7px sans-serif';c.fillText('Meia Caneca',sx+2,sy+56);
+    // banco e barril na frente
+    Q(x+w-40,y+h-8,34,5,'#6b4a2b');Q(x+w-36,y+h-3,3,6,'#4a3320');Q(x+w-12,y+h-3,3,6,'#4a3320');
+    Q(x+6,y+h-14,14,16,'#7a4f28');Q(x+6,y+h-10,14,2,'#3a2616');Q(x+6,y+h-3,14,2,'#3a2616');Q(x+7,y+h-14,12,2,'#9a6a38');
+  })();
   // props da ferraria: bigorna e fornalha
   Q(226,152,22,8,'#3a3a42');Q(230,148,14,5,'#55555e');Q(232,160,10,6,'#2a2a30');SOL.push([224,148,26,20]);
   // TAVERNA DO TROLL CAOLHO
@@ -3544,7 +3755,8 @@ function tickCidade(dt){
     if(!bate(hero.x,hero.y+sy))hero.y+=sy;else if(alvoCid)alvoCid=null;
     hero.mov=true;if(Math.abs(dx)>.1)hero.face=dx>0?1:-1;
   }
-  npcPerto=NPCS.find(n=>Math.hypot(hero.x-n.ix,hero.y-n.iy)<48)||(Math.hypot(hero.x-PORTA.ix,hero.y-PORTA.iy)<46?PORTA:null);
+  npcPerto=NPCS.find(n=>Math.hypot(hero.x-n.ix,hero.y-n.iy)<48)||PONTOS().find(n=>Math.hypot(hero.x-n.ix,hero.y-n.iy)<(n.modo==='guarda'?34:46))||null;
+  if(gFala){gFala.t-=dt;if(gFala.t<=0)gFala=null}
   if(hero.mov){passoT-=dt;if(passoT<=0){passoT=.3;somFx('passo')}}else passoT=0;
   if(abrirAoChegar&&!alvoCid&&!(dx||dy)){const n=abrirAoChegar;abrirAoChegar=null;if(npcPerto===n)falarNpc(n)}
   cam.x=Math.max(0,Math.min(CW-W,hero.x-W/2));cam.y=Math.max(0,Math.min(CH-H,hero.y-H/2));
@@ -3584,18 +3796,20 @@ function desenharCidade(t){
   const fl=Math.sin(t/90)*1.5;
   [[250,150],[710,200],[250,500],[710,500],[360,440],[600,440]].forEach(([x,y])=>{g.fillStyle='rgba(255,170,60,.12)';g.beginPath();g.arc(x,y-22,40+fl*2,0,7);g.fill()});
   // taverna: janelas acesas e fumaça da chaminé
-  const gl=.12+.05*Math.sin(t/140);g.fillStyle='rgba(255,190,90,'+gl+')';g.beginPath();g.arc(805,130,60,0,7);g.fill();
+  const gl=.12+.05*Math.sin(t/140);g.fillStyle='rgba(255,190,90,'+gl+')';g.beginPath();g.arc(805,130,60,0,7);g.fill();g.beginPath();g.arc(825,560,50,0,7);g.fill();
   for(let i=0;i<5;i++){const f=((t/1800)+i/5)%1;g.globalAlpha=.5*(1-f);g.fillStyle='#d9d9d9';g.beginPath();g.arc(872+Math.sin(f*6+i)*6+f*14,24-f*34,4+f*8,0,7);g.fill()}g.globalAlpha=1;
-  const lista=[{y:hero.y,eu:1},...outros().map(o=>({y:o.y,o})),...NPCS.map(n=>({y:n.y+8,npc:n})),{y:reiEstado(Date.now()).y,rei:1}].sort((a,b)=>a.y-b.y);
+  const lista=[{y:hero.y,eu:1},...outros().map(o=>({y:o.y,o})),...NPCS.map(n=>({y:n.y+8,npc:n})),...GUARDAS.map(gd=>({y:gd.y,gd})),{y:reiEstado(Date.now()).y,rei:1}].sort((a,b)=>a.y-b.y);
   g.lineJoin='round';
   for(const e of lista){
     if(e.rei){reiSprite(t);continue}
+    if(e.gd){guardaSprite(e.gd,t);continue}
     if(e.npc){npcSprite(e.npc,t);continue}
-    if(e.eu){heroi(t);rotulo(S.nome+' · '+cls().n+' '+S.lvl,hero.x,hero.y-42,'#ffe9a8')}
+    if(e.eu){heroi(t);rotulo(nomeHeroi(),hero.x,hero.y-42,'#ffe9a8')}
     else{outroJogador(e.o,t);rotulo(e.o.n+' · '+CLASSES[e.o.c].n+' '+e.o.l,e.o.x,e.o.y-42,'#fff')}
   }
-  if(npcPerto){const n=npcPerto;g.font='bold 11px sans-serif';g.textAlign='center';const tx=n.modo==='taverna'?'[E] Entrar na Taverna do Troll Caolho':'[E] Falar com '+n.n.split(',')[0]+' · '+n.dica,w=g.measureText(tx).width+14;
+  if(npcPerto){const n=npcPerto;g.font='bold 11px sans-serif';g.textAlign='center';const tx=n.modo==='taverna'?'[E] Entrar na Taverna do Troll Caolho':n.modo==='estalagem'?'[E] Entrar na Estalagem da Meia Caneca':n.modo==='mural'?'[E] Ler o Mural de Recados':n.modo==='guarda'?'[E] Falar com a Guarda de Ferro':'[E] Falar com '+n.n.split(',')[0]+' · '+n.dica,w=g.measureText(tx).width+14;
     g.fillStyle='rgba(20,14,8,.85)';g.fillRect(n.x-w/2,n.y-60,w,18);g.strokeStyle='#ffd24d';g.lineWidth=1;g.strokeRect(n.x-w/2+.5,n.y-59.5,w-1,17);g.fillStyle='#ffe9a8';g.fillText(tx,n.x,n.y-47)}
+  if(gFala)balaoCid(gFala.g.x,gFala.g.y-40,gFala.txt);
   for(const p of parts){g.globalAlpha=Math.min(1,p.t*3);P(p.x,p.y,2,2,p.c);g.globalAlpha=1}
   g.font='bold 13px sans-serif';
   for(const f of fx){g.globalAlpha=Math.min(1,f.t*2);g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(f.txt,f.x,f.y);g.fillStyle=f.cor;g.fillText(f.txt,f.x,f.y);g.globalAlpha=1}
@@ -3606,7 +3820,7 @@ function desenharCidade(t){
   // entardecer: tom azulado com luz perto das lamparinas, do herói e da taverna
   LZx.globalCompositeOperation='source-over';LZx.clearRect(0,0,W,H);LZx.fillStyle='rgba(14,16,48,.30)';LZx.fillRect(0,0,W,H);LZx.globalCompositeOperation='destination-out';
   const cx0=Math.round(cam.x),cy0=Math.round(cam.y),LL=(x,y,r)=>LZx.drawImage(LUZ,x-cx0-r,y-cy0-r,r*2,r*2);
-  [[250,150],[710,200],[250,500],[710,500],[360,440],[600,440]].forEach(([x,y])=>LL(x,y-22,95));LL(805,130,110);LL(hero.x,hero.y-10,70);
+  [[250,150],[710,200],[250,500],[710,500],[360,440],[600,440]].forEach(([x,y])=>LL(x,y-22,95));LL(805,130,110);LL(825,560,90);LL(hero.x,hero.y-10,70);
   g.drawImage(LZ,0,0);
   g.fillStyle=vig;g.fillRect(0,0,W,H);
 }
@@ -3654,6 +3868,36 @@ function reiSprite(t){
   rotulo('👑 Rei Tálion Aurathar',x,y-52,'#ffd24d');
   g.font='9px sans-serif';g.fillStyle='#fff3d0';g.lineWidth=2;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText('Paladino Sagrado · Luz Eterna',x,y-42);g.fillText('Paladino Sagrado · Luz Eterna',x,y-42);
 }
+// Guarda de Ferro: placas de ferro acinzentado da cabeça aos pés, elmo fechado e alabarda
+function guardaSprite(n,t){
+  const f=n.f,x=n.x,y=n.y+Math.sin(t/700+n.k)*.4,s=1.05;
+  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,n.y+16,11,4,0,0,7);g.fill();
+  g.save();g.translate(x,y);g.scale(s,s);
+  const F='#7c838c',L='#a4abb3',D='#4c525a',E='#2b2f35';
+  // alabarda (atrás do corpo)
+  P(f*11,-30,2,46,'#5b3a1e');P(f*11-(f>0?0:5),-34,7,6,'#b7bec6');P(f*11-(f>0?0:5),-34,7,1,'#e3e7ec');P(f*11+(f>0?7:-3),-32,3,3,'#8d949c');P(f*11,-38,2,5,'#b7bec6');
+  // pernas e escarpes
+  P(-6,6,5,9,F);P(1,6,5,9,F);P(-6,6,5,2,L);P(1,6,5,2,L);P(-7,13,6,3,D);P(1,13,6,3,D);
+  // peitoral, fauld e cinto
+  P(-9,-9,18,16,F);P(-9,-9,18,3,L);P(-1,-9,2,12,L);P(-9,3,18,2,E);P(-8,5,16,3,D);P(-1,3,2,2,'#c9a227');
+  // ombreiras e braços em placas
+  P(-13,-10,6,6,L);P(7,-10,6,6,L);P(-13,-10,6,1,'#cfd5db');P(7,-10,6,1,'#cfd5db');
+  P(-12,-4,4,10,F);P(8,-4,4,10,F);P(-12,5,4,3,D);P(8,5,4,3,D);
+  // elmo fechado com viseira em fenda
+  P(-6,-23,12,13,F);P(-6,-23,12,3,L);P(-6,-18,12,2,E);P(-4+f,-18,3,1,'#0e0f11');P(1+f,-18,3,1,'#0e0f11');
+  for(let i=-4;i<=3;i+=2)P(i,-14,1,2,E);P(-1,-26,2,3,L);P(-7,-12,14,2,D);
+  g.strokeStyle='#1c1612';g.lineWidth=1/s;g.strokeRect(-9.5,-9.5,19,17);g.strokeRect(-6.5,-23.5,13,13);
+  g.restore();
+  if(n.k!==1)rotulo(n.k===0?'🛡️ Guarda de Ferro':'🛡️ Guarda',n.k===0?480:x,n.y-34,'#cfd5db');
+}
+function balaoCid(x,y,txt){
+  g.font='11px sans-serif';g.textAlign='center';const pal=txt.split(' '),lin=[];let l='';
+  for(const w of pal){const tt=l?l+' '+w:w;if(g.measureText(tt).width>200&&l){lin.push(l);l=w}else l=tt}if(l)lin.push(l);
+  const w=Math.max(...lin.map(q=>g.measureText(q).width))+16,h=lin.length*14+10,bx=Math.max(cam.x+4,Math.min(cam.x+W-w-4,x-w/2)),by=y-h-6;
+  g.fillStyle='rgba(255,250,235,.96)';g.strokeStyle='#5b3a1e';g.lineWidth=1.5;g.beginPath();g.roundRect?g.roundRect(bx,by,w,h,7):g.rect(bx,by,w,h);g.fill();g.stroke();
+  g.beginPath();g.moveTo(x-5,by+h);g.lineTo(x+5,by+h);g.lineTo(x,by+h+6);g.closePath();g.fill();
+  g.fillStyle='#2a1c10';lin.forEach((q,i)=>g.fillText(q,bx+w/2,by+17+i*14));
+}
 function ladinoSprite(n,t){
   const x=n.x,y=n.y+6+Math.sin(t/450)*.6,s=.78;
   g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,y+14,9,3,0,0,7);g.fill();
@@ -3690,7 +3934,7 @@ function npcSprite(n,t){
   else{P(x-8,y-22,16,5,'#6b8a3c');P(x-5,y-26,10,5,'#6b8a3c')}
   g.strokeStyle='#1c1612';g.lineWidth=1;g.strokeRect(x-6.5,y-19.5,13,12);
 }
-function falarNpc(n){if(!S||S.local!=='cidade')return;if(n.modo==='taverna')entrarTaverna();else if(n.modo==='ferreiro')ferrAbrir();else if(n.modo==='ladino')ladinoAbrir();else if(n.modo==='leiloeiro')leilaoAbrir();else lojaAbrir(n.modo)}
+function falarNpc(n){if(!S||S.local!=='cidade')return;if(n.modo==='estalagem')return estAbrir('caldeirao');if(n.modo==='mural')return estAbrir('mural');if(n.modo==='guarda'){gFala={g:n,txt:GFALAS[gFalaI++%GFALAS.length],t:6};somFx('falar');return}if(n.modo==='taverna')entrarTaverna();else if(n.modo==='ferreiro')ferrAbrir();else if(n.modo==='ladino')ladinoAbrir();else if(n.modo==='leiloeiro')leilaoAbrir();else lojaAbrir(n.modo)}
 addEventListener('keydown',e=>{
   if(!S||S.local!=='cidade')return;
   const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
@@ -3705,7 +3949,7 @@ cv.addEventListener('click',e=>{
   if(!S||S.local!=='cidade')return;
   if(dentro)return tavClick(e);
   const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width+cam.x,py=(e.clientY-r.top)*H/r.height+cam.y;
-  const n=NPCS.find(n=>px>n.rect[0]-6&&px<n.rect[0]+n.rect[2]+6&&py>n.rect[1]-20&&py<n.rect[1]+n.rect[3]+8)||(px>PORTA.rect[0]&&px<PORTA.rect[0]+PORTA.rect[2]&&py>PORTA.rect[1]&&py<PORTA.rect[1]+PORTA.rect[3]?PORTA:null);
+  const n=NPCS.find(n=>px>n.rect[0]-6&&px<n.rect[0]+n.rect[2]+6&&py>n.rect[1]-20&&py<n.rect[1]+n.rect[3]+8)||PONTOS().find(o=>px>o.rect[0]&&px<o.rect[0]+o.rect[2]&&py>o.rect[1]&&py<o.rect[1]+o.rect[3])||null;
   if(n){if(npcPerto===n){falarNpc(n);return}alvoCid={x:n.ix,y:n.iy};abrirAoChegar=n;return}
   abrirAoChegar=null;alvoCid={x:px,y:py};
 });
@@ -3765,6 +4009,7 @@ async function iniciarSala(){
     addChat({n:d.n.slice(0,16),c:d.c,l,t:d.t.slice(0,200),me:m.isMe})
   },()=>{});
   try{dadosLigar()}catch(e){}
+  try{braLigar()}catch(e){}
   onlineAtualizar();chatEstado();presKey='';presencaSync();
   sysChat('Chat global conectado. Quem está na Cidade do Dragão aparece na tela.');
 }
@@ -3791,9 +4036,18 @@ const TFALAS={
     'Na fogueira das hunts os monstros não entram. Descanse ali antes de enfrentar um Chefe.',
     'O Sombra, o ladino mascarado, vende itens mágicos do dia. Pechinche... e leve a bolsa cheia.',
     'O Rei Tálion passeia pela cidade. Dizem que a espada dele brilha mais que o meu balcão.',
-    'Dungeons têm um Chefe no fim. Vá com um grupo, ou com muita poção.'],
-  borin:['Cerveja de anão não se mede em canecas, mas em barris!','Ouvi dizer que o Pântano Nebuloso esconde coisas piores que sapos.','Anão que se preze nunca larga o machado... nem a caneca.'],
-  encap:['...Não olhe tanto. Estou só descansando.','Há sombras que não deveriam ser perturbadas.','Se encontrar o Sombra, diga que o encapuzado mandou lembranças.']
+    'Dungeons têm um Chefe no fim. Vá com um grupo, ou com muita poção.',
+    'Já ouviu falar das Ruínas de Thar-Gul? Pedras ancestrais e acampamentos de orcs, hobgoblins e bugbears. E um nome que corre por lá: Gromak.',
+    'Viajantes que voltam de Lunare chegam pálidos. Falam de lobisomens, de vampiros... e de Cavaleiros Corrompidos.',
+    'Contam que existiram doze Magos Anciãos, cada um ligado a um orbe. Onde estão os orbes? Ninguém sabe... ou ninguém conta.',
+    'Nomes de dragão ainda se sussurram nas tavernas: Aithusa, Vaelor, Crux. Aurathar? Não, esse é o nome da espada do Rei.',
+    'Pescadores juram ter visto Arianta, a Peixa. Lenda de sereia, dizem. Mas quem jura, jura de pé junto.',
+    'O Forte da Alvorada tem ligação antiga com o Rei Tálion. Pergunte a quem viveu mais que eu.',
+    'A Estalagem da Meia Caneca? Casa da Grunilda, ali no canto da praça. Concorrência... mas o caldeirão dela enche a barriga de muita gente.',
+    'Viu aqueles guardas de ferro dos pés à cabeça nos portões? É a Guarda de Ferro. Quem manda neles é Erick, o feiticeiro da Flor de Lótus.',
+    'Já viu um cavaleiro de dragão passar voando? É a Guarda Alada do Henk. Meio-orc, bárbaro... e paga a conta em dia, diga-se de passagem.'],
+  borin:['Cerveja de anão não se mede em canecas, mas em barris!','Ouvi dizer que o Pântano Nebuloso esconde coisas piores que sapos.','Anão que se preze nunca larga o machado... nem a caneca.','Lá pros lados de Karadun falam de um tal Turok. Amigo ou inimigo? Depende de quem pergunta.'],
+  encap:['...Não olhe tanto. Estou só descansando.','Há sombras que não deveriam ser perturbadas.','Se encontrar o Sombra, diga que o encapuzado mandou lembranças.','Já ouviu o nome Marcus? Se um dia for a Lunare, vai ouvir.','Valdrakar... um sobrenome que ainda vai fazer barulho. Guarde o nome Myrtin.','A Flor de Lótus... um clã de três. Elianis Nailo, o mago elfo. Henk, o meio-orc que lidera os cavaleiros de dragão. E Erick, o feiticeiro humano. Melhor não cruzar o caminho deles.']
 };
 const TSOL=[[366,112,268,46],[96,238,62,24],[526,238,62,24],[246,140,44,30],[68,246,26,20],[582,246,26,20],[292,228,56,28]];
 function bateT(x,y){
@@ -4061,7 +4315,7 @@ function desenharTaverna(t){
     if(e.gato){gatoSprite(t);continue}
     if(e.mesa){mesaDadosSprite(t);continue}
     if(e.n){const n=e.n;if(n.id==='bardo')bardoSprite(n,t);else if(n.id==='borin')anaoSprite(n,t);else encapSprite(n,t);continue}
-    if(e.eu){heroi(t);rotulo(S.nome+' · '+cls().n+' '+S.lvl,hero.x,hero.y-42,'#ffe9a8')}
+    if(e.eu){heroi(t);rotulo(nomeHeroi(),hero.x,hero.y-42,'#ffe9a8')}
   }
   for(const n of TNPC.slice(0,4))rotulo(n.n.split(',')[0],n.x,n.y-n.alt-4,n.cor);
   rotulo('Mesa de Dados',320,210,'#ffe9a8');
@@ -4327,7 +4581,8 @@ function ladinoRender(){
   if(!DB)h+='<div class="mut" style="font-size:11px;padding:4px 2px">Modo solo: o estoque do dia vale só para você.</div>';
   $('lbody').innerHTML=h;
 }
-async function lockDoc(ref){for(let k=0;k<4;k++){const r=await ref.acquire({ttlMs:4000});if(r&&r.acquired)return true;await new Promise(r=>setTimeout(r,350))}return false}
+const HOLDER='h'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);   // identifica esta aba no bloqueio (o servidor exige 'holder')
+async function lockDoc(ref){for(let k=0;k<8;k++){const r=await ref.acquire({holder:HOLDER,ttlMs:2500});if(r&&r.acquired)return true;await new Promise(r=>setTimeout(r,400))}return false}
 async function comprarLadino(id){
   if(ocupadoNeg)return;const it=ITENS[id],dia=diaHoje(),qtd=estoqueDoDia(dia)[id]||0;
   if(!it||!qtd)return;
@@ -4453,7 +4708,217 @@ async function iniciarSocial(){
   if(DB&&UID){rankSub();nomeVerificar()}
   if(DB&&UID)leilaoSub();
   if(DB)ladinoSub();
+  try{estSub()}catch(e){}
 }
+
+
+// ===================== ESTALAGEM DA MEIA CANECA (Grunilda) =====================
+// Caldeirão compartilhado, contrato diário do servidor, quartos, queda de braço e mural de recados.
+const EST_META=500,EST_BANQ=30*60e3,EST_DESC=60*60e3,MURAL_NV=5;
+const CONTRATOS=[
+ {id:'cri',ic:'⚔️',t:'Limpar as estradas',txt:'A Guarda de Ferro pede ajuda: afastem as criaturas das estradas de Eldória. Vale qualquer hunt.',un:'criaturas',meta:2000,min:20},
+ {id:'che',ic:'👑',t:'Caça aos Chefes',txt:'Chefes andam rondando as hunts. Derrotem quantos puderem, em qualquer lugar.',un:'Chefes',meta:40,min:1},
+ {id:'doa',ic:'🍲',t:'Despensa cheia',txt:'A Grunilda precisa reabastecer a cozinha: doem materiais ao caldeirão.',un:'pontos doados',meta:600,min:10}
+];
+let estAba='caldeirao',estMsgT='',calD={n:0,ate:0},subCal=null,contN=0,subCont=null,contDia='',estFlushing=false,muralL=[],subMur=null,banqAnt=0;
+const ptsMat=id=>({comum:1,incomum:3,raro:5}[MATS[id].r]||1);
+const ST=()=>{S.stg=S.stg||{};const e=S.stg;e.desc=e.desc||0;e.bra=e.bra||{v:0,d:0};if(!e.cont||e.cont.dia!==diaHoje())e.cont={dia:diaHoje(),pend:0,meu:0,pego:false};e.cal=e.cal||{n:0,ate:0};return e};
+function contratoHoje(){const dia=diaHoje();let h=0;for(const ch of dia)h=(h*31+ch.charCodeAt(0))>>>0;return CONTRATOS[h%CONTRATOS.length]}
+const contMeta=c=>DB?c.meta:Math.max(1,Math.round(c.meta/25));
+function banqAtivo(){const ate=DB?calD.ate:ST().cal.ate;return ate>Date.now()?ate:0}
+function descAtivo(){return S&&S.stg&&S.stg.desc>Date.now()?S.stg.desc:0}
+function estMultXp(){return(banqAtivo()?1.2:1)*(descAtivo()?1.15:1)}
+function estMultOuro(){return banqAtivo()?1.2:1}
+const minRest=ms=>Math.max(1,Math.ceil((ms-Date.now())/60000));
+function estBonusTxt(){const l=[];if(banqAtivo())l.push('🍲 Banquete: +20% XP e ouro ('+minRest(banqAtivo())+' min)');if(descAtivo())l.push('🛏️ Bem Descansado: +15% XP ('+minRest(descAtivo())+' min)');return l.join(' · ')}
+// hunt de referência para preços e recompensas: a mais alta liberada para o nível
+function estHuntRef(){let h=HUNTS[0];for(const x of HUNTS)if(S.lvl>=x.min)h=x;return h}
+function estValor(kills){const h=estHuntRef(),cr=h.mons.reduce((a,m)=>a+m.cr,0)/h.mons.length,xp=h.mons.reduce((a,m)=>a+m.xp,0)/h.mons.length;
+  return{ouro:Math.max(5,Math.round(kills*ouroMedio(cr)*(h.fg||1))),xp:Math.max(5,Math.round(kills*xp*(h.fx||1)*xpMult(S.lvl)))}}
+const precoQuarto=()=>Math.max(10,Math.round(estValor(10).ouro/5)*5);
+
+// ----- assinaturas (sala online) -----
+function estSub(){
+  if(!DB)return;
+  if(!subCal)subCal=DB.doc('estalagem/caldeirao').onSnapshot(s=>{const d=s.exists?s.data():{};
+    const n=Math.max(0,Math.floor(+d.n||0)),ate=Math.max(0,+d.ate||0);calD={n,ate};
+    if(ate>Date.now()&&ate>banqAnt+60e3&&banqAnt!==0)log('🍲 <b style="color:#ffd24d">O caldeirão da Grunilda encheu! Banquete na Estalagem: +20% de XP e ouro para todos por 30 minutos.</b>');
+    banqAnt=ate||1;if(!$('estal').hidden)estRender()},()=>{subCal=null});
+  const dia=diaHoje();
+  if(contDia!==dia){if(subCont)subCont();contDia=dia;contN=0;
+    subCont=DB.doc('estalagem/c-'+dia).onSnapshot(s=>{contN=Math.max(0,Math.floor(+(s.exists&&s.data().n)||0));if(!$('estal').hidden)estRender()},()=>{subCont=null;contDia=''})}
+  if(UID&&!subMur)subMur=DB.collection('mural').limit(200).onSnapshot(snap=>{
+    const lim=Date.now()-3*864e5;
+    muralL=snap.docs.map(d=>({id:d.id,...(d.data()||{})})).filter(m=>typeof m.t==='string'&&typeof m.n==='string'&&+m.ts>lim&&CLASSES[m.c])
+      .map(m=>({id:m.id,n:m.n.slice(0,16),c:m.c,l:Math.max(1,Math.min(50,Math.floor(+m.l)||1)),t:m.t.slice(0,140),ts:+m.ts})).sort((a,b)=>b.ts-a.ts).slice(0,40);
+    if(!$('estal').hidden&&estAba==='mural')estRender()},()=>{subMur=null});
+}
+// ----- contrato: contagem local enviada aos poucos -----
+function estKill(m){const c=contratoHoje(),e=ST();if(e.cont.pego)return;
+  if(c.id==='cri'||(c.id==='che'&&m.chefe)){e.cont.pend++;e.cont.meu++}}
+async function estFlush(){
+  if(!S||estFlushing)return;const e=ST();if(!e.cont.pend)return;
+  if(!DB){e.cont.pend=0;return}
+  estFlushing=true;const p=e.cont.pend,dia=e.cont.dia;
+  try{const ref=DB.doc('estalagem/c-'+dia);if(!await lockDoc(ref))return;
+    const s=await ref.get(),n=Math.max(0,Math.floor(+(s.exists&&s.data().n)||0))+p;
+    await ref.set({n});if(ST().cont.dia===dia)ST().cont.pend=Math.max(0,ST().cont.pend-p);salvar()}
+  catch(er){}finally{estFlushing=false}
+}
+setInterval(()=>{try{estSub();estFlush()}catch(e){}},20000);
+function contProg(){const e=ST();return DB?contN+e.cont.pend:e.cont.meu}
+
+// ----- painel -----
+const msgE=t=>{estMsgT=t;const el=$('emsg');if(el)el.textContent=t};
+function estAbrir(aba){estSub();estAba=aba||'caldeirao';estMsgT='';$('estal').hidden=false;somFx('clique');estRender()}
+function estRender(){
+  if(!S)return;ST();
+  $('egold').textContent='💰 '+S.gold;$('emsg').textContent=estMsgT;
+  ['caldeirao','contrato','quartos','braco','mural'].forEach((k,i)=>{$('et'+(i+1)).className=estAba===k?'on':''});
+  const bt=estBonusTxt();let h=bt?'<div class="item" style="display:block;border-color:#b8893a"><b>✨ Bônus ativos</b><p class="mut" style="margin:4px 0 0;font-size:12px">'+bt+'</p></div>':'';
+  if(estAba==='caldeirao')h+=estCaldeirao();else if(estAba==='contrato')h+=estContrato();else if(estAba==='quartos')h+=estQuartos();else if(estAba==='braco')h+=estBraco();else h+=estMural();
+  const tx=$('emtx'),tv=tx?tx.value:'';
+  $('ebody').innerHTML=h;
+  const tx2=$('emtx');if(tx2&&tv)tx2.value=tv;
+}
+const barra=(v,m,cor)=>'<div style="height:12px;border-radius:6px;background:rgba(0,0,0,.4);border:1px solid #6b4f26;overflow:hidden;margin:6px 0"><div style="height:100%;width:'+Math.min(100,v/m*100).toFixed(1)+'%;background:'+(cor||'linear-gradient(90deg,#c58a2a,#ffd24d)')+'"></div></div>';
+function estCaldeirao(){
+  const n=DB?calD.n:ST().cal.n;
+  let h='<div class="item" style="display:block"><b>🍲 O Caldeirão da Grunilda</b><p class="mut" style="margin:4px 0;font-size:12px">“Tudo que entra no caldeirão vira banquete. Quando ele enche, todo mundo come, e todo mundo caça melhor.” Doe materiais de monstros: comum vale 1 ponto, incomum 3 e raro 5, em qualquer nível. Cheio, o caldeirão dá <b>+20% de XP e ouro por 30 minutos</b> a todos os jogadores.</p>'+barra(n,EST_META)+'<div class="mut" style="font-size:12px">'+n+' / '+EST_META+' pontos'+(DB?'':' · modo solo: o caldeirão é só seu')+'</div></div>';
+  const mats=Object.keys(S.bag).filter(id=>MATS[id]&&!MATS[id].esp&&S.bag[id]>0);
+  h+='<div class="sec">Seus materiais</div>';
+  if(!mats.length)h+='<div class="vazio-l mut">Nenhum material na Bolsa. Cace monstros e volte com os drops.</div>';
+  for(const id of mats){const m=MATS[id],q=S.bag[id];
+    h+='<div class="item"><div class="ico" style="font-size:26px">'+m.ic+'</div><div class="it-t" style="flex:1"><b>'+esc(m.n)+'</b><p class="mut" style="font-size:12px;margin:2px 0 0">'+q+'× · '+ptsMat(id)+(ptsMat(id)>1?' pontos':' ponto')+' cada</p></div><div><button data-ed1="'+id+'"'+(ocupadoNeg?' disabled':'')+'>Doar 1</button><br><button data-edt="'+id+'"'+(ocupadoNeg?' disabled':'')+'>Doar todos</button></div></div>'}
+  return h;
+}
+async function estDoar(id,tudo){
+  if(ocupadoNeg||!MATS[id]||!(S.bag[id]>0))return;const q=tudo?S.bag[id]:1,pts=q*ptsMat(id);
+  ocupadoNeg=true;estRender();msgE('Mexendo o caldeirão…');
+  try{
+    if(DB){const ref=DB.doc('estalagem/caldeirao');
+      if(!await lockDoc(ref)){msgE('A Grunilda está ocupada. Tente de novo.');return}
+      const s=await ref.get(),d=s.exists?s.data():{};let n=Math.max(0,Math.floor(+d.n||0))+pts,ate=Math.max(0,+d.ate||0),encheu=false;
+      while(n>=EST_META){n-=EST_META;ate=Math.min(Date.now()+4*EST_BANQ,Math.max(ate,Date.now())+EST_BANQ);encheu=true}
+      await ref.set({n,ate});
+      if(encheu){calD={n,ate};banqAnt=ate;log('🍲 <b style="color:#ffd24d">Você encheu o caldeirão! Banquete na Estalagem: +20% de XP e ouro para todos por 30 minutos.</b>')}
+    }else{const c=ST().cal;c.n+=pts;while(c.n>=EST_META){c.n-=EST_META;c.ate=Math.max(c.ate,Date.now())+EST_BANQ;log('🍲 <b style="color:#ffd24d">O caldeirão encheu! Banquete: +20% de XP e ouro por 30 minutos.</b>')}}
+    S.bag[id]-=q;if(S.bag[id]<=0)delete S.bag[id];
+    const c=contratoHoje(),e=ST();if(c.id==='doa'&&!e.cont.pego){e.cont.pend+=pts;e.cont.meu+=pts}
+    salvar();msgE('Você doou '+q+'× '+MATS[id].n+' (+'+pts+' pontos). “Isso vai dar um belo ensopado!”');somFx('moeda');
+  }catch(er){msgE('Não foi possível doar ('+(er&&er.code||'erro')+').')}
+  finally{ocupadoNeg=false;estRender()}
+}
+function estContrato(){
+  const c=contratoHoje(),e=ST(),meta=contMeta(c),p=contProg(),ok=p>=meta,part=e.cont.meu>=c.min,r=estValor(25);
+  let h='<div class="item" style="display:block"><b>📜 Contrato de hoje: '+c.ic+' '+c.t+'</b><p class="mut" style="margin:4px 0;font-size:12px">'+c.txt+' Todos os jogadores somam juntos. Um novo contrato chega à meia-noite.</p>'+barra(p,meta,ok?'linear-gradient(90deg,#2f7a4a,#5ad27a)':null)+'<div class="mut" style="font-size:12px">'+Math.min(p,meta)+' / '+meta+' '+c.un+(DB?'':' (meta reduzida no modo solo)')+'</div></div>';
+  h+='<div class="item" style="display:block"><b>Sua parte</b><p class="mut" style="margin:4px 0;font-size:12px">Você contribuiu com <b>'+e.cont.meu+'</b> '+c.un+'. Para receber o baú, contribua com pelo menos <b>'+c.min+'</b>.</p>'+
+    '<p class="mut" style="margin:4px 0;font-size:12px">Baú do Contrato: 💰 '+r.ouro+' ouro'+(S.lvl<MAXLVL?' · ⭐ '+r.xp+' XP':'')+' · chance de uma Peça de Arma ou de Armadura</p>'+
+    (e.cont.pego?'<span class="tag" style="background:#2f7a4a;color:#fff">✔ Baú resgatado hoje</span>':'<button id="ecpega"'+(ok&&part?'':' disabled')+'>'+(!ok?'🔒 Meta ainda não batida':!part?'🔒 Contribua mais':'🎁 Resgatar baú')+'</button>')+'</div>';
+  return h;
+}
+function estResgatar(){
+  const c=contratoHoje(),e=ST();if(e.cont.pego||contProg()<contMeta(c)||e.cont.meu<c.min)return;
+  const r=estValor(25);e.cont.pego=true;S.gold+=r.ouro;if(S.lvl<MAXLVL)S.xp+=r.xp;
+  let extra='';if(Math.random()<.4){const id=Math.random()<.5?'peca_arma':'peca_armadura';S.bag[id]=(S.bag[id]||0)+1;extra=' e uma '+MATS[id].n}
+  while(S.lvl<MAXLVL&&S.xp>=XPT[S.lvl])subirNivel();
+  salvar();somFx('nivel');msgE('“Trabalho bem feito!” Você recebeu '+r.ouro+' ouro'+(S.lvl<MAXLVL?', '+r.xp+' XP':'')+extra+'.');
+  log('📜 Baú do Contrato resgatado: +'+r.ouro+' ouro'+(S.lvl<MAXLVL?', +'+r.xp+' XP':'')+extra+'.');estRender();
+}
+function estQuartos(){
+  const p=precoQuarto(),d=descAtivo();
+  return '<div class="item"><div class="ico" style="font-size:30px">🛏️</div><div class="it-t" style="flex:1"><b>Quarto com cama de palha fresca</b><p class="mut" style="font-size:12px;margin:2px 0 0">“Uma boa noite de sono e você volta à caça com outro ânimo.” Efeito <b>Bem Descansado</b>: +15% de XP por 1 hora. Soma com o banquete.</p>'+(d?'<p style="font-size:12px;margin:4px 0 0;color:#8fe0a0">Você está descansado: faltam '+minRest(d)+' min.</p>':'')+'</div><div><div class="preco">💰 '+p+'</div><button id="eqto"'+(d||S.gold<p?' disabled':'')+'>'+(d?'Descansado':'Alugar')+'</button></div></div>'+
+    '<div class="mut" style="font-size:12px;padding:0 2px">O preço acompanha a sua hunt mais alta liberada.</div>';
+}
+function estAlugar(){const p=precoQuarto();if(descAtivo()||S.gold<p)return;S.gold-=p;ST().desc=Date.now()+EST_DESC;salvar();somFx('moeda');msgE('“O quarto é seu. Bom descanso!”');log('🛏️ Você descansou na Estalagem da Meia Caneca: +15% de XP por 1 hora.');estRender()}
+
+// ----- queda de braço (sala online, só pela honra) -----
+let braPend=null,braConv=null,braRes=null;
+function braEmit(d){try{if(R)R.emit('bra',d).catch(()=>{})}catch(e){}}
+const braMod=()=>mod(S.A.FOR);
+function braCidade(){if(!R)return[];const l=[];try{for(const p of R.peers()){if(p.isMe||p.kind!=='viewer')continue;const q=p.presence||{};if(q.loc!=='cidade'||!CLASSES[q.c])continue;l.push({peer:p.peer,n:String(q.n||'Aventureiro').slice(0,16),c:q.c,l:Math.max(1,Math.min(50,+q.l||1))})}}catch(e){}return l}
+function estBraco(){
+  const E=ST().bra,on=braCidade();
+  let h='<div class="item" style="display:block"><b>💪 Queda de braço</b><p class="mut" style="margin:4px 0;font-size:12px">Desafie quem está na Cidade do Dragão. Cada um rola 1d20 + modificador de Força; empate, rola de novo. É só pela honra. Sua Força: <b>'+(braMod()>=0?'+':'')+braMod()+'</b>.</p><p class="mut" style="margin:4px 0 0;font-size:12px">Seu placar: <b>'+E.v+'</b> vitórias · <b>'+E.d+'</b> derrotas</p></div>';
+  if(braRes)h+='<div class="item" style="display:block;border-color:#b8893a"><b>'+esc(braRes)+'</b></div>';
+  if(!R){h+='<div class="vazio-l mut">A queda de braço precisa da sala online.</div>';return h}
+  if(braPend)h+='<div class="mut" style="font-size:12px">Aguardando '+esc(braPend.n)+' aceitar…</div>';
+  h+='<div class="sec">Na cidade agora</div>';
+  if(!on.length)h+='<div class="vazio-l mut">Ninguém mais está na cidade no momento.</div>';
+  for(const p of on)h+='<div class="item"><div class="ico" style="font-size:26px">'+CLASSES[p.c].ic+'</div><div class="it-t" style="flex:1"><b>'+esc(p.n)+'</b><p class="mut" style="font-size:12px;margin:2px 0 0">'+CLASSES[p.c].n+' nível '+p.l+'</p></div><button data-ebr="'+esc(p.peer)+'"'+(braPend||S.local!=='cidade'?' disabled':'')+'>Desafiar</button></div>';
+  return h;
+}
+function braDesafiar(peer){
+  const p=braCidade().find(x=>x.peer===peer);if(!p||braPend||S.local!=='cidade')return;
+  const id='b'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+  braPend={alvo:peer,n:p.n,id,ts:Date.now()};braRes=null;braEmit({t:'des',alvo:peer,id,n:S.nome,l:S.lvl});
+  setTimeout(()=>{if(braPend&&braPend.id===id){braPend=null;braRes=p.n+' não respondeu ao desafio.';if(!$('estal').hidden)estRender()}},25000);estRender();
+}
+function braConvMostrar(){
+  const el=$('braconv');if(!braConv){el.hidden=true;return}
+  el.hidden=false;$('bracn').textContent='💪 '+braConv.n+' (nível '+braConv.l+') desafia você para uma queda de braço!';
+}
+function braFim(eu,ele,opN,meuF,deleF,venci){
+  const E=ST().bra;if(venci)E.v++;else E.d++;salvar();
+  const sg=v=>(v>=0?'+':'')+v;braRes=(venci?'💪 Você venceu '+opN+'!':'Você perdeu para '+opN+'.')+' Você tirou '+eu+' (com FOR '+sg(meuF)+'), '+opN+' tirou '+ele+' (com FOR '+sg(deleF)+').';
+  log('💪 Queda de braço: '+(venci?'você venceu <b>'+esc(opN)+'</b>':'<b>'+esc(opN)+'</b> venceu você')+' ('+eu+' x '+ele+').');somFx(venci?'nivel':'dano');
+  if($('estal').hidden)estAbrir('braco');else{estAba='braco';estRender()}
+}
+function braMsg(m){
+  const d=m&&m.data;if(!d||typeof d.t!=='string'||m.isMe||!S)return;const p=m.peer,me=dMeuId();if(!p||!me)return;
+  const nome=typeof d.n==='string'?d.n.replace(/[\u0000-\u001f]/g,'').slice(0,16):'Jogador';
+  if(d.t==='des'){if(d.alvo!==me||typeof d.id!=='string'||d.id.length>40)return;
+    if(braPend||braConv||S.local!=='cidade'||dentro){braEmit({t:'rec',alvo:p,id:d.id});return}
+    braConv={de:p,id:d.id,n:nome,l:Math.max(1,Math.min(50,Math.floor(+d.l)||1)),ts:Date.now()};braConvMostrar();somFx('clique');
+    setTimeout(()=>{if(braConv&&braConv.id===d.id){braConv=null;braConvMostrar()}},20000);
+  }else if(d.t==='rec'){if(braPend&&d.alvo===me&&d.id===braPend.id){braRes=braPend.n+' recusou o desafio.';braPend=null;if(!$('estal').hidden)estRender()}}
+  else if(d.t==='ace'){if(!braPend||d.alvo!==me||d.id!==braPend.id||p!==braPend.alvo)return;
+    const fo=Math.max(-5,Math.min(10,Math.floor(+d.f)||0)),fm=braMod();let a,b,k=0;do{a=d20()+fm;b=d20()+fo;k++}while(a===b&&k<12);if(a===b)a++;
+    braEmit({t:'res',alvo:p,id:d.id,a,b,fa:fm,fb:fo});const opN=braPend.n;braPend=null;braFim(a,b,opN,fm,fo,a>b);
+  }else if(d.t==='res'){if(!braConv||d.alvo!==me||d.id!==braConv.id||p!==braConv.de)return;
+    const a=Math.floor(+d.a)||0,b=Math.floor(+d.b)||0,opN=braConv.n;braConv=null;braConvMostrar();
+    braFim(b,a,opN,Math.floor(+d.fb)||0,Math.floor(+d.fa)||0,b>a);
+  }
+}
+function d20(){try{const a=new Uint32Array(1);let v;do{crypto.getRandomValues(a);v=a[0]}while(v>=4294967280);return v%20+1}catch(e){return 1+Math.floor(Math.random()*20)}}
+function braLigar(){try{R.on('bra',m=>braMsg(m),()=>{})}catch(e){}}
+$('braok').onclick=()=>{if(!braConv)return;braEmit({t:'ace',alvo:braConv.de,id:braConv.id,n:S.nome,l:S.lvl,f:braMod()});$('bracn').textContent='💪 Disputa em andamento…'};
+$('brano').onclick=()=>{if(!braConv)return;braEmit({t:'rec',alvo:braConv.de,id:braConv.id});braConv=null;braConvMostrar()};
+
+// ----- mural de recados -----
+function estMural(){
+  let h='<div class="item" style="display:block"><b>📌 Mural de Recados</b><p class="mut" style="margin:4px 0;font-size:12px">Procure grupo para as Dungeons, anuncie trocas ou deixe um recado. Cada jogador tem um recado por vez (o novo substitui o antigo), que fica 3 dias no mural.</p>';
+  if(!DB||!UID)h+='<p class="mut" style="font-size:12px">O mural precisa da sala online.</p></div>';
+  else if(S.lvl<MURAL_NV)h+='<p class="mut" style="font-size:12px">Você pode ler. Escrever a partir do nível '+MURAL_NV+'.</p></div>';
+  else h+='<textarea id="emtx" maxlength="140" rows="2" placeholder="Ex.: Procuro clérigo para a Dungeon nível 10" style="width:100%;box-sizing:border-box;font:inherit;padding:6px;border-radius:8px;border:1px solid #6b4f26;background:#1a120b;color:#f1e2c0;resize:vertical"></textarea><button id="empub"'+(ocupadoNeg?' disabled':'')+'>📌 Pregar recado</button></div>';
+  if(DB&&UID){
+    if(!muralL.length)h+='<div class="vazio-l mut">O mural está vazio. Seja o primeiro!</div>';
+    for(const m of muralL){const meu=m.id===UID,dt=new Date(m.ts);
+      h+='<div class="item" style="display:block;background:linear-gradient(180deg,#efe2b8,#e4d4a0);color:#3a2616;border-color:#8a5a30"><b style="color:#5b3a1e">'+(CLASSES[m.c].ic||'')+' '+esc(m.n)+' · nv '+m.l+'</b> <span style="font-size:11px;color:#7a6a48">'+dt.toLocaleDateString('pt-BR')+' '+dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</span><p style="margin:4px 0 0;font-size:13px;white-space:pre-wrap;word-break:break-word">'+esc(m.t)+'</p>'+(meu?'<button data-emdel="1" style="margin-top:6px">Retirar</button>':'')+'</div>'}
+  }
+  return h;
+}
+let muralUlt=0;
+async function muralPublicar(){
+  const el=$('emtx');if(!el||!DB||!UID||S.lvl<MURAL_NV||ocupadoNeg)return;
+  const t=el.value.replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩﻿]/g,'').trim().slice(0,140);if(!t)return;
+  if(Date.now()-muralUlt<20000){msgE('Espere um pouco antes de pregar outro recado.');return}
+  ocupadoNeg=true;muralUlt=Date.now();
+  try{await DB.doc('mural/'+UID).set({n:S.nome.slice(0,16),c:S.classe,l:S.lvl,t,ts:Date.now()});msgE('Recado pregado no mural.')}
+  catch(er){msgE('Não foi possível pregar o recado ('+(er&&er.code||'erro')+').')}
+  finally{ocupadoNeg=false;estRender()}
+}
+async function muralRetirar(){if(!DB||!UID||ocupadoNeg)return;ocupadoNeg=true;try{await DB.doc('mural/'+UID).delete();msgE('Recado retirado.')}catch(er){msgE('Não foi possível retirar.')}finally{ocupadoNeg=false;estRender()}}
+
+$('ebody').onclick=e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.ed1)estDoar(b.dataset.ed1,false);else if(b.dataset.edt)estDoar(b.dataset.edt,true);
+  else if(b.id==='ecpega')estResgatar();else if(b.id==='eqto')estAlugar();
+  else if(b.dataset.ebr)braDesafiar(b.dataset.ebr);else if(b.id==='empub')muralPublicar();else if(b.dataset.emdel)muralRetirar();
+};
+[['et1','caldeirao'],['et2','contrato'],['et3','quartos'],['et4','braco'],['et5','mural']].forEach(([id,k])=>{$(id).onclick=()=>{estAba=k;estMsgT='';estRender()}});
+$('ex').onclick=()=>{$('estal').hidden=true};
+setInterval(()=>{if(S&&!$('estal').hidden&&estAba!=='mural')estRender()},15000);
 
 // ===================== NOMES ÚNICOS + RANK DE NÍVEL =====================
 // nomes/{chave}: quem reservou o nome primeiro fica com ele. rank/{uid}: nível e XP de cada jogador (leitura para todos).
@@ -5495,7 +5960,7 @@ const POT_DG={cura:{q:2,b:2},maior:{q:4,b:4},superior:{q:8,b:8},suprema:{q:10,b:
 class DungeonSim{
   constructor(def,herois){
     this.uid=0;this.evs=[];this.evSeq=0;this.def=def;this.dif=herois.some(s=>s.vs>0)?1.095:1;this.dmgf=def.dano||1;this.t=0;this.fase='intro';this.fT=3;this.onda=0;this.lgSeq=0;this.lg=[];this.pb={};
-    this.h=herois.map((s,i)=>({i,s,id:s.id,n:s.n,c:s.c,l:s.l,hp:s.hp,hpMax:s.hpMax,ca:s.ca,vivo:s.hp>0,act:rand(.2,1.2),thr:0,cd:{},b:{},pot:0,pots:Object.assign({},s.pots),usou:{cura:0,maior:0,superior:0,suprema:0},forca:null,dano:0,cura:0}));
+    this.h=herois.map((s,i)=>({i,s,id:s.id,n:s.n,c:s.c,l:s.l,hp:s.hp,hpMax:s.hpMax,ca:s.ca,vivo:s.hp>0,act:rand(.2,1.2),thr:0,cd:{},b:{},pot:0,potM:0,pots:Object.assign({},s.pots),usou:{cura:0,maior:0,superior:0,suprema:0},forca:null,dano:0,cura:0}));
     this.e=[];this.fim=null;this.nPocoesBoss=0;
     this.log('📜 O grupo entra: '+def.nome+'.');if(this.dif>1)this.log('⚠️ A Vingadora Sagrada atrai o mal: dificuldade +20% (vida e dano dos inimigos).');
   }
@@ -5613,7 +6078,7 @@ class DungeonSim{
   step(dt){
     if(this.fim)return;this.t+=dt;
     for(const k in this.pb)if(this.pb[k]>0)this.pb[k]=Math.max(0,this.pb[k]-dt);
-    for(const h of this.h){for(const k in h.cd)h.cd[k]=Math.max(0,h.cd[k]-dt);for(const k in h.b)h.b[k]=Math.max(0,h.b[k]-dt);h.pot=Math.max(0,h.pot-dt)}
+    for(const h of this.h){for(const k in h.cd)h.cd[k]=Math.max(0,h.cd[k]-dt);for(const k in h.b)h.b[k]=Math.max(0,h.b[k]-dt);h.pot=Math.max(0,h.pot-dt);h.potM=Math.max(0,h.potM-dt)}
     if(this.fase==='intro'||this.fase==='pausa'){this.fT-=dt;if(this.fT<=0){this.fase='luta';this.spawn()}return this.checaFim()}
     for(const h of this.vivos()){this.poção(h);h.act-=dt;if(h.act<=0)this.agirHeroi(h)}
     for(const e of this.inim()){
@@ -5636,10 +6101,15 @@ class DungeonSim{
     if(!this.vivos().length){this.fim='derrota';this.fase='derrota';this.log('💀 O grupo foi derrotado.')}
     else if(this.fase==='vitoria'){this.fim='vitoria';this.log('🏆 VITÓRIA! '+this.def.boss.n+' foi derrotado!')}
   }
-  forcar(id,skill){const h=this.h.find(x=>x.id===id);if(h&&h.vivo&&skillsDe(h.c,h.s.vs).some(x=>x.id===skill)){h.forca=skill;h.act=Math.min(h.act,.3)}}
+  beber(h,k){ // poção bebida à mão pelo jogador: sai do inventário (h.pots) e conta em h.usou
+    if(!h||!h.vivo||!POT_DG[k]||!(h.pots[k]>0)||h.potM>0||h.hp>=h.hpMax)return false;
+    h.pots[k]--;h.usou[k]++;const v=dgDados(POT_DG[k].q,4)+POT_DG[k].b,r=Math.min(v,h.hpMax-h.hp);h.hp+=r;h.potM=3;h.pot=Math.max(h.pot,3);
+    this.ev('c','h'+h.id,'h'+h.id,r);this.log('🧪 '+h.n+' bebe uma poção ('+k+'): +'+r+' PV');return true}
+  forcar(id,skill){const h=this.h.find(x=>x.id===id);if(h&&typeof skill==='string'&&skill.slice(0,4)==='pot:'){this.beber(h,skill.slice(4));return}
+    if(h&&h.vivo&&skillsDe(h.c,h.s.vs).some(x=>x.id===skill)){h.forca=skill;h.act=Math.min(h.act,.3)}}
   snap(){
     return{dif:this.dif,t:Math.round(this.t*10)/10,f:this.fase,o:this.onda,fT:Math.max(0,Math.round(this.fT*10)/10),fim:this.fim,pb:this.pb,
-      h:this.h.map(h=>({id:h.id,r:h.s.r||'',eq:h.s.eq||null,vs:h.s.vs||0,tmp:h.tmp||0,n:h.n,c:h.c,l:h.l,hp:h.hp,hpMax:h.hpMax,v:h.vivo,cd:h.cd,b:h.b,pots:h.pots,dano:h.dano,cura:h.cura})),
+      h:this.h.map(h=>({id:h.id,r:h.s.r||'',eq:h.s.eq||null,vs:h.s.vs||0,tmp:h.tmp||0,n:h.n,c:h.c,l:h.l,hp:h.hp,hpMax:h.hpMax,v:h.vivo,cd:h.cd,b:h.b,pots:h.pots,us:h.usou,pm:Math.round(h.potM*10)/10,dano:h.dano,cura:h.cura})),
       e:this.inim().map(e=>({u:e.u,mid:e.mid,esc:e.esc,cor:e.cor,n:e.n,ic:e.ic,hp:e.hp,hpMax:e.hpMax,boss:e.boss,cast:e.cast?{n:e.cast.esp.n,t:Math.round(e.cast.t*10)/10}:null,furia:e.furia})),
       ev:this.evs.slice(-40),lg:this.lg.slice(-10)};
   }
@@ -5805,12 +6275,26 @@ function dgIniciarRede(){
   },()=>{});
   setInterval(()=>{if(DG&&DG.lider!==DG.eu&&!DG.premiado&&Date.now()-DG.ult>9000)dgSair('Conexão com o líder perdida: dungeon encerrada (sem recompensa).')},2000);
 }
+// ---------- poções: o que o herói gasta na dungeon sai do inventário NA HORA (não só no fim) ----------
+function dgPotsSync(sn){
+  if(!DG||!sn||!S)return;const me=sn.h.find(x=>x.id===DG.eu);if(!me)return;
+  if(!DG.pu)DG.pu={cura:0,maior:0,superior:0,suprema:0};
+  let mudou=false;
+  for(const k of ['cura','maior','superior','suprema']){
+    let gasto;
+    if(me.us&&typeof me.us[k]==='number')gasto=me.us[k]-DG.pu[k];          // contagem exata de poções bebidas
+    else{if(DG.p0==null)DG.p0={...me.pots};gasto=(DG.p0[k]||0)-(me.pots[k]||0)-DG.pu[k]}   // compatibilidade com líder antigo
+    if(gasto>0){S.inv[k]=Math.max(0,(S.inv[k]||0)-gasto);DG.pu[k]+=gasto;mudou=true;msProg('pot',gasto)}
+  }
+  if(mudou){try{salvar()}catch(e){}if(typeof bolsaKey!=='undefined')bolsaKey=''}
+}
 // ---------- prêmio ----------
 function dgPremio(sn){
   if(!DG||DG.premiado||!sn)return;DG.premiado=true;
   const me=sn.h.find(x=>x.id===DG.eu),def=dgDef(DG.d),linhas=[];
-  if(me){for(const k of ['cura','maior','superior','suprema']){const gasto=Math.max(0,S.inv[k]-(me.pots[k]||0));S.inv[k]-=gasto}}
+  dgPotsSync(sn);
   S.dg=S.dg||{};
+  if(sn.fim==='vitoria'){const g=DG.solo?passePP('ds',150):passePP('dg',250);msProg('dg',1);if(g)linhas.push('🏆 +'+g+' PP do Passe de Batalha')}
   if(sn.fim==='vitoria'&&DG.solo){
     S.dg[def.id]=dgHoje();
     const semXp=S.lvl>=def.min+3;
@@ -5853,10 +6337,15 @@ function dgDesenha(msg){
   const buffs=[sn.pb.bencao>0?'🙏 Bênção '+Math.ceil(sn.pb.bencao)+'s':'',sn.pb.prot>0?'🛡️ Aura '+Math.ceil(sn.pb.prot)+'s':''].filter(Boolean).join(' · ');
   if(buffs)h+='<div class="mut" style="font-size:12px">'+buffs+'</div>';
   if(meu&&!sn.fim){
-    h+='<div class="dgsk">'+skillsDe(S.classe,meu.vs).map(k=>{const cd=meu.cd&&meu.cd[k.id]>0?meu.cd[k.id]:0;return'<button data-sk="'+k.id+'"'+(cd>0||!meu.v?' disabled':'')+' title="'+esc(k.txt)+'">'+k.ic+' '+k.n+(cd>0?' <small>'+Math.ceil(cd)+'s</small>':'')+'</button>'}).join('')+'</div>';
-    h+='<div class="mut" style="font-size:12px">🧪 Poções: cura '+meu.pots.cura+' · maior '+meu.pots.maior+' · superior '+meu.pots.superior+' · suprema '+meu.pots.suprema+' (o bot bebe quando seu PV cai abaixo de 35%).</div>';
+    dgPotsSync(sn);
+    const sk=skillsDe(S.classe,meu.vs),conj=cls().cast;
+    h+='<div class="sec" style="margin:8px 0 2px">'+(conj?'🔮 Magias e habilidades':'⚔️ Habilidades')+'</div><div class="dgsk">'+sk.map(k=>{const cd=meu.cd&&meu.cd[k.id]>0?meu.cd[k.id]:0;return'<button data-sk="'+k.id+'"'+(cd>0||!meu.v?' disabled':'')+' title="'+esc(k.txt)+'">'+k.ic+' '+k.n+(cd>0?' <small>'+Math.ceil(cd)+'s</small>':' <small class="ok">pronta</small>')+'</button>'}).join('')+'</div>';
+    h+='<div class="dgsp">'+sk.map(k=>{const cd=meu.cd&&meu.cd[k.id]>0?meu.cd[k.id]:0;return'<div><b>'+k.ic+' '+k.n+'</b> <small class="mut">· recarga '+k.cd+' s</small><br><small class="mut">'+esc(k.txt)+'</small></div>'}).join('')+'</div>';
+    h+='<div class="mut" style="font-size:11px;margin-bottom:4px">Na dungeon as magias usam <b>tempo de recarga</b> (não gastam os espaços de magia da caça). O bot usa as habilidades sozinho; clique numa para usá-la já.</div>';
+    h+='<div class="sec" style="margin:8px 0 2px">🧪 Poções no seu inventário</div><div class="dgpots">'+['cura','maior','superior','suprema'].map(k=>{const p=POCOES.find(q=>q.id===k),n=meu.pots[k]||0,pd=!meu.v||n<=0||meu.hp>=meu.hpMax||(meu.pm>0);return'<button data-pot="'+k+'"'+(pd?' disabled':'')+' title="'+esc(p.n+' — beber agora ('+p.q+'d4+'+p.b+' PV)')+'">🧪 '+p.n.replace('Poção de ','')+' <b>×'+n+'</b></button>'}).join('')+'</div>';
+    h+='<div class="mut" style="font-size:11px">As poções bebidas saem do inventário na hora. O bot bebe sozinho quando seu PV cai abaixo de 35%.</div>';
   }
-  h+='<div class="dgpt">'+sn.h.map(x=>'<div class="dgh'+(x.v?'':' morto')+(x.id===DG.eu?' eu':'')+'"><div>'+(CLASSES[x.c]?CLASSES[x.c].ic:'')+' <b>'+esc(x.n)+'</b> <small class="mut">Nv'+x.l+'</small>'+(x.b&&x.b.prov>0?' 📣':'')+(x.b&&x.b.escudo>0?' 🔮':'')+'</div>'+PBAR(x.hp,x.hpMax,x.v?'#3fae5a':'#555')+'<small class="mut">'+x.hp+'/'+x.hpMax+(x.v?'':' · caído')+'</small></div>').join('')+'</div>';
+  h+='<div class="dgpt">'+sn.h.map(x=>'<div class="dgh'+(x.v?'':' morto')+(x.id===DG.eu?' eu':'')+'"><div>'+(CLASSES[x.c]?CLASSES[x.c].ic:'')+' <b>'+esc(x.n)+'</b> <small class="mut">Nv'+x.l+'</small>'+(x.b&&x.b.prov>0?' 📣':'')+(x.b&&x.b.escudo>0?' 🔮':'')+'</div>'+PBAR(x.hp,x.hpMax,x.v?'#3fae5a':'#555')+'<small class="mut">'+x.hp+'/'+x.hpMax+(x.v?'':' · caído')+'</small>'+(x.id!==DG.eu||true?'<div class="dgmi">'+(skillsDe(x.c,x.vs)||[]).map(k=>{const cd=x.cd&&x.cd[k.id]>0?x.cd[k.id]:0;return'<span class="'+(cd>0?'cd':'ok')+'" title="'+esc(k.n+(cd>0?' · '+Math.ceil(cd)+' s':' · pronta'))+'">'+k.ic+(cd>0?'<i>'+Math.ceil(cd)+'</i>':'')+'</span>'}).join('')+'</div>':'')+'</div>').join('')+'</div>';
   h+='<div class="dglog">'+sn.lg.slice().reverse().map(x=>'<div>'+esc(x[1])+'</div>').join('')+'</div>';
   if(sn.fim){
     h+='<div class="rmsg"><b>'+(sn.fim==='vitoria'?'🏆 VITÓRIA!':'💀 DERROTA')+'</b><br>'+(DG.linhas?DG.linhas.map(x=>x.indexOf('<b>')>=0?x:esc(x)).join('<br>'):'Calculando recompensa...')+'<br><small class="mut">Dano: '+sn.h.map(x=>esc(x.n)+' '+x.dano).join(' · ')+'<br>Cura: '+sn.h.filter(x=>x.cura>0).map(x=>esc(x.n)+' '+x.cura).join(' · ')+'</small></div><button id="dgsaida">Sair da dungeon</button>';
@@ -5866,6 +6355,10 @@ function dgDesenha(msg){
 $('dgl').onclick=e=>{
   const b=e.target.closest('button');if(!b||!DG)return;
   if(b.id==='dgsaida'){dgSair();return}
+  if(b.dataset.pot){
+    if(DG.sim&&DG.lider===DG.eu)DG.sim.forcar(DG.eu,'pot:'+b.dataset.pot);else dgEmit({k:'cmd',g:DG.g,id:DG.eu,skill:'pot:'+b.dataset.pot});
+    b.disabled=true;return;
+  }
   if(b.dataset.sk){
     if(DG.sim&&DG.lider===DG.eu)DG.sim.forcar(DG.eu,b.dataset.sk);else dgEmit({k:'cmd',g:DG.g,id:DG.eu,skill:b.dataset.sk});
     b.disabled=true;
@@ -6137,14 +6630,35 @@ function dgCenaIni(){
   dgRaf=requestAnimationFrame(loop);
 }
 
+// Gerado a partir do documento de proposta aprovado (calendário diário e passe). Textos lidos por rcP() em recompensas.js.
+const REC_T_FREE=[null, "150 ouro", "3× Poção de Cura", "3% do XP do nível", "3 Peças de Arma", "2× Poção de Cura Maior", "Baú Comum", "Baú Incomum + 3 Peças de Arma + 2 Peças de Armadura", "4% do XP do nível", "3× Poção de Cura", "Baú Incomum", "1.000 ouro", "Pergaminho de XP", "3× Poção de Cura Maior", "Baú Raro + 3 Peças de Arma + 2 Peças de Armadura", "1 Essência da Magia", "6% do XP do nível", "5× Poção de Cura", "1.600 ouro", "Pergaminho de XP", "Baú Raro", "Baú Raro + 3 Peças de Arma + 2 Peças de Armadura + 1 Essência da Magia", "2× Poção de Cura Superior", "8% do XP do nível", "Baú Épico", "2.200 ouro", "Pergaminho de XP", "Baú Raro + 3 Peças de Arma", "Baú Épico + 3 Peças de Arma + 2 Peças de Armadura + 1 Essência da Magia", "2 Essências da Magia", "10% do XP do nível", "Baú Lendário"],REC_T_VIP=[null, "225 ouro", "5× Poção de Cura", "5% do XP do nível", "5 Peças de Arma", "3× Poção de Cura Maior", "Baú Incomum", "Baú Raro + 3 Peças de Arma + 2 Peças de Armadura", "6% do XP do nível", "5× Poção de Cura", "Baú Raro", "1.500 ouro", "Pergaminho de XP", "4× Poção de Cura Maior", "Baú Épico + 3 Peças de Arma + 2 Peças de Armadura", "2 Essências da Magia", "9% do XP do nível", "3× Poção de Cura Maior", "2.400 ouro", "Pergaminho de XP", "Baú Épico", "Baú Épico + 3 Peças de Arma + 2 Peças de Armadura + 1 Essência da Magia", "3× Poção de Cura Superior", "12% do XP do nível", "Baú Épico + 3 Peças de Arma", "3.300 ouro", "Pergaminho de XP", "Baú Épico", "Baú Épico + 3 Peças de Arma + 2 Peças de Armadura + 2 Essências da Magia", "2 Essências da Magia", "15% do XP do nível", "Baú Lendário"];
+const PASSE_T={"gratis": [null, "200 ouro", "3× Poção de Cura", "2 Peças de Arma", "2% do XP do nível", "Baú Comum", "2× Poção de Cura Maior", "600 ouro", "2 Peças de Armadura", "3% do XP do nível", "Baú Incomum", "3× Poção de Cura Maior", "1.000 ouro", "2 Peças de Arma", "4% do XP do nível", "Baú Raro", "1× Poção de Cura Superior", "1.400 ouro", "2 Peças de Armadura", "Pergaminho de XP", "Baú Raro", "2× Poção de Cura Superior", "1.800 ouro", "3 Peças de Arma", "6% do XP do nível", "Baú Épico", "1 Essência da Magia", "2.400 ouro", "Pergaminho de XP", "3 Peças de Armadura", "Baú Épico + Título: Veterano"], "vip": [null, "3× Poção de Cura", "300 ouro", "3 Peças de Arma", "3% do XP do nível", "Baú Incomum", "3× Poção de Cura Maior", "900 ouro", "3 Peças de Armadura", "4% do XP do nível", "Baú Raro", "4× Poção de Cura Maior", "1.500 ouro", "3 Peças de Arma", "6% do XP do nível", "Baú Épico", "2× Poção de Cura Superior", "2.100 ouro", "3 Peças de Armadura", "Pergaminho de XP", "Baú Épico + 1 Essência da Magia", "3× Poção de Cura Superior", "2.700 ouro", "4 Peças de Arma", "9% do XP do nível", "Baú Épico", "1 Essência da Magia", "3.600 ouro", "Pergaminho de XP", "4 Peças de Armadura", "Baú Lendário + Título: Campeão"], "premium": [null, "500 ouro", "4× Poção de Cura Maior", "4 Peças de Arma", "4% do XP do nível", "Baú Raro", "2× Poção de Cura Superior", "1.500 ouro", "4 Peças de Armadura", "6% do XP do nível", "Baú Épico + 1 Essência da Magia", "3× Poção de Cura Superior", "2.500 ouro", "5 Peças de Arma", "8% do XP do nível", "Baú Épico + 1 Essência da Magia", "1× Poção de Cura Suprema", "3.500 ouro", "5 Peças de Armadura", "Pergaminho de XP", "Baú Lendário", "2× Poção de Cura Suprema", "4.500 ouro", "5 Peças de Arma + 1 Essência da Magia", "12% do XP do nível", "Baú Lendário + 1 Essência da Magia", "2 Essências da Magia", "6.000 ouro", "Pergaminho de XP", "5 Peças de Armadura + 5 Peças de Arma", "Baú Lendário + Aura exclusiva da temporada + Título: Lenda"]};
+
 // ===================== RECOMPENSAS DIÁRIAS POR CONEXÃO =====================
 // Regras: 30 min de tempo ATIVO no dia (aba visível + interação nos últimos 5 min) liberam a recompensa do dia do mês.
 const REC_MIN=1800,REC_INATIVO=300,REC_MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const _o=v=>({t:'ouro',v}),_p=(id,v)=>({t:'pot',id,v}),_x=v=>({t:'xp',v}),_b=id=>({t:'bau',id}),_g=()=>({t:'perg'});
-// calendário free (valores iniciais, ajustáveis). Poção de mana trocada por Cura Maior/Superior.
-const REC_FREE=[null,_o(100),_p('cura',3),_x(300),_o(200),_p('maior',2),_b('comum'),_o(500),_x(500),_p('cura',3),_b('incomum'),_o(800),_g(),_p('maior',3),_o(1100),_b('raro'),_x(800),_p('cura',5),_o(1300),_g(),_b('raro'),_o(1500),_p('superior',2),_x(1000),_b('epico'),_o(2000),_g(),_b('raro'),_o(2500),_b('epico'),_x(2000),_b('lendario')];
-// calendário VIP: um pouco melhor (+50% em ouro/XP, mais poções, baús de um nível acima em alguns dias)
-const REC_VIP=[null,_o(150),_p('cura',5),_x(450),_o(300),_p('maior',3),_b('incomum'),_o(750),_x(750),_p('cura',5),_b('raro'),_o(1200),_g(),_p('maior',4),_o(1650),_b('epico'),_x(1200),_p('maior',5),_o(1950),_g(),_b('epico'),_o(2250),_p('superior',3),_x(1500),_b('epico'),_o(3000),_g(),_b('epico'),_o(3750),_b('epico'),_x(3000),_b('lendario')];
+// calendário diário: lido da tabela aprovada (rcdados.js). Ouro e XP crescem com o nível do personagem.
+const _xn=v=>({t:'xpn',v}),_m=(id,v)=>({t:'mat',id,v}),_ti=id=>({t:'titulo',id}),_au=()=>({t:'aura'}),_mu=l=>l.length===1?l[0]:{t:'multi',l};
+const RC_POC={'Poção de Cura':'cura','Poção de Cura Maior':'maior','Poção de Cura Superior':'superior','Poção de Cura Suprema':'suprema'},RC_BAU={'Comum':'comum','Incomum':'incomum','Raro':'raro','Épico':'epico','Lendário':'lendario'};
+function rcP(txt){const l=[];for(const p0 of txt.split(' + ')){const p=p0.trim();let m;
+  if((m=p.match(/^([\d.]+) ouro$/)))l.push(_o(+m[1].replace(/\./g,'')));
+  else if((m=p.match(/^(\d+)× (Poção de Cura.*)$/)))l.push(_p(RC_POC[m[2]],+m[1]));
+  else if((m=p.match(/^(\d+)% do XP do nível$/)))l.push(_xn(+m[1]));
+  else if(p==='Pergaminho de XP')l.push(_g());
+  else if((m=p.match(/^Baú (.+)$/)))l.push(_b(RC_BAU[m[1]]));
+  else if((m=p.match(/^(\d+) Peças de Arma$/)))l.push(_m('peca_arma',+m[1]));
+  else if((m=p.match(/^(\d+) Peças de Armadura$/)))l.push(_m('peca_armadura',+m[1]));
+  else if((m=p.match(/^(\d+) Ess[eê]ncias? da Magia$/)))l.push(_m('essencia',+m[1]));
+  else if((m=p.match(/^Título: (.+)$/)))l.push(_ti(m[1]));
+  else if(/^Aura exclusiva/.test(p))l.push(_au());
+  else throw new Error('prêmio desconhecido: '+p)}
+  return _mu(l)}
+const REC_FREE=REC_T_FREE.map(x=>x?rcP(x):null),REC_VIP=REC_T_VIP.map(x=>x?rcP(x):null);
+const rcVip=()=>!!(S&&(S.vip||S.premium));          // o Premium libera também as listas VIP
+const rcFator=()=>1+.05*(S?S.lvl:1),rcOuro=v=>Math.round(v*rcFator()/10)*10;
+const rcNeed=()=>S.lvl<MAXLVL?XPT[S.lvl]-XPT[S.lvl-1]:0;
+function rcXpn(pct){return S.lvl<MAXLVL?{xp:Math.floor(rcNeed()*pct/100)}:{ouro:Math.round((XPT[MAXLVL-1]-XPT[MAXLVL-2])*pct/10000)*10}}   // nível máximo: o XP vira ouro
 const PERG_PCT={free:.20,vip:.30};
 // conteúdo dos baús: ouro (× 1+0,1·nível), poções, chance de item mágico +1 da classe (n=quantidade garantida), pergaminho
 const BAUS={
@@ -6165,7 +6679,7 @@ let recAtiv=performance.now(),recKey='';
 function recGaranta(){
   if(!S)return;const hoje=diaHoje(),mes=hoje.slice(0,7);
   if(!S.rd||typeof S.rd!=='object')S.rd={m:mes,ok:{},d:hoje,seg:0};
-  if(S.rd.m!==mes){S.rd.m=mes;S.rd.ok={}}
+  if(S.rd.m!==mes){S.rd.m=mes;S.rd.ok={};S.rd.fu=0}
   if(S.rd.d!==hoje){S.rd.d=hoje;S.rd.seg=0}
   if(!S.rd.ok)S.rd.ok={};
 }
@@ -6178,14 +6692,35 @@ function recTick(dt){
 const recFeitos=()=>Object.keys(S.rd.ok).filter(d=>+d!==31).length;
 function recPode(){recGaranta();return !S.rd.ok[recDiaNum()]&&S.rd.seg>=REC_MIN}
 function recCurto(r){
-  return r.t==='ouro'?'💰'+r.v.toLocaleString('pt-BR'):r.t==='pot'?'🧪'+r.v+'×'+({cura:'Cura',maior:'Maior',superior:'Superior',suprema:'Suprema'})[r.id]:r.t==='xp'?'✨'+r.v.toLocaleString('pt-BR')+' XP':r.t==='perg'?'📜 Perg.':BAUS.free[r.id].ic+' '+BAUS.free[r.id].n}
+  if(r.t==='multi')return r.l.map(recCurto).join(' + ');
+  return r.t==='ouro'?'💰'+rcOuro(r.v).toLocaleString('pt-BR'):r.t==='pot'?'🧪'+r.v+'×'+({cura:'Cura',maior:'Maior',superior:'Superior',suprema:'Suprema'})[r.id]:r.t==='xp'?'✨'+r.v.toLocaleString('pt-BR')+' XP':r.t==='xpn'?'✨'+r.v+'% XP':r.t==='perg'?'📜 Perg.':r.t==='mat'?'🔩'+r.v+'×'+MATS[r.id].n:r.t==='titulo'?'🏷️ '+r.id:r.t==='aura'?'🌟 Aura':BAUS.free[r.id].ic+' '+BAUS.free[r.id].n}
 function recLongo(r,vip){
-  if(r.t==='ouro')return r.v.toLocaleString('pt-BR')+' moedas de ouro';
+  if(r.t==='multi')return r.l.map(a=>recLongo(a,vip)).join(' + ');
+  if(r.t==='ouro')return rcOuro(r.v).toLocaleString('pt-BR')+' moedas de ouro (base '+r.v.toLocaleString('pt-BR')+' × '+rcFator().toFixed(2).replace('.',',')+' pelo seu nível)';
   if(r.t==='pot')return r.v+' × '+POCOES.find(p=>p.id===r.id).n;
   if(r.t==='xp')return r.v.toLocaleString('pt-BR')+' pontos de experiência';
+  if(r.t==='xpn'){const q=S?rcXpn(r.v):{xp:0};return r.v+'% do XP do nível atual'+(q.xp!=null?' (≈ '+q.xp.toLocaleString('pt-BR')+' XP)':' (nível máximo: vira ouro)')}
   if(r.t==='perg')return 'Pergaminho de Experiência (+'+Math.round(PERG_PCT[vip?'vip':'free']*100)+'% do XP do nível atual)';
+  if(r.t==='mat')return r.v+' × '+MATS[r.id].n+' (material do Ferreiro)';
+  if(r.t==='titulo')return 'Título: '+r.id;
+  if(r.t==='aura')return 'Aura exclusiva da temporada (efeito visual no seu personagem)';
   return BAUS[vip?'vip':'free'][r.id].n}
 function recXp(n){S.xp+=n;while(S.lvl<MAXLVL&&S.xp>=XPT[S.lvl])subirNivel()}
+function rcAplicar(r,vip,L){
+  switch(r.t){
+    case'multi':r.l.forEach(a=>rcAplicar(a,vip,L));break;
+    case'ouro':{const v=rcOuro(r.v);S.gold+=v;L.push('💰 '+v.toLocaleString('pt-BR')+' moedas de ouro');break}
+    case'pot':S.inv[r.id]=(S.inv[r.id]||0)+r.v;L.push('🧪 '+r.v+' × '+POCOES.find(p=>p.id===r.id).n);break;
+    case'xp':recXp(r.v);L.push('✨ '+r.v.toLocaleString('pt-BR')+' XP');break;
+    case'xpn':case'perg':{const pct=r.t==='xpn'?r.v:Math.round(PERG_PCT[vip?'vip':'free']*100),q=rcXpn(pct);
+      if(q.xp!=null){recXp(q.xp);L.push((r.t==='perg'?'📜 ':'✨ ')+'+'+q.xp.toLocaleString('pt-BR')+' XP')}else{S.gold+=q.ouro;L.push('💰 '+q.ouro.toLocaleString('pt-BR')+' ouro (XP convertido: nível máximo)')}break}
+    case'mat':S.bag[r.id]=(S.bag[r.id]||0)+r.v;L.push((MATS[r.id].ic||'🔩')+' '+r.v+' × '+MATS[r.id].n);break;
+    case'titulo':{if(!Array.isArray(S.tits))S.tits=[];if(!S.tits.includes(r.id))S.tits.push(r.id);if(!S.titulo)S.titulo=r.id;L.push('🏷️ Título conquistado: '+r.id+' (escolha no Perfil)');break}
+    case'aura':S.aura=true;if(S.auraOn==null)S.auraOn=true;L.push('🌟 Aura exclusiva da temporada (ative no Perfil)');break;
+    default:{const b=BAUS[vip?'vip':'free'][r.id];L.push('Abriu: '+b.ic+' '+b.n);recBau(r.id,vip,L)}
+  }
+}
+const rcTemBau=r=>r.t==='multi'?r.l.some(rcTemBau):r.t==='bau';
 function recItemMagico(){
   const c=cls(),pool=c.fav.map(i=>i+'_m1').filter(i=>ITENS[i]);if(c.arm.includes('escudo')&&ITENS.escudo_m1)pool.push('escudo_m1','escudo_m1');
   return pool[Math.floor(Math.random()*pool.length)]}
@@ -6197,18 +6732,26 @@ function recBau(id,vip,linhas){
   for(let i=0;i<n;i++){const it=recItemMagico();S.itens.push(it);linhas.push('⚔️ '+ITENS[it].n+' (vai para a Bolsa)')}
   if(b.perg){const need=S.lvl<MAXLVL?XPT[S.lvl]-XPT[S.lvl-1]:0,x=Math.floor(need*PERG_PCT[vip?'vip':'free']);if(x>0){recXp(x);linhas.push('📜 Pergaminho de Experiência: +'+x.toLocaleString('pt-BR')+' XP')}}
 }
+const rcFichas=()=>{recGaranta();return Math.max(0,Math.floor(recFeitos()/7)-(S.rd.fu||0))};   // 1 Ficha de Reposição a cada 7 prêmios do mês
+function recPremioDia(dia){
+  const vip=rcVip();let r=(vip?REC_VIP:REC_FREE)[dia],linhas=[],nota='';
+  if(dia===31&&recFeitos()<10){r=_b('epico');nota='Você completou só '+recFeitos()+' dias neste mês (mínimo 10 para o baú lendário): recebeu um Baú Épico.'}
+  rcAplicar(r,vip,linhas);
+  if(rcTemBau(r))somFx('bau');
+  return {linhas,nota,bau:rcTemBau(r)};
+}
 function recResgatar(){
   if(!S||!recPode())return null;
-  const vip=!!S.vip,dia=recDiaNum();let r=(vip?REC_VIP:REC_FREE)[dia],linhas=[],nota='';
-  if(dia===31&&recFeitos()<10){r=_b('epico');nota='Você completou só '+recFeitos()+' dias neste mês (mínimo 10 para o baú lendário): recebeu um Baú Épico.'}
-  if(r.t==='ouro'){S.gold+=r.v;linhas.push('💰 '+r.v.toLocaleString('pt-BR')+' moedas de ouro')}
-  else if(r.t==='pot'){S.inv[r.id]+=r.v;linhas.push('🧪 '+r.v+' × '+POCOES.find(p=>p.id===r.id).n)}
-  else if(r.t==='xp'){recXp(r.v);linhas.push('✨ '+r.v.toLocaleString('pt-BR')+' XP')}
-  else if(r.t==='perg'){const need=S.lvl<MAXLVL?XPT[S.lvl]-XPT[S.lvl-1]:0,x=Math.floor(need*PERG_PCT[vip?'vip':'free']);recXp(x);linhas.push('📜 +'+x.toLocaleString('pt-BR')+' XP')}
-  else{linhas.push('Abriu: '+BAUS[vip?'vip':'free'][r.id].ic+' '+BAUS[vip?'vip':'free'][r.id].n);recBau(r.id,vip,linhas)}
+  const dia=recDiaNum(),o=recPremioDia(dia);
   S.rd.ok[dia]=1;recKey='';salvar();
-  log('🎁 Recompensa do dia '+dia+': '+linhas.join(' · '));
-  return {linhas,nota};
+  log('🎁 Recompensa do dia '+dia+': '+o.linhas.join(' · '));
+  return o;
+}
+function recRepor(d){   // usa uma Ficha de Reposição para recuperar um dia perdido
+  if(!S||rcFichas()<=0||d<1||d>=recDiaNum()||d===31||S.rd.ok[d])return null;
+  const o=recPremioDia(d);S.rd.ok[d]=1;S.rd.fu=(S.rd.fu||0)+1;recKey='';salvar();
+  o.nota='Ficha de Reposição usada no dia '+d+'. Fichas restantes: '+rcFichas()+'.';
+  log('🎟️ Ficha de Reposição, dia '+d+': '+o.linhas.join(' · '));return o;
 }
 // ----- interface -----
 let recAba='meu',recMsg=null;
@@ -6216,31 +6759,39 @@ const fmtT=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%6
 const REC_IC={cura:'🧪',maior:'🧪',superior:'🧪',suprema:'🧪'},REC_COR={cura:'#e0384a',maior:'#e8892f',superior:'#9b59d0',suprema:'#e0b020'};
 const recK=n=>n>=10000?Math.round(n/1000)+'k':n>=1000?(n/1000).toFixed(1).replace('.0','').replace('.',',')+'k':String(n);
 function recIcone(r,vip){
-  if(r.t==='ouro')return{ic:'💰',q:recK(r.v)};
+  if(r.t==='multi'){const pri=['aura','bau','titulo','mat','ouro'];let a=r.l[0];for(const t of pri){const f=t==='mat'?(r.l.find(x=>x.t==='mat'&&x.id==='essencia')||r.l.find(x=>x.t==='mat')):r.l.find(x=>x.t===t);if(f){a=f;break}}
+    return{ic:recIcone(a,vip).ic,q:'+'+(r.l.length-1)}}
+  if(r.t==='ouro')return{ic:'💰',q:recK(rcOuro(r.v))};
   if(r.t==='pot')return{ic:'<u style="filter:drop-shadow(0 0 5px '+REC_COR[r.id]+')">🧪</u>',q:'×'+r.v};
   if(r.t==='xp')return{ic:'✨',q:recK(r.v)+' xp'};
+  if(r.t==='xpn')return{ic:'✨',q:r.v+'%'};
   if(r.t==='perg')return{ic:'📜',q:'XP'};
+  if(r.t==='mat')return{ic:MATS[r.id].ic||'🔩',q:'×'+r.v};
+  if(r.t==='titulo')return{ic:'🏷️',q:''};
+  if(r.t==='aura')return{ic:'🌟',q:''};
   return{ic:BAUS[vip?'vip':'free'][r.id].ic,q:''};
 }
 function recProx(){const t=new Date(Date.now()-3*3600e3),s=86400-(t.getUTCHours()*3600+t.getUTCMinutes()*60+t.getUTCSeconds());return Math.floor(s/3600)+'h'+String(Math.floor(s%3600/60)).padStart(2,'0')}
 function recRender(force){
   if(!S||$('recomp').hidden)return;recGaranta();
   const seg=Math.floor(S.rd.seg),dia=recDiaNum(),vipTab=recAba==='vip';
-  const key=JSON.stringify([seg,dia,S.rd.ok,recAba,!!S.vip,recMsg,recAtivo(),recProx()]);if(!force&&key===recKey)return;recKey=key;
+  const key=JSON.stringify([seg,dia,S.rd.ok,recAba,!!S.vip,!!S.premium,rcFichas(),S.lvl,recMsg,recAtivo(),recProx()]);if(!force&&key===recKey)return;recKey=key;
   const pronto=recPode(),feito=!!S.rd.ok[dia];
   const mes=REC_MESES[+recMes().slice(5)-1];
-  const t2=vipTab?REC_VIP:(S.vip?REC_VIP:REC_FREE),vv=vipTab||S.vip;
+  const t2=vipTab?REC_VIP:(rcVip()?REC_VIP:REC_FREE),vv=vipTab||rcVip(),fi=rcFichas();
   let h='<div class="rtop"><div class="rtabs"><button data-ra="meu" class="'+(recAba==='meu'?'on':'')+'">Diário</button><button data-ra="vip" class="'+(recAba==='vip'?'on':'')+'">VIP <i>lista</i></button></div><span class="rprox">⏳ próximo dia em '+recProx()+'</span></div>';
   h+='<p class="rdesc">Fique <b>30 min</b> conectado por dia para liberar o prêmio de <b>'+mes+'</b>. O tempo só conta com a aba aberta e você ativo.</p>';
   h+='<div class="rgrade">';
   for(let d=1;d<=recDiasNoMes();d++){const r=t2[d],ok=S.rd.ok[d],ic=recIcone(r,vv);
-    const c='rc'+(d===dia?' hoje'+(pronto?' pronto':''):'')+(ok?' ok':d<dia?' perd':'')+(r.t==='bau'&&r.id==='lendario'?' lend':'');
-    h+='<div class="'+c+'" title="'+esc('Dia '+d+': '+recLongo(r,vv))+'"><small>'+d+'</small><span class="ri">'+ic.ic+'</span>'+(ic.q?'<b>'+ic.q+'</b>':'')+(ok?'<em>✓</em>':'')+'</div>'}
+    const c='rc'+(d===dia?' hoje'+(pronto?' pronto':''):'')+(ok?' ok':d<dia?' perd':'')+(d===31?' lend':'')+([7,14,21,28].includes(d)?' marco':'')+(!ok&&d<dia&&d!==31&&fi>0?' rep':'');
+    h+='<div class="'+c+'"'+(!ok&&d<dia&&d!==31&&fi>0?' data-rf="'+d+'"':'')+' title="'+esc('Dia '+d+': '+recLongo(r,vv)+(!ok&&d<dia&&d!==31&&fi>0?' — clique para usar uma Ficha de Reposição':''))+'"><small>'+d+'</small><span class="ri">'+ic.ic+'</span>'+(ic.q?'<b>'+ic.q+'</b>':'')+(ok?'<em>✓</em>':'')+'</div>'}
   h+='</div>';
   h+='<div class="rfoot"><button id="rres"'+(pronto?'':' disabled')+'>'+(feito?'✔ Resgatada':pronto?'🎁 Resgatar':'🔒 Resgatar')+'</button>';
   h+='<div class="rtp"><div class="rbar"><i style="width:'+Math.min(100,seg/REC_MIN*100)+'%"></i></div><div class="rtempo">'+(feito?'✅ Prêmio de hoje já resgatado. Volte amanhã!':pronto?'🎉 Prêmio liberado!':recAtivo()?'⏳ Contando · <b>'+fmtT(seg)+' / 30:00</b>':'⏸ Pausado, mova o mouse · <b>'+fmtT(seg)+' / 30:00</b>')+'</div></div></div>';
-  if(recMsg)h+='<div class="rmsg"><b>🎉 Recompensa recebida!</b><br>'+recMsg.linhas.map(esc).join('<br>')+(recMsg.nota?'<br><i class="mut">'+esc(recMsg.nota)+'</i>':'')+'</div>';
-  h+='<div class="rnota">Dias concluídos no mês: <b>'+recFeitos()+'</b> · o baú lendário do dia 31 exige 10 dias (senão vem um Baú Épico). Passe o mouse num dia para ver o prêmio.'+(vipTab?' A lista VIP rende ~50% mais ouro e XP, mais poções e baús melhores.':'')+'</div>';
+  if(recMsg)h+='<div class="rmsg">'+(recMsg.bau?'<div class="rbau"><span>🎁</span></div>':'')+'<b>🎉 Recompensa recebida!</b><br>'+recMsg.linhas.map(esc).join('<br>')+(recMsg.nota?'<br><i class="mut">'+esc(recMsg.nota)+'</i>':'')+'</div>';
+  const marco=[7,14,21,28,31].find(d=>d>=dia&&!S.rd.ok[d]);
+  h+='<div class="rmarco">🎟️ Fichas de Reposição: <b>'+fi+'</b> <small>(1 a cada 7 prêmios do mês; clique num dia perdido destacado)</small>'+(marco?'<br>⭐ Próximo marco: <b>dia '+marco+'</b> · '+esc(recCurto(t2[marco]))+'':'')+'</div>';
+  h+='<div class="rnota">Dias concluídos no mês: <b>'+recFeitos()+'</b> · o baú lendário do dia 31 exige 10 dias (senão vem um Baú Épico). Passe o mouse num dia para ver o prêmio.'+(vipTab?' A lista VIP rende mais ouro, XP, poções, baús e materiais.':'')+' Ouro e XP crescem com o seu nível. Os dias 7, 14, 21 e 28 são marcos com Peças e Essências para o Ferreiro.'+'</div>';
   h+='<label class="rvip"><input type="checkbox" id="rvip"'+(S.vip?' checked':'')+'> Testar como VIP (provisório, será removido quando houver assinatura)</label>';
   $('rbody').innerHTML=h;
 }
@@ -6249,13 +6800,15 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#re
 $('rbody').onclick=e=>{
   if(e.target.id==='rres'){const r=recResgatar();if(r)recMsg=r;recRender(true)}
   const a=e.target.closest('[data-ra]');if(a){recAba=a.dataset.ra;recRender(true)}
+  const rf=e.target.closest('[data-rf]');if(rf){const r=recRepor(+rf.dataset.rf);if(r)recMsg=r;recRender(true)}
   if(e.target.id==='rvip'){S.vip=e.target.checked;salvar();recRender(true)}
 };
 let recHudT=0;
 function recHud(dt){
   recHudT+=dt;if(recHudT<.5)return;recHudT=0;if(!S)return;recGaranta();
   const b=$('recBtn'),pr=recPode(),feito=S.rd.ok[recDiaNum()];
-  if(b){b.classList.toggle('pronto',pr);b.title=feito?'Recompensa de hoje resgatada':pr?'Recompensa liberada! Clique para resgatar':'Recompensa diária: '+Math.floor(S.rd.seg/60)+'/30 min conectado';const bd=b.querySelector('em');if(bd)bd.textContent=feito?'✓':pr?'!':Math.floor(S.rd.seg/60)+'/30'}
+  const quase=!pr&&!feito&&S.rd.seg>=REC_MIN-300&&S.rd.seg<REC_MIN;if(quase&&S.rd.av!==recDiaNum()){S.rd.av=recDiaNum();log('🎁 Faltam só 5 minutos para liberar a recompensa do dia!')}
+  if(b){b.classList.toggle('quase',quase);b.classList.toggle('pronto',pr);b.title=feito?'Recompensa de hoje resgatada':pr?'Recompensa liberada! Clique para resgatar':'Recompensa diária: '+Math.floor(S.rd.seg/60)+'/30 min conectado';const bd=b.querySelector('em');if(bd)bd.textContent=feito?'✓':pr?'!':Math.floor(S.rd.seg/60)+'/30'}
   recRender();
 }
 
@@ -6267,26 +6820,50 @@ $('lvTeste20').onclick=()=>{if(!S||S.lvl>=20)return log('🧪 Seu personagem já
 // ===================== PASSE DE BATALHA =====================
 // Estrutura pronta: preencha PASSE_R com as recompensas de cada aba (chave = nível 1..30).
 // Tipos: _o(ouro) _p(id,qtd) _x(xp) _b('comum'|'incomum'|'raro'|'epico'|'lendario') _g() — os mesmos do calendário diário.
-const PASSE_NIV=30,PASSE_XP=150,PASSE_ABAS=[['gratis','Grátis'],['vip','VIP'],['premium','Premium']];
+const PASSE_NIV=30,PASSE_XP=1500,PASSE_ABAS=[['gratis','Grátis'],['vip','VIP'],['premium','Premium']];
+// recompensas: lidas da tabela aprovada (rcdados.js). 1.500 PP por nível; o passe completo vale 45.000 PP.
 const PASSE_R={gratis:{},vip:{},premium:{}};
-// ex.: PASSE_R.gratis[1]=_o(100); PASSE_R.vip[1]=_p('maior',2); PASSE_R.premium[1]=_b('raro');
-const PASSE_KILL=5,PASSE_BOSS=15;   // [provisório] XP do passe por abate / por chefe
+for(const [k] of PASSE_ABAS)for(let n=1;n<=PASSE_NIV;n++)PASSE_R[k][n]=rcP(PASSE_T[k][n]);
+// limites diários de PP por fonte: abates 600 · missões 600 · dungeon solo 450 (3 vitórias × 150) · dungeon em grupo 500 (2 × 250) = 2.150
+const PP_CAP={ab:600,mi:600,ds:450,dg:500},PP_NOME={ab:'Abates',mi:'Missões',ds:'Dungeon solo',dg:'Dungeon em grupo'};
 let passeAba='gratis',passeKey='';
 function passeGaranta(){
-  if(!S)return;const mes=recMes();
-  if(!S.pass||typeof S.pass!=='object'||S.pass.m!==mes)S.pass={m:mes,xp:0,ok:{gratis:{},vip:{},premium:{}}};
+  if(!S)return;const mes=recMes(),hoje=diaHoje();
+  if(!S.pass||typeof S.pass!=='object'||S.pass.m!==mes)S.pass={m:mes,xp:0,ok:{gratis:{},vip:{},premium:{}},dia:{d:hoje}};
   for(const [k] of PASSE_ABAS)if(!S.pass.ok[k])S.pass.ok[k]={};
+  if(!S.pass.dia||S.pass.dia.d!==hoje)S.pass.dia={d:hoje};
 }
 const passeNivel=()=>{passeGaranta();return Math.min(PASSE_NIV,1+Math.floor(S.pass.xp/PASSE_XP))};
-const passeLib=k=>k==='gratis'||(k==='vip'&&!!S.vip)||(k==='premium'&&!!S.premium);
+// o Premium libera as três trilhas e dá +10% de PP
+const passeLib=k=>k==='gratis'||(k==='vip'&&!!(S.vip||S.premium))||(k==='premium'&&!!S.premium);
 function passeXp(n){if(!S)return;passeGaranta();S.pass.xp=Math.min(PASSE_NIV*PASSE_XP,S.pass.xp+n)}
-function passeAplicar(r,vip,linhas){
-  if(r.t==='ouro'){S.gold+=r.v;linhas.push('💰 '+r.v.toLocaleString('pt-BR')+' moedas de ouro')}
-  else if(r.t==='pot'){S.inv[r.id]+=r.v;linhas.push('🧪 '+r.v+' × '+POCOES.find(p=>p.id===r.id).n)}
-  else if(r.t==='xp'){recXp(r.v);linhas.push('✨ '+r.v.toLocaleString('pt-BR')+' XP')}
-  else if(r.t==='perg'){const need=S.lvl<MAXLVL?XPT[S.lvl]-XPT[S.lvl-1]:0,x=Math.floor(need*PERG_PCT[vip?'vip':'free']);recXp(x);linhas.push('📜 +'+x.toLocaleString('pt-BR')+' XP')}
-  else{linhas.push('Abriu: '+BAUS[vip?'vip':'free'][r.id].n);recBau(r.id,vip,linhas)}
+// ganha PP respeitando o limite diário da fonte; devolve o que foi ganho
+function passePP(f,base){
+  if(!S)return 0;passeGaranta();const dd=S.pass.dia,add=Math.min(base,(PP_CAP[f]||0)-(dd[f]||0));if(add<=0)return 0;
+  dd[f]=(dd[f]||0)+add;const g=S.premium?Math.round(add*1.1):add,antes=passeNivel();passeXp(g);passeKey='';
+  const dep=passeNivel();if(dep>antes){log('🏆 <b>Passe de Batalha: nível '+dep+'!</b> Há recompensas para resgatar.');somFx('moeda')}
+  return g;
 }
+const passeKill=chefe=>{passePP('ab',chefe?10:1);msProg('kill',1);if(chefe)msProg('boss',1)};
+// ----- missões diárias (3 por dia, renovam à meia-noite) -----
+const MS_PP=[100,200,300];
+const MS_DEF=[
+ [{id:'k40',t:'kill',q:40,n:'Derrote 40 monstros'},{id:'k50',t:'kill',q:50,n:'Derrote 50 monstros'},{id:'p2',t:'pot',q:2,n:'Beba 2 poções'}],
+ [{id:'k120',t:'kill',q:120,n:'Derrote 120 monstros'},{id:'k100',t:'kill',q:100,n:'Derrote 100 monstros'},{id:'b2',t:'boss',q:2,n:'Derrote 2 chefes',hunt:1}],
+ [{id:'k250',t:'kill',q:250,n:'Derrote 250 monstros'},{id:'d1',t:'dg',q:1,n:'Vença uma dungeon (solo ou em grupo)',nv:10},{id:'b4',t:'boss',q:4,n:'Derrote 4 chefes',hunt:1}]];
+const MS_BY={};MS_DEF.forEach(l=>l.forEach(m=>{MS_BY[m.id]=m}));
+const msHash=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h};
+function msGaranta(){
+  if(!S)return;const hoje=diaHoje();
+  if(!S.ms||typeof S.ms!=='object'||S.ms.d!==hoje||!Array.isArray(S.ms.l)||S.ms.l.length!==3||S.ms.l.some(x=>!MS_BY[x.id]))
+    S.ms={d:hoje,l:MS_DEF.map((pool,i)=>{const ok=pool.filter(x=>(!x.nv||S.lvl>=x.nv)&&(!x.hunt||S.hunt>=x.hunt));return{id:ok[msHash(hoje+i)%ok.length].id,v:0,ok:0}})};
+}
+function msProg(t,n){
+  if(!S)return;msGaranta();
+  S.ms.l.forEach((m,i)=>{const d=MS_BY[m.id];if(d.t!==t||m.ok)return;m.v=Math.min(d.q,m.v+n);
+    if(m.v>=d.q){m.ok=1;const g=passePP('mi',MS_PP[i]);passeKey='';log('✅ <b>Missão diária concluída:</b> '+d.n+' (+'+g+' PP do Passe)');popup(hero.x,hero.y-44,'Missão! +'+g+' PP','#7be08a');somFx('moeda')}});
+}
+function passeAplicar(r,vip,linhas){rcAplicar(r,vip,linhas);if(rcTemBau(r))somFx('bau')}
 function passeResgatar(aba,n){
   passeGaranta();const r=PASSE_R[aba][n];
   if(!r||!passeLib(aba)||n>passeNivel()||S.pass.ok[aba][n])return false;
@@ -6297,10 +6874,13 @@ function passePendentes(aba){let c=0;const nv=passeNivel();for(let n=1;n<=nv;n++
 function passeRender(force){
   const el=$('passe');if(!el||el.hidden||!S)return;passeGaranta();
   const nv=passeNivel(),resto=S.pass.xp%PASSE_XP,max=nv>=PASSE_NIV;
-  const key=JSON.stringify([S.pass,passeAba,!!S.vip,!!S.premium,nv]);if(!force&&key===passeKey)return;passeKey=key;
+  msGaranta();const key=JSON.stringify([S.pass,S.ms,passeAba,!!S.vip,!!S.premium,nv,S.lvl]);if(!force&&key===passeKey)return;passeKey=key;
   const dias=recDiasNoMes()-recDiaNum()+1,mes=REC_MESES[+recMes().slice(5)-1],ano=recMes().slice(0,4);
   const lib=passeLib(passeAba),vip=passeAba!=='gratis';
-  let h='<div class="pz-ban"><div><small>Temporada · termina em '+dias+(dias===1?' dia':' dias')+'</small><b>Passe de '+mes+'</b><span>'+ano+'</span></div><div class="pz-nv"><small>Nível</small><b>'+nv+'</b><span>'+(max?'MÁX':resto+' / '+PASSE_XP+' XP')+'</span></div></div>';
+  let h='<div class="pz-ban"><div><small>Temporada · termina em '+dias+(dias===1?' dia':' dias')+'</small><b>Passe de '+mes+'</b><span>'+ano+'</span></div><div class="pz-nv"><small>Nível</small><b>'+nv+'</b><span>'+(max?'MÁX':resto+' / '+PASSE_XP+' PP')+'</span></div></div>';
+  const dd=S.pass.dia;
+  h+='<div class="pz-ms"><div class="pz-mh"><b>📋 Missões diárias</b><small>renovam à meia-noite · +100, +200 e +300 PP</small></div>'+S.ms.l.map((m,i)=>{const d=MS_BY[m.id];return'<div class="pz-mi'+(m.ok?' ok':'')+'"><span class="pz-mt">'+(m.ok?'✅ ':'')+esc(d.n)+'</span><div class="pz-mb"><i style="width:'+Math.round(m.v/d.q*100)+'%"></i></div><span class="pz-mp">'+m.v+'/'+d.q+' · <b>+'+MS_PP[i]+' PP</b></span></div>'}).join('')+
+    '<div class="pz-lim">PP de hoje: '+Object.keys(PP_CAP).map(k=>PP_NOME[k]+' <b>'+(dd[k]||0)+'/'+PP_CAP[k]+'</b>').join(' · ')+'</div></div>';
   h+='<div class="pz-tabs">'+PASSE_ABAS.map(([k,n])=>{const p=passeLib(k)?passePendentes(k):0;return'<button data-pa="'+k+'" class="'+(k===passeAba?'on':'')+(passeLib(k)?'':' trava')+'">'+(passeLib(k)?'':'🔒 ')+n+(p?' <i>'+p+'</i>':'')+'</button>'}).join('')+'</div>';
   h+='<div class="pz-trilha" id="pzt"><div class="pz-row">';
   for(let n=1;n<=PASSE_NIV;n++){
@@ -6312,9 +6892,9 @@ function passeRender(force){
   }
   h+='</div></div>';
   const pend=passePendentes(passeAba);
-  h+='<div class="pz-foot"><div class="pz-txt">'+(max?'Nível máximo do passe atingido.':'Nível '+nv+' · faltam <b>'+(PASSE_XP-resto)+' XP</b> para o nível '+(nv+1))+'<small>Ganhe XP do passe derrotando monstros (chefes rendem mais). Ao fim da temporada o passe recomeça.</small></div>';
+  h+='<div class="pz-foot"><div class="pz-txt">'+(max?'Nível máximo do passe atingido.':'Nível '+nv+' · faltam <b>'+(PASSE_XP-resto)+' PP</b> para o nível '+(nv+1))+'<small>PP (Pontos de Passe): 1 por abate (chefe: 10), missões diárias, dungeon solo (150) e em grupo (250), cada fonte com limite por dia. Premium: +10% de PP e libera as três trilhas. Ao fim da temporada o passe recomeça.</small></div>';
   h+='<button id="pzTudo"'+(pend&&lib?'':' disabled')+'>'+(lib?(pend?'🎁 Resgatar tudo ('+pend+')':'Nada para resgatar'):'🔒 Aba bloqueada')+'</button></div>';
-  h+='<label class="rvip">[provisório] Testar: <input type="checkbox" id="pzVip"'+(S.vip?' checked':'')+'> VIP &nbsp; <input type="checkbox" id="pzPre"'+(S.premium?' checked':'')+'> Premium &nbsp; <button id="pzXp" style="margin:0 0 0 6px;padding:2px 8px;font-size:10px">+150 XP do passe</button></label>';
+  h+='<label class="rvip">[provisório] Testar: <input type="checkbox" id="pzVip"'+(S.vip?' checked':'')+'> VIP &nbsp; <input type="checkbox" id="pzPre"'+(S.premium?' checked':'')+'> Premium &nbsp; <button id="pzXp" style="margin:0 0 0 6px;padding:2px 8px;font-size:10px">+1.500 PP (1 nível)</button></label>';
   const sc=$('pzt');const ant=sc?sc.scrollLeft:-1;
   $('pzb').innerHTML=h;
   const nt=$('pzt');if(nt){if(ant>=0)nt.scrollLeft=ant;else{const a=nt.querySelector('.atual');if(a)nt.scrollLeft=Math.max(0,a.offsetLeft-nt.clientWidth/2+40)}}
@@ -6332,6 +6912,18 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('passe')&&!$('passe').hidden)$('passe').hidden=true});
 setInterval(()=>{const b=$('passeBtn');if(S&&b){passeGaranta();const p=PASSE_ABAS.reduce((s,[k])=>s+(passeLib(k)?passePendentes(k):0),0);b.classList.toggle('pronto',p>0);const em=b.querySelector('em');if(em)em.textContent=p?'!':'Nv '+passeNivel()}passeRender()},1000);
+
+// ----- cosméticos da temporada: títulos e aura (aparecem no Perfil e no personagem) -----
+function rcCosmeticosHtml(){
+  const t=Array.isArray(S.tits)?S.tits:[];if(!t.length&&!S.aura)return'';
+  let h='<div class="pf-sec">Cosméticos da temporada</div><div class="pf-cos">';
+  if(t.length)h+='<label>Título <select id="pftit"><option value="">(nenhum)</option>'+t.map(x=>'<option value="'+esc(x)+'"'+(S.titulo===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>';
+  if(S.aura)h+='<label><input type="checkbox" id="pfaura"'+(S.auraOn!==false?' checked':'')+'> 🌟 Aura exclusiva</label>';
+  return h+'</div>';
+}
+document.addEventListener('change',e=>{const t=e.target;if(!S||!t)return;
+  if(t.id==='pftit'){S.titulo=t.value||'';salvar();if(typeof pfKey!=='undefined')pfKey=''}
+  if(t.id==='pfaura'){S.auraOn=t.checked;salvar()}});
 
 // ===================== PERFIL: Aventureiro · Amigos · Correio · Sugestões =====================
 const PF_ABAS=[['av','🧙','Aventureiro'],['am','👥','Amigos'],['co','✉️','Correio'],['su','💡','Sugestões']];
@@ -6445,8 +7037,9 @@ function pfRender(force){
 function pfAv(){
   const c=cls(),e=S.est,hu=HUNTS[S.hunt];
   const arma=S.equip.arma&&ITENS[S.equip.arma]?ITENS[S.equip.arma].n:'—';
-  let h='<div class="pf-card"><div class="pf-ava">'+c.ic+'</div><div><b>'+esc(S.nome)+'</b><small>'+c.n+' · nível '+S.lvl+(S.perfil.t?' · '+esc(S.perfil.t):'')+'</small></div></div>';
+  let h='<div class="pf-card"><div class="pf-ava">'+c.ic+'</div><div><b>'+esc(S.nome)+'</b><small>'+c.n+' · nível '+S.lvl+(S.titulo?' · 『'+esc(S.titulo)+'』':'')+(S.perfil.t?' · '+esc(S.perfil.t):'')+'</small></div></div>';
   h+='<div class="pf-grid">'+[['Nível',S.lvl],['XP',S.xp.toLocaleString('pt-BR')],['Ouro',S.gold.toLocaleString('pt-BR')],['Hunt atual',hu?hu.emoji+' '+hu.nome:'—'],['Abates',(e.kills||0).toLocaleString('pt-BR')],['Chefes 👑',(e.chefes||0).toLocaleString('pt-BR')],['Tempo de caça',pfTempo(e.t||0)],['Arma',arma],['Passe',typeof passeNivel==='function'?'nível '+passeNivel():'—']].map(([a,b])=>'<div><small>'+a+'</small><b>'+b+'</b></div>').join('')+'</div>';
+  h+=(typeof rcCosmeticosHtml==='function'?rcCosmeticosHtml():'');
   h+='<div class="pf-sec">Sobre mim <span>(os amigos veem)</span></div><input id="pfnome" maxlength="24" placeholder="Título (ex.: Caçador de Dragões)" value="'+esc(S.perfil.t)+'"><textarea id="pfbio" maxlength="120" rows="3" placeholder="Conte algo sobre você (até 120 letras)">'+esc(S.perfil.b)+'</textarea><button data-pfa="salvar" class="pf-bt">💾 Salvar</button>';
   return h;
 }
@@ -6647,7 +7240,7 @@ function criarMonta(nm){
 }
 function criarEntra(rn){
   logs=[];$('log').innerHTML='';hero.cd=0;S.nomeOk=!rn.off;$('criar').hidden=true;$('raca').hidden=true;entrar(0,true);lvlMostrado=0;presKey='';
-  log('📜 '+S.nome+', '+RACAS[S.raca].n.toLowerCase()+' '+cls().n.toLowerCase()+', chega a Eldória. Campina: monstros fracos e o refúgio à esquerda.');salvar();rankPublicar(true);
+  log('📜 '+S.nome+', '+RACAS[S.raca].n.toLowerCase()+' '+cls().n.toLowerCase()+', chega a Eldória. Pradaria de Avel: monstros fracos e o refúgio à esquerda.');salvar();rankPublicar(true);
 }
 function criarFim(nm,rn){criarMonta(nm);criarEntra(rn)}
 $('cok').onclick=async()=>{
@@ -6675,9 +7268,9 @@ function montar(){
   const bb=mk(false,'🎒','Bolsa','Equipamentos, poções e materiais',()=>{});bb.id='bolsaBtn';
   const bf=mk(false,'👤','Perfil','Aventureiro, amigos, correio e sugestões',()=>{});bf.id='perfilBtn';bf.querySelector('span').insertAdjacentHTML('afterend','<em></em>');const fill=document.createElement('div');fill.className='mfill';
   const bk=mk(false,'📚','Catálogo','Missões e bestiário',()=>{});bk.id='catalogoBtn';bk.querySelector('span').insertAdjacentHTML('afterend','<em></em>');
-  $('menu').append(bk,sep(),bb,sep(),bh,sep(),bc,lj,sep(),bd,ba,sep(),br,bp,fill,sep(),bf);
+  $('menu').append(bk,sep(),bb,sep(),bh,sep(),bc,lj,sep(),bd,ba,sep(),br,bp,fill,sep(),bf);if(typeof somMenuBtn==='function')somMenuBtn();
   if(cid){$('hinfo').innerHTML='🏰 <b>Cidade do Dragão</b>: zona segura. Caminhe com as <b>setas</b> ou <b>WASD</b> (ou clique no chão). Visite as barracas do <b>Mercado</b> (tecle <b>E</b> perto delas) e entre na <b>Taverna do Troll Caolho</b> (tecle <b>E</b> na porta, no canto superior direito). Aqui, e só aqui, você vê os outros jogadores.';return}
-  $('hinfo').innerHTML='<b>Bônus de XP do seu nível: ×'+String(xpMult(S.lvl)).replace('.',',')+'</b> · Monstros: '+h.mons.map(m=>m.n+' (ND '+crTxt(m.cr)+', '+Math.max(1,Math.round(m.xp*h.fx*xpMult(S.lvl)))+' XP)').join(', ')+(S.lvl>=h.max?' <span class="warn">⚠️ Nível máximo desta hunt: sem XP nem loot. Escolha outra hunt.</span>':'')+(S.hunt===0?' <span class="mut">· Na Campina, se você ia cair, fica com 1 PV e corre para o refúgio.</span>':'');
+  $('hinfo').innerHTML=(estBonusTxt()?'<b style="color:#ffd24d">'+estBonusTxt()+'</b><br>':'')+'<b>Bônus de XP do seu nível: ×'+String(xpMult(S.lvl)).replace('.',',')+'</b> · Monstros: '+h.mons.map(m=>m.n+' (ND '+crTxt(m.cr)+', '+Math.max(1,Math.round(m.xp*h.fx*xpMult(S.lvl)))+' XP)').join(', ')+(S.lvl>=h.max?' <span class="warn">⚠️ Nível máximo desta hunt: sem XP nem loot. Escolha outra hunt.</span>':'')+(S.hunt===0?' <span class="mut">· Na Campina, se você ia cair, fica com 1 PV e corre para o refúgio.</span>':'');
 }
 
 // ----- HUD -----
@@ -6910,7 +7503,7 @@ $('blista').onclick=e=>{
   if(e.target.closest('#bord')){bolsaOrd=({tipo:'nome',nome:'qtd',qtd:'tipo'})[bolsaOrd];bolsaKey='';bolsaRender();return}
   const s=e.target.closest('[data-bs]');if(!s)return;const [t,id]=s.dataset.bs.split(':');
   if(t==='i')bolsaEquipar(id);
-  else if(t==='p'){const p=POCOES.find(q=>q.id===id);if(p&&S.inv[id]>0&&S.lvl>=p.nv&&S.hp<maxhp()){somFx('pocao');S.inv[id]--;anPocao(id);curar(rollq(p.q,4)+p.b,'Você bebe '+p.n);bolsaKey='';salvar()}}
+  else if(t==='p'){const p=POCOES.find(q=>q.id===id);if(p&&S.inv[id]>0&&S.lvl>=p.nv&&S.hp<maxhp()){somFx('pocao');S.inv[id]--;anPocao(id);msProg('pot',1);curar(rollq(p.q,4)+p.b,'Você bebe '+p.n);bolsaKey='';salvar()}}
 };
 $('blista').addEventListener('input',e=>{if(e.target.id==='bbusca'){bolsaBusca=e.target.value;bolsaKey='';bolsaRender()}});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#bolsaBtn'))bolsaAbrir()});$('bx').onclick=bolsaFechar;
