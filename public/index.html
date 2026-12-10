@@ -468,11 +468,8 @@ h1{text-shadow:0 1px 0 rgba(255,255,255,.4);letter-spacing:.3px}
     <div class="hud-bars"><div class="fc-t" id="vida">PV</div><div class="bar"><i id="hpb"></i></div><div class="fc-t" id="xptxt">XP</div><div class="bar"><i id="xpb"></i></div></div>
     <div class="hud-b"><span id="pts" class="warn"></span><table id="attrs"></table></div>
   </div>
-  <div class="hud-c">
-    <button id="bot" class="off">🤖 Bot: DESLIGADO</button>
-    <button id="pot">🧪 Beber poção</button>
-  </div>
 </div>
+<div id="hpd" hidden></div>
 <div id="chatw"><div id="chat"></div><form id="chatf" class="chf"><input type="text" id="chati" maxlength="200" autocomplete="off" disabled placeholder="Chat indisponível"><button id="chatb" disabled>Enviar</button></form></div></div>
 <div class="box" style="margin-top:10px"><b>Diário de batalha</b><div id="log"></div><div class="mut" style="margin-top:8px;font-size:12px">Com o bot desligado, clique num monstro para atacá-lo. Dentro do círculo da fogueira os monstros não entram: você recupera PV e, ao ficar com PV baixo, descansa por completo (magias e habilidades voltam).</div></div>
 <div class="mut" style="font-size:11px;margin-top:8px;text-align:center">Baseado no D&amp;D 5e. Monstros e regras do Systems Reference Document 5.1 (Wizards of the Coast, licença CC-BY 4.0).</div>
@@ -2122,7 +2119,8 @@ const racaInfo=()=>(typeof S!=='undefined'&&S&&RACAS[S.raca])||null;
 const bonusHp=()=>{let n=(S.raca==='anao'?S.lvl:0);for(const k in S.equip){const it=ITENS[S.equip[k]];if(it&&it.bhp)n+=it.bhp}return n};
 // PV por nível: nível 1 = dado de vida no máximo; a cada nível seguinte rola-se 1d(dado de vida) (S.hpR guarda cada rolagem); soma-se CON em todo nível.
 function hpRolls(){
-  const c=cls(),n=Math.max(0,S.lvl-1);
+  const c=cls();S.hpPend=Math.max(0,Math.min(S.hpPend||0,S.lvl-1));   // níveis cujo dado de vida o jogador ainda não rolou
+  const n=Math.max(0,S.lvl-1-S.hpPend);
   if(!Array.isArray(S.hpR))S.hpR=[];
   while(S.hpR.length<n)S.hpR.push(1+Math.floor(Math.random()*c.dv));   // personagens antigos: rola os níveis que faltam uma vez e guarda
   if(S.hpR.length>n)S.hpR.length=n;
@@ -2187,15 +2185,14 @@ function danoMed(q,f,m){return q*(f+1)/2+(m||0)}
 // ===================== PROGRESSÃO =====================
 function subirNivel(){
   hpRolls();const antes=slotsTot(),recA=recMax();
-  S.lvl++;somFx('nivel');const c=cls();
-  const dado=1+Math.floor(Math.random()*c.dv);S.hpR.push(dado);const ganho=Math.max(1,dado+mod(S.A.CON));S.hp=Math.min(maxhp(),S.hp+ganho);
+  S.lvl++;S.hpPend=(S.hpPend||0)+1;somFx('nivel');const c=cls();   // o dado de vida agora é rolado pelo jogador (botão na tela)
   if(c.asi.includes(S.lvl)){S.pts+=2;log('✨ <b>+2 pontos de atributo</b> para distribuir (máx. 20 em cada).')}
   const dep=slotsTot();S.sl=dep.map((v,i)=>Math.min(v,(S.sl[i]||0)+Math.max(0,v-(antes[i]||0))));
   const recN=recMax();for(const k in recN)S.rec[k]=(S.rec[k]||0)+Math.max(0,recN[k]-(recA[k]||0));
   if(c.feat[S.lvl])log('🆕 Nível '+S.lvl+': '+c.feat[S.lvl]);
   if(S.classe==='mago'&&S.lvl===2)log('🆕 Tradição Arcana: Evocação.');
   popup(hero.x,hero.y-44,'NÍVEL '+S.lvl+'!','#ffd24d');faiscas(hero.x,hero.y,20,'#ffd24d');
-  log('⭐ <b>Nível '+S.lvl+'!</b> +'+ganho+' PV (rolou d'+c.dv+': '+dado+(mod(S.A.CON)?' '+(mod(S.A.CON)>0?'+':'−')+' '+Math.abs(mod(S.A.CON))+' CON':'')+').');
+  log('⭐ <b>Nível '+S.lvl+'!</b> Clique em <b>🎲 Rolar dado de vida (d'+c.dv+')</b> na tela para ver quanto de PV você ganha.');
 }
 
 // ===================== MUNDO E COMBATE =====================
@@ -2522,12 +2519,12 @@ function tick(dt){
   // garantia: nunca mais de 8 s com o mapa sem monstros vivos
   if(mons.length&&mons.every(m=>m.morto)){mons.forEach(m=>{if(m.chefe)m.volta=999});
     S_vazio=(typeof S_vazio==='number'?S_vazio:0)+dt;
-    if(S_vazio>=8){const m=mons.reduce((a,b)=>a.volta<b.volta?a:b);reviver(m);S_vazio=0}
-  }else S_vazio=0;
+    if(S_vazio>=.4){const m=mons.reduce((a,b)=>a.volta<b.volta?a:b);reviver(m);S_vazio=0}   // nunca fica sem monstro vivo na tela
+  }else if(!mons.length){spawn();S_vazio=0}else S_vazio=0;
   hero.cd-=dt;hero.mov=false;hero.cast=Math.max(0,hero.cast-dt);const hpmax=maxhp();
+  hero.pcd=Math.max(0,(hero.pcd||0)-dt);
+  if(S.botPot!==false&&S.hp<=hpmax*.6&&hero.pcd<=0&&(dist(hero,camp)>=SAFE||!refugioOk())&&melhorPocao()){beber();hero.pcd=2}
   if(S.bot){
-    hero.pcd=Math.max(0,(hero.pcd||0)-dt);
-    if(S.hp<=hpmax*.6&&hero.pcd<=0&&(dist(hero,camp)>=SAFE||!refugioOk())&&melhorPocao()){beber();hero.pcd=2}
     if(!refugioOk()&&S.hp<=hpmax*.3&&!melhorPocao()){S.bot=false;hero.alvo=null;log('⛺ Sem refúgio e sem poções: o bot foi desligado para proteger você. Volte à cidade e compre poções.')}
     if(!hero.desc&&precisaDescanso())hero.desc=true;
   }
@@ -6059,7 +6056,7 @@ class DungeonSim{
     h.act=h.s.rd;
   }
   poção(h){
-    if(h.pot>0||h.hp/h.hpMax>.6)return;const falta=h.hpMax-h.hp;
+    if(h.pot>0||h.s.ap===false||h.hp/h.hpMax>.6)return;const falta=h.hpMax-h.hp;
     const ord=['suprema','superior','maior','cura'].filter(k=>h.pots[k]>0);if(!ord.length)return;
     // escolhe a menor poção que cobre bem o que falta; senão a maior
     let esc=ord[ord.length-1];for(const k of ord.slice().reverse()){if(POT_DG[k].q*2.5+POT_DG[k].b>=falta*.7){esc=k;break}esc=ord[0]}
@@ -6157,7 +6154,7 @@ const SOLO={
 };
 function snapHeroi(){
   const w=statsArma(),mg=S.classe==='mago',cm=cls().cast?castMod():0;
-  return{id:(typeof UID!=='undefined'&&UID)||'eu',n:S.nome,c:S.classe,l:S.lvl,hp:maxhp(),hpMax:maxhp(),ca:calcCA(),atk:mg?prof(S.lvl)+cm:w.b,w:{q:w.q,f:w.f,m:w.m},rd:ROUND*ritmoArma(),svd:bonusSalva('DES'),cast:cm,prof:prof(S.lvl),crit:critMin(),nAt:nAtaques(),vs:vgAtiva()?vgNv():0,pots:{...S.inv},r:S.raca||'',eq:{...S.equip}};
+  return{id:(typeof UID!=='undefined'&&UID)||'eu',n:S.nome,c:S.classe,l:S.lvl,hp:maxhp(),hpMax:maxhp(),ca:calcCA(),atk:mg?prof(S.lvl)+cm:w.b,w:{q:w.q,f:w.f,m:w.m},rd:ROUND*ritmoArma(),svd:bonusSalva('DES'),cast:cm,prof:prof(S.lvl),crit:critMin(),nAt:nAtaques(),vs:vgAtiva()?vgNv():0,pots:{...S.inv},ap:S.botPot!==false,r:S.raca||'',eq:{...S.equip}};
 }
 
 // ===================== DUNGEON: SAGUÃO, REDE E TELA DE BATALHA =====================
@@ -6354,7 +6351,7 @@ function dgDesenha(msg){
     h+='<div class="dgsp">'+sk.map(k=>{const cd=meu.cd&&meu.cd[k.id]>0?meu.cd[k.id]:0;return'<div><b>'+k.ic+' '+k.n+'</b> <small class="mut">· recarga '+k.cd+' s</small><br><small class="mut">'+esc(k.txt)+'</small></div>'}).join('')+'</div>';
     h+='<div class="mut" style="font-size:11px;margin-bottom:4px">Na dungeon as magias usam <b>tempo de recarga</b> (não gastam os espaços de magia da caça). O bot usa as habilidades sozinho; clique numa para usá-la já.</div>';
     h+='<div class="sec" style="margin:8px 0 2px">🧪 Poções no seu inventário</div><div class="dgpots">'+['cura','maior','superior','suprema'].map(k=>{const p=POCOES.find(q=>q.id===k),n=meu.pots[k]||0,pd=!meu.v||n<=0||meu.hp>=meu.hpMax||(meu.pm>0);return'<button data-pot="'+k+'"'+(pd?' disabled':'')+' title="'+esc(p.n+' — beber agora ('+p.q+'d4+'+p.b+' PV)')+'">🧪 '+p.n.replace('Poção de ','')+' <b>×'+n+'</b></button>'}).join('')+'</div>';
-    h+='<div class="mut" style="font-size:11px">As poções bebidas saem do inventário na hora. O bot bebe sozinho quando seu PV cai a 60% ou menos.</div>';
+    h+='<div class="mut" style="font-size:11px">As poções bebidas saem do inventário na hora. Com o bot de poção ligado (menu Bot), ele bebe sozinho quando seu PV cai a 60% ou menos.</div>';
   }
   h+='<div class="dgpt">'+sn.h.map(x=>'<div class="dgh'+(x.v?'':' morto')+(x.id===DG.eu?' eu':'')+'"><div>'+(CLASSES[x.c]?CLASSES[x.c].ic:'')+' <b>'+esc(x.n)+'</b> <small class="mut">Nv'+x.l+'</small>'+(x.b&&x.b.prov>0?' 📣':'')+(x.b&&x.b.escudo>0?' 🔮':'')+'</div>'+PBAR(x.hp,x.hpMax,x.v?'#3fae5a':'#555')+'<small class="mut">'+x.hp+'/'+x.hpMax+(x.v?'':' · caído')+'</small>'+(x.id!==DG.eu||true?'<div class="dgmi">'+(skillsDe(x.c,x.vs)||[]).map(k=>{const cd=x.cd&&x.cd[k.id]>0?x.cd[k.id]:0;return'<span class="'+(cd>0?'cd':'ok')+'" title="'+esc(k.n+(cd>0?' · '+Math.ceil(cd)+' s':' · pronta'))+'">'+k.ic+(cd>0?'<i>'+Math.ceil(cd)+'</i>':'')+'</span>'}).join('')+'</div>':'')+'</div>').join('')+'</div>';
   h+='<div class="dglog">'+sn.lg.slice().reverse().map(x=>'<div>'+esc(x[1])+'</div>').join('')+'</div>';
@@ -7274,9 +7271,10 @@ function montar(){
   const br=mk(false,'🎁','Recompensa','Recompensa diária',()=>{});br.id='recBtn';br.querySelector('span').insertAdjacentHTML('afterend','<em></em>');
   const bp=mk(false,'🏆','Passe','Passe de batalha da temporada',()=>{});bp.id='passeBtn';bp.querySelector('span').insertAdjacentHTML('afterend','<em></em>');
   const bb=mk(false,'🎒','Bolsa','Equipamentos, poções e materiais',()=>{});bb.id='bolsaBtn';
+  const bo=mk(false,'🤖','Bot','Bot de ataque e de poção: ligar e desligar',()=>{});bo.id='botBtn';bo.querySelector('span').insertAdjacentHTML('afterend','<em></em>');
   const bf=mk(false,'👤','Perfil','Aventureiro, amigos, correio e sugestões',()=>{});bf.id='perfilBtn';bf.querySelector('span').insertAdjacentHTML('afterend','<em></em>');const fill=document.createElement('div');fill.className='mfill';
   const bk=mk(false,'📚','Catálogo','Missões e bestiário',()=>{});bk.id='catalogoBtn';bk.querySelector('span').insertAdjacentHTML('afterend','<em></em>');
-  $('menu').append(bk,sep(),bb,sep(),bh,sep(),bc,lj,sep(),bd,ba,sep(),br,bp,fill,sep(),bf);if(typeof somMenuBtn==='function')somMenuBtn();
+  $('menu').append(bk,sep(),bb,sep(),bh,sep(),bc,lj,sep(),bd,ba,bo,sep(),br,bp,fill,sep(),bf);if(typeof somMenuBtn==='function')somMenuBtn();
   if(cid){$('hinfo').innerHTML='🏰 <b>Cidade do Dragão</b>: zona segura. Caminhe com as <b>setas</b> ou <b>WASD</b> (ou clique no chão). Visite as barracas do <b>Mercado</b> (tecle <b>E</b> perto delas) e entre na <b>Taverna do Troll Caolho</b> (tecle <b>E</b> na porta, no canto superior direito). Aqui, e só aqui, você vê os outros jogadores.';return}
   $('hinfo').innerHTML=(estBonusTxt()?'<b style="color:#ffd24d">'+estBonusTxt()+'</b><br>':'')+'<b>Bônus de XP do seu nível: ×'+String(xpMult(S.lvl)).replace('.',',')+'</b> · Monstros: '+h.mons.map(m=>m.n+' (ND '+crTxt(m.cr)+', '+Math.max(1,Math.round(m.xp*h.fx*xpMult(S.lvl)))+' XP)').join(', ')+(S.lvl>=h.max?' <span class="warn">⚠️ Nível máximo desta hunt: sem XP nem loot. Escolha outra hunt.</span>':'')+(S.hunt===0?' <span class="mut">· Na Campina, se você ia cair, fica com 1 PV e corre para o refúgio.</span>':'');
 }
@@ -7298,7 +7296,7 @@ function hud(){
   $('inv').textContent='💰 '+S.gold+' po   🧪 '+(S.inv.cura+S.inv.maior+S.inv.superior+S.inv.suprema)+' poções'+(S.local==='hunt'&&!refuIlim()?'   🏕️ '+refuRest()+'/'+REFU_MAX:'');
   const w=statsArma(),dano=w.q?w.q+'d'+w.f+sg(w.m):String(w.m);
   $('der').innerHTML=(racaInfo()?'<b>'+racaInfo().ic+' '+racaInfo().n+'</b> · '+racaInfo().tr.map(t=>t[0]).join(', ')+'<br>':'')+'Proficiência +'+prof(S.lvl)+' · Ataque '+sg(w.b)+' ('+w.n+(w.pf===false?', sem proficiência: sem bônus de ataque e mais lento':'')+') · Dano '+dano+(critMin()<20?' · Crítico '+critMin()+'–20':'')+(cls().cast?'<br>CD de magia '+dcMagia()+' · Ataque de magia '+sg(bonusMagia()):'')+'<br>Iniciativa '+sg(mod(S.A.DES))+' · Salvaguardas: '+cls().sv.map(k=>k+' '+sg(bonusSalva(k))).join(', ');
-  $('bot').textContent='🤖 Bot: '+(S.bot?'LIGADO':'DESLIGADO');$('bot').className=S.bot?'':'off';
+  {const b=$('botBtn');if(b){const em=b.querySelector('em');if(em)em.textContent=S.bot?'ON':'';b.classList.toggle('botOn',!!S.bot)}if(typeof botRender==='function'&&$('botm')&&!$('botm').hidden)botRender()}
 }
 function attrsRender(){
   $('pts').textContent=S.pts>0?'✨ '+S.pts+' ponto'+(S.pts>1?'s':'')+' para distribuir':'';
@@ -7377,8 +7375,86 @@ function tipHtml(slot,it,rod){
     if(tp.dataset.k!==k){tp.innerHTML=html();tp.dataset.k=k}tp.hidden=false;pos(e)});
 })();
 $('eq').onclick=e=>{const s=e.target.closest('[data-s]');if(!s)return;if(typeof DG!=='undefined'&&DG){log('🕳️ Dentro da dungeon não é possível trocar de equipamento.');return}const id=S.equip[s.dataset.s];delete S.equip[s.dataset.s];S.itens.push(id);eqKey='';salvar()};
-$('bot').onclick=()=>{if(S.local==='cidade'){log('🏰 Na cidade não há combate. Escolha uma hunt para ativar o bot.');return}S.bot=!S.bot;hero.desc=false;if(!S.bot)hero.alvo=null;hud()};
-$('pot').onclick=beber;
+
+// ----- dado de vida rolado pelo jogador a cada nível -----
+let hpdKey='',hpdT0=0,hpdNum=0;
+const HPD_ROLA=1400,HPD_MOSTRA=3000;
+function hpdRolar(){
+  if(!S||!(S.hpPend>0)||S.hpRoll||hpdT0)return;
+  const c=cls();S.hpRoll={d:1+Math.floor(Math.random()*c.dv)};hpdT0=Date.now();hpdKey='';
+  somFx('dado');salvar();hpdTick()
+}
+function hpdAplicar(){
+  const r=S.hpRoll;if(!r)return;
+  hpRolls();S.hpR.push(r.d);S.hpPend=Math.max(0,(S.hpPend||0)-1);S.hpRoll=null;hpdT0=0;
+  const ganho=Math.max(1,r.d+mod(S.A.CON));S.hp=Math.min(maxhp(),S.hp+ganho);
+  log('🎲 Dado de vida: rolou <b>'+r.d+'</b>'+(mod(S.A.CON)?' '+(mod(S.A.CON)>0?'+':'−')+' '+Math.abs(mod(S.A.CON))+' CON':'')+' = <b>+'+ganho+' PV</b>.'+(S.hpPend>0?' (ainda restam '+S.hpPend+' para rolar)':''));
+  try{popup(hero.x,hero.y-44,'+'+ganho+' PV','#7be08a');faiscas(hero.x,hero.y,10,'#7be08a')}catch(e){}
+  salvar();hud()
+}
+function hpdTick(){
+  const el=$('hpd');if(!el||!S)return;const c=cls();
+  if(S.hpRoll&&!hpdT0)hpdAplicar();   // recarregou a página no meio da rolagem: aplica na hora
+  const dt=hpdT0?Date.now()-hpdT0:0;
+  if(S.hpRoll&&hpdT0&&dt>=HPD_ROLA+HPD_MOSTRA){hpdAplicar();return hpdTick()}
+  let key;
+  if(S.hpRoll&&hpdT0)key=dt<HPD_ROLA?'rola':'res';
+  else if(S.hpPend>0&&S.local!=='dungeon')key='btn:'+S.hpPend+':'+c.dv;else key='';
+  if(key!==hpdKey){hpdKey=key;
+    if(!key){el.hidden=true;el.innerHTML=''}
+    else{el.hidden=false;
+      if(key.startsWith('btn'))el.innerHTML='<button id="hpdb" type="button">🎲 Rolar dado de vida (d'+c.dv+')'+(S.hpPend>1?' <small>· '+S.hpPend+' pendentes</small>':'')+'<small>Nível '+S.lvl+': veja quanto de PV você ganha</small></button>';
+      else if(key==='rola')el.innerHTML='<div class="hpd-box"><div class="hpd-die rola"><span id="hpdn">?</span></div><div class="hpd-t">Rolando d'+c.dv+'…</div></div>';
+      else{const d=S.hpRoll.d,m=mod(S.A.CON),g=Math.max(1,d+m);
+        el.innerHTML='<div class="hpd-box"><div class="hpd-die fim'+(d===c.dv?' max':d===1?' min':'')+'"><span>'+d+'</span></div><div class="hpd-t"><b>d'+c.dv+': '+d+'</b>'+(m?' '+(m>0?'+':'−')+' '+Math.abs(m)+' (CON)':'')+' = <b class="hpd-g">+'+g+' PV</b></div></div>'}}}
+  if(key==='rola'){const n=$('hpdn');if(n){const v=1+Math.floor(Math.random()*c.dv);if(v!==hpdNum){hpdNum=v;n.textContent=v}}}
+}
+document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#hpdb'))hpdRolar()});
+setInterval(()=>{try{hpdTick()}catch(e){}},90);
+{const st=document.createElement('style');st.textContent='#hpd{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:5;text-align:center;pointer-events:none}#hpd[hidden]{display:none}'
+ +'#hpdb{pointer-events:auto;margin:0;padding:12px 22px;border-radius:12px;border:2px solid #ffe08a;background:linear-gradient(180deg,#ffe49a,#c98f27);color:#2a1a08;font-weight:800;font-size:15px;letter-spacing:.4px;cursor:pointer;box-shadow:0 0 18px rgba(255,200,80,.6),0 4px 14px rgba(0,0,0,.5);animation:rpulse 1.2s infinite}#hpdb small{display:block;font-weight:600;font-size:11px;opacity:.8;letter-spacing:0}'
+ +'.hpd-box{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 22px;border-radius:16px;background:rgba(20,13,8,.82);border:2px solid #b8893a;box-shadow:0 8px 30px rgba(0,0,0,.6);animation:hpdin .25s ease-out}@keyframes hpdin{from{opacity:0;transform:scale(.85)}}'
+ +'.hpd-die{width:96px;height:96px;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:#2a1a08;background:linear-gradient(135deg,#ffe49a,#c98f27);clip-path:polygon(50% 0,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%)}'
+ +'.hpd-die.rola{animation:hpdrola .16s linear infinite}@keyframes hpdrola{0%{transform:rotate(-14deg) translateY(-6px)}50%{transform:rotate(12deg) translateY(5px)}100%{transform:rotate(-14deg) translateY(-6px)}}'
+ +'.hpd-die.fim{animation:hpdfim .45s ease-out}@keyframes hpdfim{0%{transform:scale(.6) rotate(-25deg)}60%{transform:scale(1.18) rotate(6deg)}100%{transform:scale(1) rotate(0)}}.hpd-die.max{background:linear-gradient(135deg,#b8ffc4,#2f9e4f)}.hpd-die.min{background:linear-gradient(135deg,#ffb8b0,#b5472a)}'
+ +'.hpd-t{color:#f1e2c0;font-size:15px}.hpd-t b{color:#ffe08a}.hpd-t .hpd-g{color:#7be08a;font-size:18px}';document.head.appendChild(st)}
+
+// ----- diálogo do Bot (menu) -----
+const botAtkAlt=()=>{if(S.local==='cidade'){log('🏰 Na cidade não há combate. Escolha uma hunt para ativar o bot.');return false}S.bot=!S.bot;hero.desc=false;if(!S.bot)hero.alvo=null;hud();return true};
+let botHtml='';
+function botRender(){
+  const el=$('botb');if(!el)return;const pr=S.botPot!==false,hunt=S.local==='hunt';
+  const pocs=S.inv.cura+S.inv.maior+S.inv.superior+S.inv.suprema;
+  const html=
+   '<div class="bt-lin"><div><b>⚔️ Bot de ataque</b><small>Escolhe o alvo, ataca e usa as habilidades sozinho'+(hunt?'.':'. Disponível só nas hunts.')+'</small></div><button data-bt="atk" class="'+(S.bot?'on':'')+'">'+(S.bot?'LIGADO':'DESLIGADO')+'</button></div>'
+  +'<div class="bt-lin"><div><b>🧪 Bot de poção</b><small>Bebe uma poção sozinho quando seu PV chega a 60% ou menos (usa a que melhor se encaixa no que falta).</small></div><button data-bt="pot" class="'+(pr?'on':'')+'">'+(pr?'LIGADO':'DESLIGADO')+'</button></div>'
+  +'<div class="bt-lin"><div><b>🧪 Beber poção agora</b><small>Você tem '+pocs+' poç'+(pocs===1?'ão':'ões')+'.</small></div><button data-bt="now"'+(pocs&&hunt?'':' disabled')+'>Beber</button></div>'
+  +'<div class="bt-nota">'+(hunt&&!refuIlim()?'🏕️ Refúgio: <b>'+refuRest()+'/'+REFU_MAX+'</b> usos restantes nesta ida à hunt. O bot só volta ao refúgio com cerca de 30% de PV.':'🏕️ Com o bot de ataque ligado, ele só volta ao refúgio com cerca de 30% de PV.')+'</div>';
+  if(html!==botHtml){botHtml=html;el.innerHTML=html}
+}
+function botAbrir(){if(!$('botm'))botCriar();$('botm').hidden=false;botHtml='';botRender()}
+function botCriar(){
+  const st=document.createElement('style');
+  st.textContent='#botm .bt-m{max-width:440px;background:linear-gradient(180deg,#2a1d13,#1a120b);border:2px solid #b8893a;color:#f1e2c0;box-shadow:0 0 0 2px #3b2a1a,0 16px 50px rgba(0,0,0,.65)}'
+   +'#botm .sh-top{background:linear-gradient(180deg,#4a3420,#34241a);border-bottom:1px solid #6b4f26;color:#ffe08a;text-transform:uppercase;letter-spacing:1.4px}#botm .sh-top b{color:#ffe08a;font-size:15px}#botm .x{background:rgba(0,0,0,.3);color:#f1e2c0;border:1px solid #8c6a30}'
+   +'#botb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px}'
+   +'#botb .bt-lin{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #6b4f26;border-radius:10px;background:linear-gradient(180deg,#34251a,#25190f)}'
+   +'#botb .bt-lin b{display:block;color:#ffe9b0;font-size:13.5px}#botb .bt-lin small{display:block;margin-top:2px;font-size:11px;line-height:1.35;color:#b9a47a}'
+   +'#botb .bt-lin button{margin:0;flex:0 0 108px;padding:8px 6px;border-radius:9px;border:1px solid #8c6a30;background:rgba(0,0,0,.35);color:#b9a47a;font-weight:800;font-size:12px;letter-spacing:.5px;cursor:pointer}'
+   +'#botb .bt-lin button.on{background:linear-gradient(180deg,#ffe49a,#c98f27);color:#2a1a08;border-color:#ffe08a;box-shadow:0 0 10px rgba(255,200,80,.35)}'
+   +'#botb .bt-lin button:disabled{opacity:.4;cursor:not-allowed}#botb .bt-nota{font-size:11px;color:#b9a47a;line-height:1.45;padding:2px 4px}#botb .bt-nota b{color:#ffe08a}'
+   +'#menu .tab.botOn{color:#7be08a}#menu .tab.botOn i{border-color:rgba(123,224,138,.7);box-shadow:0 0 10px rgba(123,224,138,.4)}';
+  document.head.appendChild(st);
+  const d=document.createElement('div');d.id='botm';d.className='ov';d.hidden=true;
+  d.innerHTML='<div class="shop bt-m"><div class="sh-top"><div><b>🤖 Bot</b><small>Automação do seu personagem</small></div><button class="x" id="botx" aria-label="Fechar">✕</button></div><div id="botb"></div></div>';
+  document.body.appendChild(d);
+  d.addEventListener('click',e=>{const t=e.target;if(t===d||t.closest('#botx')){d.hidden=true;return}
+    const b=t.closest('[data-bt]');if(!b||b.disabled)return;const k=b.dataset.bt;
+    if(k==='atk')botAtkAlt();else if(k==='pot'){S.botPot=S.botPot===false;salvar()}else if(k==='now')beber();
+    hud();botRender()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!d.hidden)d.hidden=true});
+}
+document.addEventListener('click',e=>{const t=e.target;if(t&&t.closest&&t.closest('#botBtn'))botAbrir()});
 let confirmaReset=0;
 $('reset').onclick=()=>{
   if(!confirmaReset){confirmaReset=1;$('reset').textContent='Clique de novo para apagar tudo';setTimeout(()=>{confirmaReset=0;$('reset').textContent='Recomeçar'},3500);return}
