@@ -471,8 +471,6 @@ h1{text-shadow:0 1px 0 rgba(255,255,255,.4);letter-spacing:.3px}
   <div class="hud-c">
     <button id="bot" class="off">🤖 Bot: DESLIGADO</button>
     <button id="pot">🧪 Beber poção</button>
-    <button id="lvTeste" class="off" title="Provisório, só para testes">🧪 [teste] Nv 10</button>
-    <button id="lvTeste20" class="off" title="Provisório, só para testes">🧪 [teste] Nv 20</button>
   </div>
 </div>
 <div id="chatw"><div id="chat"></div><form id="chatf" class="chf"><input type="text" id="chati" maxlength="200" autocomplete="off" disabled placeholder="Chat indisponível"><button id="chatb" disabled>Enviar</button></form></div></div>
@@ -6812,10 +6810,7 @@ function recHud(dt){
   recRender();
 }
 
-// [provisório] botão de teste: leva o personagem atual ao nível 10 (para testar a dungeon)
-$('lvTeste').onclick=()=>{if(!S||S.lvl>=10)return log('🧪 Seu personagem já está no nível 10 ou acima.');while(S.lvl<10){S.xp=Math.max(S.xp,XPT[S.lvl]);subirNivel()}S.xp=Math.max(S.xp,XPT[9]);S.hp=maxhp();S.sl=slotsTot();S.rec=recMax();attrKey='';habKey='';eqKey='';log('🧪 [teste] Personagem levado ao nível 10.');salvar()};
 
-$('lvTeste20').onclick=()=>{if(!S||S.lvl>=20)return log('🧪 Seu personagem já está no nível 20.');while(S.lvl<20){S.xp=Math.max(S.xp,XPT[S.lvl]);subirNivel()}S.xp=Math.max(S.xp,XPT[19]);S.hp=maxhp();S.sl=slotsTot();S.rec=recMax();attrKey='';habKey='';eqKey='';log('🧪 [teste] Personagem levado ao nível 20.');salvar()};
 
 // ===================== PASSE DE BATALHA =====================
 // Estrutura pronta: preencha PASSE_R com as recompensas de cada aba (chave = nível 1..30).
