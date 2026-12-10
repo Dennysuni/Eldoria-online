@@ -326,7 +326,13 @@ main{max-width:1560px!important;padding:10px 16px!important}
 #catalogo .sh-top{background:linear-gradient(180deg,#4a3420,#34241a);border-bottom:1px solid #6b4f26;color:#ffe08a;text-transform:uppercase;letter-spacing:1.4px}
 #catalogo .sh-top b{color:#ffe08a}#catalogo .x{background:rgba(0,0,0,.3);color:#f1e2c0;border:1px solid #8c6a30}
 #catalogo .cat-menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#catalogo .cat-menu{grid-template-columns:repeat(3,1fr)}
+#catalogo .cat-menu{grid-template-columns:repeat(2,1fr)}
+#catalogo .cat-log{display:flex;flex-direction:column;gap:10px;max-height:62vh;overflow:auto;padding-right:4px}
+#catalogo .lg-e{padding:10px 12px;border:1px solid #5a4125;border-radius:10px;background:linear-gradient(180deg,rgba(255,235,190,.05),rgba(0,0,0,.25))}
+#catalogo .lg-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(140,106,48,.35)}#catalogo .lg-h b{color:#ffe9b0;font-size:13.5px}#catalogo .lg-h span{font-size:10.5px;color:#a8946b;white-space:nowrap}#catalogo .lg-h i{font-style:normal;font-weight:800;color:#2a1a08;background:#c98f27;border-radius:99px;padding:0 6px;margin-right:2px}
+#catalogo .lg-i{display:flex;gap:10px;padding:6px 0}#catalogo .lg-ic{font-size:22px;width:28px;text-align:center}#catalogo .lg-i b{color:#ffe08a;font-size:12.5px}
+#catalogo .lg-i p{margin:3px 0 0;font-size:12px;line-height:1.45;color:#d9c595}#catalogo .lg-i u{text-decoration:none;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;border-radius:6px;padding:1px 6px;margin-right:4px}
+#catalogo .lg-a u{background:rgba(255,120,100,.18);color:#ff9b8c}#catalogo .lg-n u{background:rgba(123,224,138,.18);color:#7be08a}
 #catalogo .cat-rk{display:flex;flex-direction:column;gap:5px}
 #catalogo .rk{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid #5a4125;border-radius:10px;background:linear-gradient(180deg,rgba(255,235,190,.05),rgba(0,0,0,.25))}
 #catalogo .rk.me{border-color:#ffe08a;box-shadow:0 0 10px rgba(255,200,80,.3)}
@@ -7115,6 +7121,47 @@ document.addEventListener('submit',e=>{const f=e.target.closest?e.target.closest
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('perfil')&&!$('perfil').hidden)$('perfil').hidden=true});
 setInterval(()=>{if(!S)return;pfGaranta();pfSubscrever();pfDmLigar();const b=$('perfilBtn');if(b){const t=pfBadges().total,em=b.querySelector('em');if(em)em.textContent=t?String(t):'';b.classList.toggle('pronto',t>0)}pfRender()},1000);
 
+// ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
+// {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
+const CHANGELOG=[
+ {id:'v74',data:'10/12/2026',titulo:'Log de atualizações',itens:[
+  {ic:'📜',t:'Log no Catálogo',antes:'Não havia um lugar para ver o que mudou no jogo.',agora:'O Catálogo ganhou o botão <b>Log</b>. Toda atualização nova aparece aqui, com o que era antes e o que é agora. Um selo vermelho avisa quando há novidade.'}]},
+ {id:'v73',data:'10/12/2026',titulo:'Dado de vida, menu Bot e monstros sempre presentes',itens:[
+  {ic:'🎲',t:'Dado de vida rolado por você',antes:'Ao subir de nível, o PV aumentava sozinho.',agora:'Aparece na tela o botão <b>Rolar dado de vida</b>. Você clica, o dado rola, o resultado fica 3 segundos na tela e então é somado ao seu PV. Conte com a sorte!'},
+  {ic:'🤖',t:'Botão Bot no menu',antes:'Os botões “Bot” e “Beber poção” ficavam em cima da tela do jogo.',agora:'Agora há o botão <b>Bot</b> no menu. Ele abre uma caixa para ligar/desligar o <b>bot de ataque</b> e o <b>bot de poção</b>, e para beber uma poção na hora.'},
+  {ic:'👾',t:'Sempre há um monstro para matar',antes:'Podia ficar até 8 segundos sem nenhum monstro na tela.',agora:'Quando o último monstro morre, outro aparece em cerca de meio segundo. Nunca falta alvo.'}]},
+ {id:'v72',data:'10/12/2026',titulo:'Refúgio limitado',itens:[
+  {ic:'🏕️',t:'Só 10 usos do refúgio por ida à hunt',antes:'O refúgio podia ser usado sem limite, e o personagem ficava subindo de nível sozinho.',agora:'Cada descanso completo no refúgio conta 1 uso (contador 🏕️ n/10 no canto da tela). Ao chegar em 10, ele para de curar e o bot não volta mais para lá. Sem poção e com PV baixo, o bot desliga e você precisa voltar à cidade, comprar poções e entrar de novo na hunt para zerar o contador. A primeira hunt (iniciante) continua ilimitada.'}]},
+ {id:'v71',data:'10/12/2026',titulo:'Bot: poção a 60% e refúgio a 30%',itens:[
+  {ic:'🧪',t:'Quando o bot bebe poção',antes:'Nas hunts bebia a 25% de PV (e só longe do refúgio); nas dungeons, a 35%.',agora:'Bebe quando o PV chega a <b>60%</b> ou menos, nas hunts e nas dungeons, com 2 segundos de intervalo entre uma poção e outra.'},
+  {ic:'🏕️',t:'Quando o bot vai ao refúgio',antes:'Voltava ao refúgio com 35% de PV.',agora:'Volta com cerca de <b>30%</b> de PV.'}]},
+ {id:'v70',data:'10/12/2026',titulo:'Limpeza de testes',itens:[
+  {ic:'🧹',t:'Botões de teste removidos',antes:'Havia os botões “[teste] Nv 10” e “[teste] Nv 20”.',agora:'Foram removidos: o nível agora só sobe jogando.'}]},
+ {id:'v69',data:'Dez/2026',titulo:'PV por dado, dungeon, vozes, recompensas e Passe',itens:[
+  {ic:'❤️',t:'PV por dado de vida',antes:'O PV por nível não dependia de sorteio.',agora:'A cada nível o PV sobe pela rolagem do dado de vida da sua classe, mais o modificador de Constituição.'},
+  {ic:'🧪',t:'Poções na dungeon',antes:'As poções gastas só saíam do inventário no fim da dungeon.',agora:'A tela da dungeon mostra quantas poções você tem. Cada poção bebida sai do inventário na hora, seja pelo bot ou à mão.'},
+  {ic:'✨',t:'Magias e habilidades na dungeon',antes:'Não dava para ver as magias e habilidades dos personagens.',agora:'Aparecem as magias e habilidades (prontas ou em recarga) de você e dos aliados do grupo.'},
+  {ic:'🗣️',t:'Vozes mais humanas na cidade',antes:'O burburinho, as risadas e os pregões soavam robóticos.',agora:'Novo murmúrio de multidão, risadas e pregões com sons de fala sintetizados, bem mais naturais.'},
+  {ic:'🎁',t:'Recompensas diárias reformuladas',antes:'Calendário diário simples.',agora:'Calendário de 31 dias com marcos nos dias 7, 14, 21 e 28, baús com animação, Ficha de Reposição para recuperar dias perdidos e aviso quando falta pouco para a próxima recompensa.'},
+  {ic:'🏆',t:'Passe de Batalha',antes:'Ainda não existia.',agora:'30 níveis com trilhas Grátis, VIP e Premium, missões diárias que dão pontos (PP), títulos, aura dourada e itens de cosmético no perfil.'}]},
+ {id:'v0',data:'Versões anteriores',titulo:'Tudo o que já estava no jogo',itens:[
+  {ic:'🏰',t:'Cidade do Dragão',antes:'',agora:'Cidade para caminhar, com taverna, mercado, leilão, ferreiro, ladino e a Estalagem da Meia Caneca (caldeirão compartilhado, contratos diários, quartos, queda de braço e mural de recados).'},
+  {ic:'⚔️',t:'Hunts e bot',antes:'',agora:'Caça solo em várias regiões, com monstros do SRD de D&amp;D 5e, bosses, loot, bot de ataque e nível máximo 20.'},
+  {ic:'🕳️',t:'Dungeons em grupo',antes:'',agora:'Dungeons de nível 10 e 20, solo ou em grupo, com bot, habilidades e recompensas diárias.'},
+  {ic:'📊',t:'Análise, Bolsa, Perfil e Catálogo',antes:'',agora:'Análise de ganhos por hora, bolsa de itens, perfil com amigos e correio, missões, bestiário e rank.'},
+  {ic:'🎲',t:'Dados',antes:'',agora:'Mesa de dados para apostar contra outros jogadores.'}]}
+];
+function logNovos(){const v=(S&&S.cat&&S.cat.logVisto)||'';const i=CHANGELOG.findIndex(e=>e.id===v);return i<0?CHANGELOG.filter(e=>e.id!=='v0').length:i}
+function logVisto(){if(S&&S.cat&&S.cat.logVisto!==CHANGELOG[0].id){S.cat.logVisto=CHANGELOG[0].id;try{salvar()}catch(e){}}}
+function logHtml(){
+  let h='<div class="cat-bt"><b>Log de atualizações</b><span>o que mudou no jogo</span></div><div class="cat-log">';
+  for(const e of CHANGELOG){
+    h+='<div class="lg-e"><div class="lg-h"><b>'+e.titulo+'</b><span><i>'+e.id+'</i> · '+e.data+'</span></div>';
+    for(const it of e.itens)h+='<div class="lg-i"><span class="lg-ic">'+it.ic+'</span><div><b>'+it.t+'</b>'+(it.antes?'<p class="lg-a"><u>Antes</u> '+it.antes+'</p>':'')+'<p class="lg-n"><u>'+(it.antes?'Agora':'Novo')+'</u> '+it.agora+'</p></div></div>';
+    h+='</div>'}
+  return h+'</div>';
+}
+
 // ===================== CATÁLOGO: Missões · Bestiário =====================
 let catTela='menu',catKey='',catFiltro='todas';
 function catGaranta(){
@@ -7162,10 +7209,11 @@ function catRender(force){
   let h='';
   if(catTela==='menu'){
     const ms=catMissoes(),feitas=ms.filter(q=>S.cat.ok[q.id]).length,pend=catPend(),L=catMonLista(),desc=L.filter(x=>catAbates(x.id)>0).length;
-    h+='<div class="cat-menu"><button data-ct="missoes"><i>📜</i><b>Missões</b><small>'+feitas+' / '+ms.length+' concluídas</small>'+(pend?'<em>'+pend+'</em>':'')+'</button><button data-ct="besti"><i>📖</i><b>Bestiário</b><small>'+desc+' / '+L.length+' monstros descobertos</small></button><button data-ct="rank"><i>🏆</i><b>Rank</b><small>quem lidera em nível</small></button></div><div class="cat-dica">Escolha uma seção do catálogo.</div>';
+    h+='<div class="cat-menu"><button data-ct="missoes"><i>📜</i><b>Missões</b><small>'+feitas+' / '+ms.length+' concluídas</small>'+(pend?'<em>'+pend+'</em>':'')+'</button><button data-ct="besti"><i>📖</i><b>Bestiário</b><small>'+desc+' / '+L.length+' monstros descobertos</small></button><button data-ct="rank"><i>🏆</i><b>Rank</b><small>quem lidera em nível</small></button><button data-ct="log"><i>📰</i><b>Log</b><small>o que mudou no jogo</small>'+(logNovos()?'<em>'+logNovos()+'</em>':'')+'</button></div><div class="cat-dica">Escolha uma seção do catálogo.</div>';
   }else{
     h+='<button class="cat-voltar" data-ct="menu">‹ Catálogo</button>';
-    if(catTela==='rank')h+=rankHtml();
+    if(catTela==='log'){h+=logHtml();logVisto()}
+    else if(catTela==='rank')h+=rankHtml();
     else if(catTela==='missoes'){
       const F=[['todas','Todas'],['caca','Caça'],['chefe','Chefes'],['prog','Progressão']];
       h+='<div class="cat-fil">'+F.map(([k,n])=>'<button data-cf="'+k+'" class="'+(k===catFiltro?'on':'')+'">'+n+'</button>').join('')+'</div>';
@@ -7191,7 +7239,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   const r=t.closest('[data-cr]');if(r){catReceber(r.dataset.cr);catRender(true)}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('catalogo')&&!$('catalogo').hidden)$('catalogo').hidden=true});
-setInterval(()=>{if(!S)return;catGaranta();const b=$('catalogoBtn');if(b){const p=catPend(),em=b.querySelector('em');if(em)em.textContent=p?String(p):'';b.classList.toggle('pronto',p>0)}catRender()},1000);
+setInterval(()=>{if(!S)return;catGaranta();const b=$('catalogoBtn');if(b){const p=catPend()+logNovos(),em=b.querySelector('em');if(em)em.textContent=p?String(p):'';b.classList.toggle('pronto',p>0)}catRender()},1000);
 
 // ===================== INTERFACE =====================
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
