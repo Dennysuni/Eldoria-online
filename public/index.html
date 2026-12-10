@@ -7124,6 +7124,8 @@ setInterval(()=>{if(!S)return;pfGaranta();pfSubscrever();pfDmLigar();const b=$('
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v75',data:'10/12/2026',titulo:'Caixa de informação do item só no item',itens:[
+  {ic:'🖱️',t:'Descrição do item só quando o mouse está sobre ele',antes:'No Mercado (e em outras telas com listas de itens), a caixa de informação aparecia em qualquer ponto da linha do item, e às vezes ficava presa na tela.',agora:'A caixa só aparece quando o mouse está exatamente sobre o <b>ícone ou o nome</b> do item. Sai ao tirar o mouse, rolar, clicar ou fechar a tela. Vale para Mercado, Ferreiro, Leilão, Bolsa, Equipamentos e cartas do Perfil.'}]},
  {id:'v74',data:'10/12/2026',titulo:'Log de atualizações',itens:[
   {ic:'📜',t:'Log no Catálogo',antes:'Não havia um lugar para ver o que mudou no jogo.',agora:'O Catálogo ganhou o botão <b>Log</b>. Toda atualização nova aparece aqui, com o que era antes e o que é agora. Um selo vermelho avisa quando há novidade.'}]},
  {id:'v73',data:'10/12/2026',titulo:'Dado de vida, menu Bot e monstros sempre presentes',itens:[
@@ -7408,14 +7410,24 @@ function tipHtml(slot,it,rod){
 }
 (function(){
   const tp=document.createElement('div');tp.id='tip';tp.hidden=true;document.body.appendChild(tp);const eq=$('eq');
+  let tpEl=null;
   const pos=e=>{const w=tp.offsetWidth,h=tp.offsetHeight;let x=e.clientX-w-16,y=e.clientY+12;if(x<8)x=e.clientX+16;if(y+h>innerHeight-8)y=innerHeight-h-8;tp.style.left=x+'px';tp.style.top=Math.max(8,y)+'px'};
   eq.addEventListener('mousemove',e=>{const s=e.target.closest('[data-s]');if(!s){tp.hidden=true;return}const id=s.dataset.s,it=item(id);if(!it){tp.hidden=true;return}
     if(tp.dataset.k!==id+it.id){tp.innerHTML=tipHtml(id,it);tp.dataset.k=id+it.id}tp.hidden=false;pos(e)});
   eq.addEventListener('mouseleave',()=>{tp.hidden=true});
+  // nunca deixa a caixa "presa" na tela: mouse saiu da janela, rolagem, clique, ou o item sumiu/foi redesenhado
+  document.addEventListener('mouseout',e=>{if(!e.relatedTarget)tp.hidden=true});
+  window.addEventListener('blur',()=>{tp.hidden=true});
+  document.addEventListener('scroll',()=>{tp.hidden=true},true);
+  document.addEventListener('mousedown',()=>{tp.hidden=true},true);
+  setInterval(()=>{if(tp.hidden)return;const el=tpEl;if(el&&(!el.isConnected||!el.matches(':hover'))&&!eq.matches(':hover'))tp.hidden=true;else if(!el&&!eq.matches(':hover'))tp.hidden=true},150);
   // lojas, venda e bolsa: descrição ao passar o mouse sobre o item
   document.addEventListener('mousemove',e=>{
     const t=e.target.closest?e.target.closest('[data-tid],[data-tmat],[data-tpot]'):null;
     if(!t){if(!e.target.closest||!e.target.closest('#eq'))tp.hidden=true;return}
+    // linhas de loja/leilão/ferreiro ocupam a largura toda: só mostra com o mouse exatamente sobre o ícone ou o nome do item
+    if(t.classList.contains('item')&&!e.target.closest('.ico,.it-t>b')){tp.hidden=true;return}
+    tpEl=t;
     let k,html;
     if(t.dataset.tid){const it=ITENS[t.dataset.tid];if(!it){tp.hidden=true;return}k='i'+it.id+(t.dataset.tf||'');html=()=>tipHtml(it.s,it,t.dataset.tf)}
     else if(t.dataset.tpot){const p=POCOES.find(q=>q.id===t.dataset.tpot);if(!p){tp.hidden=true;return}k='p'+p.id+S.inv[p.id];html=()=>'<div class="th"><span class="ti">🧪</span><div><b style="color:'+p.cor+'">'+p.n+'</b><small>Poção · nível '+p.nv+'</small></div></div><div class="tl"><span>Cura</span><b>'+p.q+'d4+'+p.b+' PV (média '+p.med+')</b></div><div class="tl"><span>Você tem</span><b>'+S.inv[p.id]+'</b></div><p class="tf">Clique para beber agora</p>'}
