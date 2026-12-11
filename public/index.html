@@ -2150,7 +2150,7 @@ const RACAS={
 };
 const nomeHeroi=()=>S.nome+' · '+cls().n+' '+S.lvl+(S.titulo?' · «'+S.titulo+'»':'');
 const racaInfo=()=>(typeof S!=='undefined'&&S&&RACAS[S.raca])||null;
-const bonusHp=()=>{let n=(S.raca==='anao'?1+hpRolls().length:0);for(const k in S.equip){const it=ITENS[S.equip[k]];if(it&&it.bhp)n+=it.bhp}return n+(typeof gemSoma==='function'?gemSoma('hp')+setHp():0)};
+const bonusHp=()=>{let n=(S.raca==='anao'?1+hpRolls().length:0)+subFx().hpL*S.lvl;for(const k in S.equip){const it=ITENS[S.equip[k]];if(it&&it.bhp)n+=it.bhp}return n+(typeof gemSoma==='function'?gemSoma('hp')+setHp():0)};
 // PV por nível: nível 1 = dado de vida no máximo; a cada nível seguinte rola-se 1d(dado de vida) (S.hpR guarda cada rolagem); soma-se CON em todo nível.
 function hpRolls(){
   const c=cls();S.hpPend=Math.max(0,Math.min(S.hpPend||0,S.lvl-1));   // níveis cujo dado de vida o jogador ainda não rolou
@@ -2163,13 +2163,13 @@ function hpRolls(){
 // PV: nível 1 = dado de vida máximo + CON; cada nível seguinte só entra DEPOIS que o jogador rola o dado: (dado + CON, mínimo 1). Níveis ainda não rolados (S.hpPend) não dão PV.
 const maxhp=()=>{const c=cls(),r=hpRolls(),cm=mod(S.A.CON);let t=Math.max(1,c.dv+cm);for(let i=0;i<r.length;i++)t+=Math.max(1,r[i]+cm);return Math.max(1,t+bonusHp())};
 const castMod=()=>cls().cast?mod(S.A[cls().cast]):0;
-const bonusMagia=()=>prof(S.lvl)+castMod();
-const dcMagia=()=>8+prof(S.lvl)+castMod();
+const bonusMagia=()=>prof(S.lvl)+castMod()+subFx().atkM;
+const dcMagia=()=>8+prof(S.lvl)+castMod()+subFx().sdc;
 const estilo=()=>S.estilo&&(S.classe==='guerreiro'||(S.classe==='paladino'&&S.lvl>=2))?S.estilo:null;
 const slotsTot=()=>{const c=cls();if(!c.cast)return[];return(c.pal?SLOTS_PAL:SLOTS_FULL)[S.lvl-1].slice()};
-function recMax(){const L=S.lvl,c=S.classe;return{
-  respiro:c==='guerreiro'?1:0,surto:c==='guerreiro'?(L>=17?2:L>=2?1:0):0,
-  maos:c==='paladino'?5*L:0,canal:c==='clerigo'?(L>=18?3:L>=6?2:L>=2?1:0):0}}
+function recMax(){const L=S.lvl,c=S.classe,fx=subFx();return{
+  respiro:c==='guerreiro'?1:0,surto:c==='guerreiro'?(L>=17?2:L>=2?1:0):0,sup:fx.sup,
+  maos:c==='paladino'?Math.round(5*L*(1+fx.maos)):0,canal:c==='clerigo'?(L>=18?3:L>=6?2:L>=2?1:0):0}}
 function podeUsar(it){
   if(S.lvl<it.nv)return 'Exige nível '+it.nv;
   const c=cls();
@@ -2186,23 +2186,24 @@ function calcCA(){
   if(a&&estilo()==='def')ca+=1;
   if(esc&&!(w&&w.two))ca+=2;
   for(const k in S.equip){const it=ITENS[S.equip[k]];if(it&&it.bca&&!(k==='escudo'&&w&&w.two))ca+=it.bca}
-  return ca+(typeof gemSoma==='function'?gemSoma('ca')+setCA():0)+(S.buf.escudoArc>0?5:0)+(S.vg&&S.vg.t&&S.vg.t.lux>0?2:0)+(typeof mbCA==='function'?mbCA():0);
+  return ca+subFx().ca+(typeof gemSoma==='function'?gemSoma('ca')+setCA():0)+(S.buf.escudoArc>0?5:0)+(S.vg&&S.vg.t&&S.vg.t.lux>0?2:0)+(typeof mbCA==='function'?mbCA():0);
 }
 const profArma=()=>{const w=item('arma'),r=racaInfo();return !w||cls().fav.includes(w.base||w.id)||!!(r&&r.arm.includes(w.base||w.id))};   // arma predileta da classe = proficiente
 const ritmoArma=()=>{const w=item('arma');return(S.classe==='guerreiro'||S.classe==='paladino')&&w&&!profArma()?1.5:1};   // sem proficiência: ataque 50% mais lento
 function statsArma(){
   const w=item('arma'),f=mod(S.A.FOR),dx=mod(S.A.DES);
-  if(!w)return{n:'Desarmado',b:prof(S.lvl)+f,q:0,f:0,m:1+f,td:'bludgeoning'};
+  if(!w)return{n:'Desarmado',b:prof(S.lvl)+f+subFx().atk,q:0,f:0,m:1+f+subFx().dmg,td:'bludgeoning'};
   const ab=w.fin?Math.max(f,dx):f;
   const duas=w.d2&&!item('escudo');
   const dado=duas?w.d2:w.d;
   const duelo=estilo()==='duelo'&&!w.two&&!duas?2:0;
   const pf=profArma(),ba=pf?(w.ba||0):0,pd=pf?Math.floor(prof(S.lvl)/2):0;     // proficiente: +dano; sem proficiência: sem bônus de ataque e sem bônus mágico
   const gA=typeof gemSoma==='function'?gemSoma('atk'):0,gD=typeof gemSoma==='function'?gemSoma('dmg'):0;
-  return{n:w.n,b:(pf?prof(S.lvl)+(w.bat||0):0)+mod(S.A[w.fin&&dx>f?'DES':'FOR'])+mbAtk()+gA,q:dado[0],f:dado[1],m:ab+duelo+ba+pd+mbDmg()+gD,td:w.td,duelo,pf};
+  const sf=subFx();
+  return{n:w.n,b:(pf?prof(S.lvl)+(w.bat||0):0)+mod(S.A[w.fin&&dx>f?'DES':'FOR'])+mbAtk()+gA+sf.atk,q:dado[0],f:dado[1],m:ab+duelo+ba+pd+mbDmg()+gD+sf.dmg,td:w.td,duelo,pf};
 }
 const nAtaques=()=>{const L=S.lvl;if(S.classe==='guerreiro')return L>=20?4:L>=11?3:L>=5?2:1;if(S.classe==='paladino')return L>=5?2:1;return 1};
-const critMin=()=>S.classe==='guerreiro'&&S.lvl>=3?(S.lvl>=15?18:19):20;
+const critMin=()=>20-subFx().crit;      // a margem de crítico vem do Caminho (Campeão, Vingança...)
 function bonusSalva(at){return mod(S.A[at])+(cls().sv.includes(at)?prof(S.lvl):0)+(S.classe==='paladino'&&S.lvl>=6?Math.max(1,mod(S.A.CAR)):0)}
 
 function novoPersonagem(nome,classe,A,est,raca){
@@ -2212,7 +2213,7 @@ function novoPersonagem(nome,classe,A,est,raca){
   S.hp=maxhp();restaurar(true);
 }
 function restaurar(inicial){
-  S.hp=maxhp();S.sl=slotsTot();S.rec=recMax();S.buf={};
+  S.hp=maxhp();S.sl=slotsTot();S.rec=recMax();S.buf={};S.tmp=0;S.tmpT=0;
   // Armadura Arcana (Mago sem armadura): gasta um espaço de 1º nível e dura até o próximo descanso
   if(S.classe==='mago'&&!item('corpo')&&S.sl[0]>0){S.sl[0]--;S.buf.armArc=true}
 }
@@ -2340,6 +2341,7 @@ function ganhar(m){
 function pocaoDrop(){const l=POCOES.filter(p=>S.lvl>=p.nv).sort((a,b)=>a.nv-b.nv);if(!l.length)return null;const r=Math.random();
   return r<.5?l[l.length-1]:r<.8?l[Math.max(0,l.length-2)]:l[d(l.length)-1]}
 function curar(n,rotulo){
+  if(rotulo&&!/^Você bebe/.test(rotulo)&&subFx().heal)n=Math.round(n*(1+subFx().heal));
   const v=Math.min(n,maxhp()-S.hp);if(v<=0)return 0;S.hp+=v;
   popup(hero.x,hero.y-34,'+'+v,'#4cd964');faiscas(hero.x,hero.y,8,'#4cd964');efeito('cura',hero.x,hero.y,'#5ef08e');
   if(rotulo)log('💚 '+rotulo+': +'+v+' PV.');
@@ -2363,13 +2365,13 @@ const menorEspaco=min=>{for(let i=min-1;i<9;i++)if(S.sl[i]>0)return i+1;return 0
 const maiorEspaco=min=>{for(let i=8;i>=min-1;i--)if(S.sl[i]>0)return i+1;return 0};
 const gastar=n=>{S.sl[n-1]--};
 const nCantrip=()=>1+(S.lvl>=5)+(S.lvl>=11)+(S.lvl>=17);
-const evo=()=>S.classe==='mago'&&S.lvl>=10?mod(S.A.INT):0;     // Evocação Potencializada
+const evo=()=>subFx().evo?mod(S.A.INT):0;     // Evocação Potencializada (Caminho)
 function rolarMagiaAtq(m){const rol=d(20),b=bonusMagia();return{rol,b,crit:rol===20,ok:rol===20||(rol!==1&&rol+b>=m.ca)}}
 function magiaAtq(m,nome,q,f,mf,td,cor,ev){
   somFx('conjurar');const r=rolarMagiaAtq(m);raio(hero.x,hero.y-8,m.x,m.y-8,cor);
   if(!r.ok){popup(m.x,m.y-30,'erro','#ddd');log('✨ '+nome+': erro (d20 '+r.rol+sg(r.b)+' vs CA '+m.ca+').');return 0}
-  const n=rollq(q*(r.crit?2:1),f)+mf+(ev?evo():0);
-  const v=causar(m,n,td,r.crit);log('✨ '+nome+': '+(r.crit?'crítico! ':'')+v+' de dano em '+m.n+'.');return v;
+  const n=rollq(q*(r.crit?2:1),f)+mf+(ev?evo():0)+subFx().sdmg;
+  const v=causar(m,n,td,r.crit);log('✨ '+nome+': '+(r.crit?'crítico! ':'')+v+' de dano em '+m.n+'.');subDreno(v);return v;
 }
 function magiaArea(centro,r,nome,dados,at,metade,cor,ev,origem){
   somFx('conjurar');
@@ -2378,14 +2380,14 @@ function magiaArea(centro,r,nome,dados,at,metade,cor,ev,origem){
   if(r)efeito('nova',centro.x,centro.y,cor,r);
   if(r)parts.push(...Array.from({length:18},()=>({x:centro.x+rnd(-r,r),y:centro.y+rnd(-r*.6,r*.6),vx:0,vy:rnd(-30,-5),t:.5,c:cor})));
   let tot=0,n=0;
-  const bonus=ev?evo():0;
+  const bonus=(ev?evo():0)+subFx().sdmg;
   for(const a of alvos){
     const base=dados.reduce((s,[q,f,mf,td])=>s+rollq(q,f)+(mf||0),0)+bonus;
     const ok=d(20)+(a.sv[at]||0)>=dcMagia();
     const v=ok?(metade?Math.floor(base/2):0):base;
     if(v>0){tot+=causar(a,v,dados[0][3]);n++}
   }
-  log('✨ '+nome+': '+tot+' de dano'+(n>1?' em '+n+' inimigos':'')+'.');
+  log('✨ '+nome+': '+tot+' de dano'+(n>1?' em '+n+' inimigos':'')+'.');subDreno(tot);
 }
 
 // ----- ações do herói -----
@@ -2404,6 +2406,9 @@ function golpe(m,ex){
     }
   }
   if(S.classe==='paladino'&&S.lvl>=11&&!m.morto){const pv=causar(m,rollq(crit?2:1,8),'radiant');txt+=' (+'+pv+' radiante)'}
+  {const sf=subFx();
+   if(sf.smite&&!m.morto){const pv=causar(m,rollq(sf.smite*(crit?2:1),8),'radiant',crit);txt+=' (+'+pv+' radiante)'}
+   if(sf.sup&&S.rec.sup>0&&!m.morto&&(crit||m.hp>=40)){S.rec.sup--;const pv=causar(m,rollq(crit?2:1,sf.supD||8)+Math.max(0,mod(S.A.FOR)),w.td,crit);txt+=' <b>Dado de Superioridade</b> +'+pv+' ('+S.rec.sup+' restam).'}}
   if(hero.manEx&&!m.morto){const e=hero.manEx;hero.manEx=null;const pe=causar(m,rollq(e.q*(crit?2:1),e.f),e.td,crit);txt+=' <b>'+e.n+'</b> +'+pe+'.'}
   if(vgAtiva()&&!m.morto){
     const pv=causar(m,rollq(crit?2:1,6),'radiant',crit);txt+=' Golpe Radiante +'+pv+'.';
@@ -2483,8 +2488,17 @@ function vgHab(m){
     log('🗡️ Explosão Sagrada! '+near.length+' inimigos, '+tot+' de dano radiante.');faiscas(hero.x,hero.y,16,'#ffe9a0');return 'explosao'}
   return null;
 }
+// ----- efeitos dos Caminhos (subclasses) por rodada -----
+function subDreno(v){const dr=subFx().drain;if(dr&&v>0)curar(Math.max(1,Math.round(v*dr)),'Colheita Sombria')}
+function subRodada(){
+  const sf=subFx(),agora=Date.now();
+  // começo de uma nova luta (8 s sem combate): PV temporários e 1 dado de superioridade de volta (Implacável)
+  if(!S.tmpT||agora-S.tmpT>8000){if(sf.thp>0)S.tmp=sf.thp;if(sf.supRef&&sf.sup&&S.rec.sup<1)S.rec.sup=1}
+  S.tmpT=agora;
+  if(sf.regen&&S.hp<maxhp()*.6&&S.hp>0){const v=Math.min(maxhp()-S.hp,Math.max(1,Math.round(maxhp()*sf.regen/100)));S.hp+=v;popup(hero.x,hero.y-24,'+'+v,'#4cd964')}
+}
 function rodadaHeroi(m){
-  S.buf.escudoArc=0;
+  S.buf.escudoArc=0;subRodada();
   efeitosContinuos(m);
   if(m.morto)return;
   if(S.classe==='mago')rodadaMago(m);
@@ -2496,6 +2510,8 @@ function rodadaHeroi(m){
 function salvaHeroi(at,dc){return d(20)+bonusSalva(at)>=dc}
 function danoHeroi(n,fonte){
   if(n<=0)return;
+  {const sf=subFx();if(sf.dr)n=Math.max(1,n-sf.dr);
+   if(S.tmp>0){const a=Math.min(S.tmp,n);S.tmp-=a;n-=a;popup(hero.x,hero.y-34,'-'+a+' (escudo)','#9fd3ff');if(n<=0)return}}
   if(S.vg&&S.vg.pvt>0){const a=Math.min(S.vg.pvt,n);S.vg.pvt-=a;n-=a;popup(hero.x,hero.y-34,'-'+a+' (luz)','#ffe9a0');if(n<=0)return}
   S.hp-=n;abalo=.12;somFx('dano');popup(hero.x,hero.y-34,'-'+n,'#ff6b5e');faiscas(hero.x,hero.y-4,6,'#c0392b');
   if(S.buf.sg>0){const dc=Math.max(10,Math.floor(n/2));if(d(20)+bonusSalva('CON')<dc){S.buf.sg=0;log('💔 Concentração perdida!')}}
@@ -7824,6 +7840,10 @@ setInterval(()=>{if(!S)return;pfGaranta();pfSubscrever();pfDmLigar();const b=$('
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v82',data:'10/12/2026',titulo:'Caminhos (subclasses) e comparação de equipamento',itens:[
+  {ic:'🧭',t:'Caminhos (subclasses) a partir do nível 5',antes:'Cada classe tinha um único arquétipo fixo (Campeão, Devoção, Evocação, Vida).',agora:'Cada classe tem <b>3 Caminhos</b> com 8 degraus de poder (níveis 5, 9, 13, 17, 25, 30, 35 e 40). <b>Guerreiro</b>: Campeão, Mestre de Batalha (dados de superioridade) e Guardião Inabalável. <b>Paladino</b>: Devoção, Vingança e Anciões. <b>Mago</b>: Evocação, Abjuração e Necromancia. <b>Clérigo</b>: Vida, Luz e Guerra. Os efeitos são reais no combate: dano, ataque, CA, crítico, PV, redução de dano, regeneração, PV temporários, drenar vida, curas maiores e mais. Abra pelo botão <b>🧭 Caminho</b> no painel de Habilidades. Quem não escolher usa o Caminho padrão da classe (nada se perde). A primeira escolha é grátis; trocar depois custa 200 de ouro × nível.'},
+  {ic:'⚖️',t:'Comparação com o item equipado',antes:'Ao passar o mouse num item da Bolsa aparecia só a descrição dele.',agora:'Agora aparece, ao lado, uma segunda caixa verde <b>Equipado agora</b> com o item do mesmo espaço, e no item de cima as <b>diferenças</b> (dano médio, CA, PV, ataque mágico) em verde ou vermelho. Vale também na loja, no leilão e na forja.'}
+ ]},
  {id:'v81',data:'10/12/2026',titulo:'Torneio dos Campeões, Campanha (Crônicas de Eldória) e diário de batalha fixo',itens:[
   {ic:'📜',t:'Diário de batalha não rola mais sozinho',antes:'O diário mostrava só 8 linhas e a tela se mexia a cada nova mensagem, impedindo a leitura com o bot ligado.',agora:'Agora é uma caixa de altura fixa com rolagem própria e guarda as últimas <b>150 linhas</b>. Se você rolar para ler, a posição fica parada enquanto chegam mensagens novas.'},
   {ic:'🏟️',t:'Torneio dos Campeões (semanal)',antes:'',agora:'Inscreva-se até <b>domingo 18:00</b> (horário de Brasília) com o <b>equipamento do momento</b>, falando com <b>Brakka, Mestre da Arena</b>. Duas categorias: <b>Iniciantes</b> (nível 5 a 10) e <b>Veteranos</b> (11 a 20). A chave sai em mata-mata com duelos automáticos, rodadas reveladas de 30 em 30 minutos; vagas vazias são preenchidas por gladiadores. Prêmio por colocação (baú + poções), e o campeão ganha <b>título</b>. Precisa do modo online.'},
@@ -8901,6 +8921,186 @@ document.addEventListener('click',e=>{
 setInterval(()=>{try{if(S&&S.lvl){campPend();const el=document.getElementById('campanha');if(el&&!el.hidden)campRender();
   if(document.getElementById('desafios')&&!document.getElementById('desafios').hidden&&typeof desRender==='function')desRender()}}catch(e){}},5000);
 
+// ===================== SUBCLASSES (CAMINHOS) =====================
+// A partir do nível 5 o personagem escolhe um Caminho (subclasse). Cada classe tem 3. O primeiro é o "padrão": quem nunca escolheu usa o padrão
+// (assim ninguém perde nada), mas pode escolher outro de graça na primeira vez; trocar depois custa ouro (200 × nível).
+// Cada Caminho tem 8 degraus (níveis 5, 9, 13, 17, 25, 30, 35, 40; os de 45 a 60 entram depois). Os efeitos somam:
+//   atk/dmg: ataque e dano com armas · atkM/sdmg/sdc: ataque, dano fixo por alvo e CD das magias · ca · crit (reduz o valor do crítico)
+//   hpL: PV extras por nível · regen: % dos PV por rodada abaixo de 60% · dr: redução de dano por golpe · thp: PV temporários no começo de cada luta
+//   sup/supD: dados de superioridade (quantidade e faces) · smite: d8 radiante extra por golpe · maos: +% na reserva de Cura pelas Mãos
+//   drain: % do dano de magia que volta como PV · heal: +% nas curas de magia · evo: soma o mod. de INT às magias
+const SUB_NV=[5,9,13,17,25,30,35,40];
+const SUB_MIN=5;
+const SUBS={
+ guerreiro:{
+  campeao:{def:1,n:'Campeão',ic:'🏆',resumo:'Golpes decisivos: crítico em margem cada vez maior e dano alto.',t:[
+   {lv:3,n:'Crítico Aprimorado',d:'Crítico em 19–20.',e:{crit:1}},
+   {lv:9,n:'Atleta Notável',d:'+2 de dano com armas.',e:{dmg:2}},
+   {lv:15,n:'Crítico Superior',d:'Crítico em 18–20.',e:{crit:1}},
+   {lv:17,n:'Sobrevivente',d:'Regenera 2% dos PV por rodada quando abaixo de 60%.',e:{regen:2}},
+   {lv:25,n:'Golpe Lendário',d:'+3 de dano com armas.',e:{dmg:3}},
+   {lv:30,n:'Olho do Predador',d:'Crítico em 17–20.',e:{crit:1}},
+   {lv:35,n:'Precisão Absoluta',d:'+2 de ataque.',e:{atk:2}},
+   {lv:40,n:'Campeão Eterno',d:'+4 de dano e regeneração +1%.',e:{dmg:4,regen:1}}]},
+  mestre:{n:'Mestre de Batalha',ic:'🎖️',resumo:'Tático: dados de superioridade somam dano extra em golpes importantes.',t:[
+   {lv:5,n:'Dados de Superioridade',d:'4 dados d8: em golpes contra inimigos fortes, um dado soma seu valor ao dano. Voltam no descanso.',e:{sup:4,supD:8}},
+   {lv:9,n:'Conheça seu Inimigo',d:'+1 de ataque e +1 dado.',e:{atk:1,sup:1}},
+   {lv:13,n:'Manobras Aprimoradas',d:'Dados viram d10 e ganha mais 1.',e:{supD:10,sup:1}},
+   {lv:17,n:'Implacável',d:'Dados viram d12, +1 dado, e ao começar uma luta sem dados você recupera 1.',e:{supD:12,sup:1,supRef:1}},
+   {lv:25,n:'Estrategista',d:'+2 de dano e +1 dado.',e:{dmg:2,sup:1}},
+   {lv:30,n:'Mestre dos Campos',d:'+1 de ataque e +1 dado.',e:{atk:1,sup:1}},
+   {lv:35,n:'Gênio da Guerra',d:'+3 de dano e +1 dado.',e:{dmg:3,sup:1}},
+   {lv:40,n:'Grão-Mestre',d:'+1 de ataque e +2 dados.',e:{atk:1,sup:2}}]},
+  guardiao:{n:'Guardião Inabalável',ic:'🛡️',resumo:'Muralha viva: mais CA, PV, redução de dano e regeneração.',t:[
+   {lv:5,n:'Postura Defensiva',d:'+1 de CA e 10 PV temporários no começo de cada luta.',e:{ca:1,thp:10}},
+   {lv:9,n:'Pele de Ferro',d:'Reduz 1 de dano de cada golpe recebido e +1 PV por nível.',e:{dr:1,hpL:1}},
+   {lv:13,n:'Muralha de Aço',d:'+1 de CA e +20 PV temporários.',e:{ca:1,thp:20}},
+   {lv:17,n:'Inabalável',d:'Reduz mais 2 de dano por golpe e regenera 1,5% dos PV por rodada abaixo de 60%.',e:{dr:2,regen:1.5}},
+   {lv:25,n:'Fortaleza Ambulante',d:'+1 de CA e +1 PV por nível.',e:{ca:1,hpL:1}},
+   {lv:30,n:'Escudo de Mil Batalhas',d:'Reduz mais 2 de dano por golpe e +40 PV temporários.',e:{dr:2,thp:40}},
+   {lv:35,n:'Bastião',d:'+1 de CA e regeneração +1%.',e:{ca:1,regen:1}},
+   {lv:40,n:'Titã de Aço',d:'Reduz mais 3 de dano por golpe e +1 PV por nível.',e:{dr:3,hpL:1}}]}
+ },
+ paladino:{
+  devocao:{def:1,n:'Juramento da Devoção',ic:'😇',resumo:'Santo guerreiro: ataque preciso, cura pelas mãos ampliada e proteção.',t:[
+   {lv:5,n:'Arma Sagrada',d:'+1 de ataque.',e:{atk:1}},
+   {lv:9,n:'Aura de Devoção',d:'+1 de CA e +25% na reserva de Cura pelas Mãos.',e:{ca:1,maos:.25}},
+   {lv:13,n:'Pureza de Espírito',d:'Regenera 1% dos PV por rodada abaixo de 60%.',e:{regen:1}},
+   {lv:17,n:'Brilho Sagrado',d:'Todo golpe soma 1d8 radiante.',e:{smite:1}},
+   {lv:25,n:'Santo Guerreiro',d:'+1 de ataque e +25% de Cura pelas Mãos.',e:{atk:1,maos:.25}},
+   {lv:30,n:'Égide Divina',d:'+1 de CA e +1d8 radiante por golpe.',e:{ca:1,smite:1}},
+   {lv:35,n:'Luz Eterna',d:'Regeneração +1%.',e:{regen:1}},
+   {lv:40,n:'Avatar da Devoção',d:'+2 de ataque e +1d8 radiante por golpe.',e:{atk:2,smite:1}}]},
+  vinganca:{n:'Juramento da Vingança',ic:'🗡️',resumo:'Caçador implacável: dano e críticos aumentados, punição radiante em todo golpe.',t:[
+   {lv:5,n:'Voto de Inimizade',d:'+1 de dano e 1d8 radiante extra por golpe.',e:{dmg:1,smite:1}},
+   {lv:9,n:'Vingador Implacável',d:'Crítico em 19–20.',e:{crit:1}},
+   {lv:13,n:'Alma de Vingança',d:'+2 de dano.',e:{dmg:2}},
+   {lv:17,n:'Anjo Vingador',d:'+1 de ataque e +1d8 radiante por golpe.',e:{atk:1,smite:1}},
+   {lv:25,n:'Flagelo dos Ímpios',d:'Crítico em 18–20 e +2 de dano.',e:{crit:1,dmg:2}},
+   {lv:30,n:'Justiça Cega',d:'+1d8 radiante por golpe.',e:{smite:1}},
+   {lv:35,n:'Cólera Celeste',d:'+3 de dano.',e:{dmg:3}},
+   {lv:40,n:'Vingador Supremo',d:'+2 de ataque e +1d8 radiante por golpe.',e:{atk:2,smite:1}}]},
+  ancioes:{n:'Juramento dos Anciões',ic:'🌿',resumo:'Guardião da natureza: resistência, regeneração e proteção contra magia.',t:[
+   {lv:5,n:'Ira da Natureza',d:'+1 de CA e regenera 1% dos PV por rodada abaixo de 60%.',e:{ca:1,regen:1}},
+   {lv:9,n:'Aura de Proteção Ancestral',d:'Reduz 1 de dano por golpe e +1 de CD de magia.',e:{dr:1,sdc:1}},
+   {lv:13,n:'Resistência dos Anciões',d:'Reduz mais 1 de dano e +1 PV por nível.',e:{dr:1,hpL:1}},
+   {lv:17,n:'Sentinela Imortal',d:'+20 PV temporários e regeneração +1%.',e:{thp:20,regen:1}},
+   {lv:25,n:'Coração da Floresta',d:'+1 de CA e reduz mais 1 de dano.',e:{ca:1,dr:1}},
+   {lv:30,n:'Raízes Profundas',d:'+1 PV por nível.',e:{hpL:1}},
+   {lv:35,n:'Espírito do Bosque',d:'+30 PV temporários.',e:{thp:30}},
+   {lv:40,n:'Ancião Eterno',d:'Reduz mais 2 de dano e regeneração +1%.',e:{dr:2,regen:1}}]}
+ },
+ mago:{
+  evocacao:{def:1,n:'Escola de Evocação',ic:'🔥',resumo:'Poder destrutivo: mais dano em todas as magias e CD maior.',t:[
+   {lv:5,n:'Esculpir Magias',d:'+2 de dano em cada alvo das suas magias.',e:{sdmg:2}},
+   {lv:10,n:'Evocação Potencializada',d:'Soma o modificador de INT ao dano das magias.',e:{evo:1}},
+   {lv:13,n:'Foco Arcano',d:'+1 de CD das magias.',e:{sdc:1}},
+   {lv:17,n:'Sobrecarga',d:'+4 de dano em cada alvo.',e:{sdmg:4}},
+   {lv:25,n:'Maestria Elemental',d:'+6 de dano em cada alvo e +1 de CD.',e:{sdmg:6,sdc:1}},
+   {lv:30,n:'Tempestade Arcana',d:'+8 de dano em cada alvo.',e:{sdmg:8}},
+   {lv:35,n:'Olho do Cataclismo',d:'+2 de ataque de magia e +1 de CD.',e:{atkM:2,sdc:1}},
+   {lv:40,n:'Arquimago Destruidor',d:'+10 de dano em cada alvo.',e:{sdmg:10}}]},
+  abjuracao:{n:'Escola de Abjuração',ic:'🛡️',resumo:'Defesa arcana: escudos de PV temporários, CA maior e redução de dano.',t:[
+   {lv:5,n:'Proteção Arcana',d:'+1 de CA e 12 PV temporários no começo de cada luta.',e:{ca:1,thp:12}},
+   {lv:9,n:'Barreira Projetada',d:'+18 PV temporários.',e:{thp:18}},
+   {lv:13,n:'Abjuração Aprimorada',d:'+1 de CA e +1 de CD.',e:{ca:1,sdc:1}},
+   {lv:17,n:'Resistência a Magia',d:'Reduz 2 de dano por golpe e +30 PV temporários.',e:{dr:2,thp:30}},
+   {lv:25,n:'Égide Arcana',d:'+60 PV temporários.',e:{thp:60}},
+   {lv:30,n:'Barreira Perfeita',d:'+1 de CA e reduz mais 1 de dano.',e:{ca:1,dr:1}},
+   {lv:35,n:'Cúpula Arcana',d:'+1 de CD e +80 PV temporários.',e:{sdc:1,thp:80}},
+   {lv:40,n:'Arquimago Guardião',d:'Reduz mais 2 de dano e +100 PV temporários.',e:{dr:2,thp:100}}]},
+  necromancia:{n:'Escola de Necromancia',ic:'💀',resumo:'Magia sombria: suga a vida dos inimigos para se curar.',t:[
+   {lv:5,n:'Colheita Sombria',d:'Recupera 10% do dano das suas magias como PV.',e:{drain:.1}},
+   {lv:9,n:'Servos Sombrios',d:'+2 de dano em cada alvo.',e:{sdmg:2}},
+   {lv:13,n:'Imunidade Necrótica',d:'Colheita +10% e +1 PV por nível.',e:{drain:.1,hpL:1}},
+   {lv:17,n:'Comando sobre os Mortos',d:'+4 de dano em cada alvo e +1 de CD.',e:{sdmg:4,sdc:1}},
+   {lv:25,n:'Ceifador',d:'Colheita +10%.',e:{drain:.1}},
+   {lv:30,n:'Aura da Morte',d:'+6 de dano em cada alvo.',e:{sdmg:6}},
+   {lv:35,n:'Lich Aprendiz',d:'Colheita +10% e +1 de CD.',e:{drain:.1,sdc:1}},
+   {lv:40,n:'Senhor dos Mortos',d:'+10 de dano em cada alvo.',e:{sdmg:10}}]}
+ },
+ clerigo:{
+  vida:{def:1,n:'Domínio da Vida',ic:'💚',resumo:'Curandeiro supremo: curas muito mais fortes e regeneração.',t:[
+   {lv:5,n:'Curandeiro Abençoado',d:'Suas curas de magia valem +15%.',e:{heal:.15}},
+   {lv:9,n:'Sacerdote da Vida',d:'Regenera 1% dos PV por rodada abaixo de 60%.',e:{regen:1}},
+   {lv:13,n:'Cura Aprimorada',d:'Curas +15% e +1 PV por nível.',e:{heal:.15,hpL:1}},
+   {lv:17,n:'Cura Suprema',d:'Curas +20%.',e:{heal:.2}},
+   {lv:25,n:'Fonte de Vida',d:'Curas +20% e regeneração +1%.',e:{heal:.2,regen:1}},
+   {lv:30,n:'Aura Vital',d:'+40 PV temporários.',e:{thp:40}},
+   {lv:35,n:'Milagreiro',d:'Curas +25%.',e:{heal:.25}},
+   {lv:40,n:'Avatar da Vida',d:'+1 PV por nível e regeneração +1%.',e:{hpL:1,regen:1}}]},
+  luz:{n:'Domínio da Luz',ic:'☀️',resumo:'Fogo sagrado: mais dano e CD nas magias de ataque.',t:[
+   {lv:5,n:'Labareda Protetora',d:'+2 de dano em cada alvo e +1 de CA.',e:{sdmg:2,ca:1}},
+   {lv:9,n:'Radiância do Amanhecer',d:'+3 de dano em cada alvo.',e:{sdmg:3}},
+   {lv:13,n:'Luz Aprimorada',d:'+1 de CD.',e:{sdc:1}},
+   {lv:17,n:'Coroa de Luz',d:'+5 de dano em cada alvo e +1 de ataque de magia.',e:{sdmg:5,atkM:1}},
+   {lv:25,n:'Sol Nascente',d:'+5 de dano e +1 de CD.',e:{sdmg:5,sdc:1}},
+   {lv:30,n:'Chama Eterna',d:'+8 de dano em cada alvo.',e:{sdmg:8}},
+   {lv:35,n:'Fulgor Divino',d:'+2 de ataque de magia e +1 de CD.',e:{atkM:2,sdc:1}},
+   {lv:40,n:'Avatar da Luz',d:'+12 de dano em cada alvo.',e:{sdmg:12}}]},
+  guerra:{n:'Domínio da Guerra',ic:'⚔️',resumo:'Sacerdote combatente: mais CA e redução de dano com magias de ataque.',t:[
+   {lv:5,n:'Sacerdote da Guerra',d:'+1 de CA e +1 de ataque de magia.',e:{ca:1,atkM:1}},
+   {lv:9,n:'Bênção do Deus da Guerra',d:'+1 de ataque de magia e +2 de dano em cada alvo.',e:{atkM:1,sdmg:2}},
+   {lv:13,n:'Golpe Divino',d:'+4 de dano em cada alvo e +1 de CA.',e:{sdmg:4,ca:1}},
+   {lv:17,n:'Avatar da Guerra',d:'Reduz 2 de dano por golpe e +4 de dano em cada alvo.',e:{dr:2,sdmg:4}},
+   {lv:25,n:'Marechal Sagrado',d:'+1 de CA e +1 de ataque de magia.',e:{ca:1,atkM:1}},
+   {lv:30,n:'Armadura Divina',d:'Reduz mais 2 de dano e +6 de dano em cada alvo.',e:{dr:2,sdmg:6}},
+   {lv:35,n:'Estandarte Celeste',d:'+1 de CD.',e:{sdc:1}},
+   {lv:40,n:'Deus da Guerra',d:'+1 de CA e +10 de dano em cada alvo.',e:{ca:1,sdmg:10}}]}
+ }
+};
+const SUB_ZERO={atk:0,dmg:0,atkM:0,sdmg:0,sdc:0,ca:0,crit:0,hpL:0,regen:0,dr:0,thp:0,sup:0,supD:0,supRef:0,smite:0,maos:0,drain:0,heal:0,evo:0};
+// Caminho atual: o escolhido, ou o padrão da classe (quem nunca escolheu)
+function subId(){if(!S||!SUBS[S.classe])return null;const T=SUBS[S.classe];return S.sub&&T[S.sub]?S.sub:Object.keys(T).find(k=>T[k].def)}
+const subDef=()=>{const i=subId();return i?SUBS[S.classe][i]:null};
+let _fxK='',_fx=SUB_ZERO;
+function subFx(){
+  if(!S)return SUB_ZERO;const id=subId();if(!id)return SUB_ZERO;
+  const k=S.classe+'|'+id+'|'+S.lvl;if(k===_fxK)return _fx;
+  const f=Object.assign({},SUB_ZERO);
+  for(const t of SUBS[S.classe][id].t)if(S.lvl>=t.lv)for(const x in t.e)f[x]=x==='supD'?Math.max(f[x],t.e[x]):f[x]+t.e[x];
+  f.crit=Math.min(f.crit,4);_fxK=k;_fx=f;return f;
+}
+const subEscolhido=()=>!!(S&&S.sub&&SUBS[S.classe]&&SUBS[S.classe][S.sub]);
+const subCusto=()=>S&&S.subTroca?200*S.lvl:0;      // a primeira escolha é grátis
+function subEscolher(id){
+  if(!S||S.lvl<SUB_MIN||!SUBS[S.classe]||!SUBS[S.classe][id])return;
+  if(typeof DG!=='undefined'&&DG){log('🕳️ Dentro da dungeon não é possível trocar de Caminho.');return}
+  if(S.sub===id)return;
+  const c=subCusto();if(S.gold<c){subMsg='Você precisa de 💰 '+c.toLocaleString('pt-BR')+' para trocar de Caminho.';subRender();return}
+  S.gold-=c;S.sub=id;S.subTroca=(S.subTroca||0)+1;S.subVisto=1;
+  const m=maxhp();S.hp=Math.min(S.hp,m);S.rec=Object.assign({},recMax(),{});
+  const d=SUBS[S.classe][id];
+  log('🧭 <b>Novo Caminho: '+d.ic+' '+d.n+'</b>. '+d.resumo+(c?' (custou '+c.toLocaleString('pt-BR')+' de ouro)':''));
+  subMsg='Caminho escolhido: '+d.n+'.';_fxK='';habKey='';attrKey='';salvar();try{hud()}catch(e){}subRender();
+}
+// ----- interface -----
+let subMsg='';
+function subAbrir(){
+  if(!S)return;
+  if(S.lvl<SUB_MIN){log('🧭 Os Caminhos (subclasses) abrem no nível '+SUB_MIN+'.');return}
+  mdlCria('subcl','🧭 Caminhos de '+cls().n,'Escolha como seu personagem vai se especializar',720).hidden=false;subMsg='';subRender();
+}
+function subRender(){
+  const el=document.getElementById('subcl');if(!el||el.hidden||!S)return;const b=mdlCorpo('subcl'),T=SUBS[S.classe],atual=subId(),c=subCusto();
+  let h=(subMsg?'<div class="g-msg">'+esc(subMsg)+'</div>':'');
+  h+='<div class="g-sub" style="margin-bottom:8px">'+(subEscolhido()?'Seu Caminho: <b>'+esc(T[atual].n)+'</b>. ':'Você ainda não escolheu: está usando o Caminho padrão (<b>'+esc(T[atual].n)+'</b>). ')+'A primeira escolha é <b>grátis</b>; trocar depois custa <b>💰 '+(200*S.lvl).toLocaleString('pt-BR')+'</b> (200 × nível). 💰 Você tem '+fmtN(S.gold)+'.</div>';
+  for(const id in T){const s=T[id],eu=id===atual&&subEscolhido();
+    h+='<div class="g-card"'+(eu?' style="border-color:#ffe08a"':'')+'><h4>'+s.ic+' '+esc(s.n)+(eu?' <span class="tag" style="background:#ffe08a;color:#2a1a08">escolhido</span>':(id===atual&&!subEscolhido()?' <span class="tag">padrão</span>':''))+'</h4>'
+     +'<p class="mut" style="margin:0 0 6px;font-size:12px">'+esc(s.resumo)+'</p>';
+    for(const t of s.t){const ok=S.lvl>=t.lv;h+='<div style="font-size:11.5px;margin:2px 0;opacity:'+(ok?1:.5)+'"><b style="color:'+(ok?'#9be08a':'#b9a47a')+'">Nv '+t.lv+'</b> · <b>'+esc(t.n)+'</b> — '+esc(t.d)+'</div>'}
+    h+=(eu?'':'<button class="g-btn" data-sub="'+id+'" style="margin-top:6px"'+(subEscolhido()&&S.gold<c?' disabled':'')+'>'+(subEscolhido()?'Trocar para este Caminho ('+(c?'💰 '+c.toLocaleString('pt-BR'):'grátis')+')':'Escolher este Caminho')+'</button>')+'</div>';
+  }
+  b.innerHTML=h;
+}
+document.addEventListener('click',e=>{
+  const x=e.target;if(!x.closest||!S)return;
+  if(x.closest('#subBtn')){subAbrir();return}
+  const b=x.closest('#subcl [data-sub]');if(b)subEscolher(b.dataset.sub);
+});
+// aviso ao chegar no nível 5 (e uma vez para quem já passou dele)
+setInterval(()=>{try{if(S&&S.lvl>=SUB_MIN&&!S.sub&&!S.subVisto&&SUBS[S.classe]){S.subVisto=1;log('🧭 <b>Novos Caminhos!</b> Agora você pode escolher um Caminho (subclasse) de '+cls().n+': abra <b>🧭 Caminho</b> no painel de habilidades. Até escolher, você usa o Caminho padrão.');salvar()}}catch(e){}},4000);
+
 // ===================== CLIMA E CICLO DIA/NOITE =====================
 // O relógio é o de Brasília (UTC-3), igual para todos os jogadores. O clima muda a cada 3 horas e sai de um sorteio
 // determinístico (mesma semente = mesmo clima para todos). Pequenos bônus premiam quem joga em cada momento.
@@ -9123,7 +9323,7 @@ $('attrs').onclick=e=>{
   log('📈 '+ATN[k]+' aumentou para '+S.A[k]+'.');attrKey='';salvar();
 };
 function habRender(){
-  const c=cls(),tot=slotsTot(),k=JSON.stringify([S.sl,S.rec,S.lvl,S.estilo,S.buf.sg,S.buf.sw,S.buf.armArc,S.esc]);
+  const c=cls(),tot=slotsTot(),k=JSON.stringify([S.sl,S.rec,S.lvl,S.estilo,S.buf.sg,S.buf.sw,S.buf.armArc,S.esc,S.sub,Math.ceil((S.tmp||0)/5)]);
   if(k===habKey)return;habKey=k;
   const nv=typeof escNovos==='function'&&escNovos();
   let h='<button id="escBtn" style="width:100%;margin:0 0 6px'+(nv?';border-color:#f5c842;box-shadow:0 0 8px #f5c84288':'')+'">📖 Escolher magias e habilidades'+(nv?' ✨ novas!':'')+'</button>';
@@ -9134,11 +9334,15 @@ function habRender(){
   if(rm.respiro)rs.push('Retomar o Fôlego '+r.respiro+'/'+rm.respiro);
   if(rm.surto)rs.push('Surto de Ação '+r.surto+'/'+rm.surto);
   if(rm.maos)rs.push('Cura pelas Mãos '+r.maos+'/'+rm.maos+' PV');
+  if(rm.sup)rs.push('Dados de Superioridade '+r.sup+'/'+rm.sup+' (d'+subFx().supD+')');
+  if(S.tmp>0)rs.push('Escudo '+Math.ceil(S.tmp)+' PV temp.');
   if(rm.canal)rs.push('Canalizar Divindade '+r.canal+'/'+rm.canal);
   if(rs.length)h+='<div class="sec">Recursos</div>'+rs.map(x=>'<span class="pill">'+x+'</span>').join('');
   const bf=[];if(S.buf.armArc)bf.push('Armadura Arcana');if(S.buf.sg>0)bf.push('Guardiões Espirituais');if(S.buf.sw>0)bf.push('Arma Espiritual');
   if(bf.length)h+='<div class="sec">Ativos</div>'+bf.map(x=>'<span class="pill on">'+x+'</span>').join('');
   if(estilo())h+='<div class="sec">Estilo de luta</div><span class="pill">'+(S.estilo==='def'?'Defesa':'Duelismo')+'</span>';
+  if(SUBS[S.classe]){const sd=subDef(),esc_=subEscolhido();
+    h+='<div class="sec">Caminho'+(S.lvl>=SUB_MIN&&!esc_?' ✨':'')+'</div><button id="subBtn" style="width:100%;margin:0 0 4px;text-align:left'+(S.lvl>=SUB_MIN&&!esc_?';border-color:#f5c842;box-shadow:0 0 8px #f5c84288':'')+'">🧭 '+sd.ic+' '+esc(sd.n)+(esc_?'':(S.lvl>=SUB_MIN?' (padrão · escolher)':' (abre no nível '+SUB_MIN+')'))+'</button>'+sd.t.filter(t=>S.lvl>=t.lv).map(t=>'<div class="mut" style="font-size:11.5px"><b>Nv '+t.lv+':</b> '+esc(t.n)+'</div>').join('')}
   h+='<div class="sec">Características</div><div class="feat">'+Object.keys(c.feat).filter(l=>+l<=S.lvl).map(l=>'<div><b>Nv '+l+':</b> '+esc(c.feat[l])+'</div>').join('')+'</div>';
   $('hab').innerHTML=h;
 }
@@ -9150,7 +9354,16 @@ function eqRender(){
 // ----- tooltip dos equipamentos -----
 const TD_PT={slashing:'cortante',piercing:'perfurante',bludgeoning:'contundente'};
 const RAR_IT=[['Mundano','#9a9a9a'],['Mágico comum','#5ab0ff'],['Mágico incomum','#4fd16a'],['Mágico raro','#b57aff'],['Único','#ffb347']];
-function tipHtml(slot,it,rod){
+// comparação com o item equipado no mesmo slot (aparece ao passar o mouse na Bolsa, lojas, leilão, forja)
+function valItem(i){const f=cls().fav.includes(i.base||i.id)||!!(racaInfo()&&racaInfo().arm.includes(i.base||i.id));
+  return{dano:i.tipo==='arma'?(i.d?i.d[0]*(i.d[1]+1)/2:0)+(f?(i.ba||0):0):0,atq:i.tipo==='arma'&&f?(i.bat||0):0,ca:(i.tipo==='armadura'?i.ca:i.tipo==='escudo'?(i.ca||2):0)+(i.bca||0),hp:i.bhp||0}}
+function cmpHtml(it,eq){
+  const a=valItem(it),b=valItem(eq),L=[];
+  const ln=(r,v,u)=>{if(!v)return;const c=v>0?'#6fdc7a':'#ff8a6b';L.push('<div class="tl"><span>'+r+'</span><b style="color:'+c+'">'+(v>0?'+':'−')+Math.abs(Math.round(v*10)/10).toString().replace('.',',')+(u||'')+'</b></div>')};
+  ln('Dano médio',a.dano-b.dano);ln('Ataque mágico',a.atq-b.atq);ln('Classe de Armadura',a.ca-b.ca);ln('PV máximos',a.hp-b.hp);
+  return L.length?'<div class="tcmp"><p class="tf" style="margin:6px 0 2px;opacity:.9;color:#ffd98a">Comparado ao equipado:</p>'+L.join('')+'</div>':'<p class="tf" style="color:#ffd98a">Igual ao equipado em números.</p>';
+}
+function tipHtml(slot,it,rod,eqCmp){
   const [nm,cor]=RAR_IT[it.rar||0],L=[];const lin=(r,v,c)=>L.push('<div class="tl"><span>'+r+'</span><b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b></div>');
   const base=ITENS[it.base||it.id]||it;
   let tipo=it.tipo==='arma'?'Arma '+(base.cat==='simples'?'simples':'marcial'):it.tipo==='armadura'?'Armadura '+({leve:'leve',media:'média',pesada:'pesada'})[it.cat]:it.tipo==='escudo'?'Escudo':(SLOTS.find(s=>s[0]===slot)||[0,'Item'])[1];
@@ -9170,14 +9383,17 @@ function tipHtml(slot,it,rod){
   if(it.nv>1)lin('Nível sugerido',it.nv);
   if(it.lig)lin('Vínculo','ligado a você · não pode ser vendido','#ffb347');
   else if(it.preco)lin('Valor de venda','💰 '+vendaItem(it));
-  return '<div class="th"><span class="ti">'+it.ic+'</span><div><b style="color:'+cor+'">'+it.n+'</b><small>'+tipo+' · '+nm+'</small></div></div>'+L.join('')+(it.txt?'<p class="td">'+it.txt+'</p>':'')+'<p class="tf">'+(rod||'Clique para desequipar')+'</p>';
+  return '<div class="th"><span class="ti">'+it.ic+'</span><div><b style="color:'+cor+'">'+it.n+'</b><small>'+tipo+' · '+nm+'</small></div></div>'+L.join('')+(it.txt?'<p class="td">'+it.txt+'</p>':'')+(eqCmp?cmpHtml(it,eqCmp):'')+'<p class="tf">'+(rod||'Clique para desequipar')+'</p>';
 }
 (function(){
   const tp=document.createElement('div');tp.id='tip';tp.hidden=true;document.body.appendChild(tp);const eq=$('eq');
+  const tp2=document.createElement('div');tp2.id='tip2';tp2.className='tipx';tp2.hidden=true;document.body.appendChild(tp2);
+  new MutationObserver(()=>{if(tp.hidden)tp2.hidden=true}).observe(tp,{attributes:true,attributeFilter:['hidden']});
+  const st2=document.createElement('style');st2.textContent='#tip2{position:fixed;z-index:50;width:225px;pointer-events:none;background:linear-gradient(180deg,#25301f,#141b10);color:#e6f0d4;border:1px solid #6fae5a;border-radius:10px;padding:7px 10px;font-size:11px;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.55)}#tip2[hidden]{display:none}#tip2 .th{display:flex;gap:8px;align-items:center;margin-bottom:4px;padding-bottom:4px;border-bottom:1px solid rgba(255,255,255,.12)}#tip2 .ti{font-size:20px}#tip2 .th b{font-size:12px}#tip2 .th small{display:block;opacity:.7;font-size:10px}#tip2 .tl{display:flex;justify-content:space-between;gap:10px;padding:1px 0}#tip2 .tl span{opacity:.7}#tip2 .tl b{text-align:right;font-weight:600}#tip2 .td{margin:5px 0 0;opacity:.8;font-size:10.5px;font-style:italic}#tip2 .tf{margin:5px 0 0;font-size:10px;opacity:.55}#tip2 .eqh{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#9be08a;margin-bottom:4px}';document.head.appendChild(st2);
   let tpEl=null;
-  const pos=e=>{const w=tp.offsetWidth,h=tp.offsetHeight;let x=e.clientX-w-16,y=e.clientY+12;if(x<8)x=e.clientX+16;if(y+h>innerHeight-8)y=innerHeight-h-8;tp.style.left=x+'px';tp.style.top=Math.max(8,y)+'px'};
+  const pos=e=>{const w=tp.offsetWidth,h=tp.offsetHeight;let x=e.clientX-w-16,y=e.clientY+12;if(x<8)x=e.clientX+16;if(y+h>innerHeight-8)y=innerHeight-h-8;tp.style.left=x+'px';tp.style.top=Math.max(8,y)+'px';if(!tp2.hidden){const w2=tp2.offsetWidth,h2=tp2.offsetHeight;let x2=x-w2-8;if(x2<8)x2=x+w+8;tp2.style.left=x2+'px';tp2.style.top=Math.max(8,Math.min(Math.max(8,y),innerHeight-h2-8))+'px'}};
   eq.addEventListener('mousemove',e=>{const s=e.target.closest('[data-s]');if(!s){tp.hidden=true;return}const id=s.dataset.s,it=item(id);if(!it){tp.hidden=true;return}
-    if(tp.dataset.k!==id+it.id){tp.innerHTML=tipHtml(id,it);tp.dataset.k=id+it.id}tp.hidden=false;pos(e)});
+    tp2.hidden=true;if(tp.dataset.k!==id+it.id){tp.innerHTML=tipHtml(id,it);tp.dataset.k=id+it.id}tp.hidden=false;pos(e)});
   eq.addEventListener('mouseleave',()=>{tp.hidden=true});
   // nunca deixa a caixa "presa" na tela: mouse saiu da janela, rolagem, clique, ou o item sumiu/foi redesenhado
   document.addEventListener('mouseout',e=>{if(!e.relatedTarget)tp.hidden=true});
@@ -9191,9 +9407,12 @@ function tipHtml(slot,it,rod){
     if(!t){if(!e.target.closest||!e.target.closest('#eq'))tp.hidden=true;return}
     // linhas de loja/leilão/ferreiro ocupam a largura toda: só mostra com o mouse exatamente sobre o ícone ou o nome do item
     if(t.classList.contains('item')&&!e.target.closest('.ico,.it-t>b')){tp.hidden=true;return}
-    tpEl=t;
+    tpEl=t;tp2.hidden=true;
     let k,html;
-    if(t.dataset.tid){const it=ITENS[t.dataset.tid];if(!it){tp.hidden=true;return}k='i'+it.id+(t.dataset.tf||'');html=()=>tipHtml(it.s,it,t.dataset.tf)}
+    if(t.dataset.tid){const it=ITENS[t.dataset.tid];if(!it){tp.hidden=true;return}
+      const eid=S.equip&&S.equip[it.s],ei=eid&&eid!==it.id?ITENS[eid]:null;
+      k='i'+it.id+(t.dataset.tf||'')+(ei?'|'+ei.id:'');html=()=>tipHtml(it.s,it,t.dataset.tf,ei);
+      if(ei){const k2='e'+ei.id;if(tp2.dataset.k!==k2){tp2.innerHTML='<div class="eqh">🎽 Equipado agora</div>'+tipHtml(ei.s,ei,'Item que você está usando');tp2.dataset.k=k2}tp2.hidden=false}else tp2.hidden=true}
     else if(t.dataset.tpot){const p=POCOES.find(q=>q.id===t.dataset.tpot);if(!p){tp.hidden=true;return}k='p'+p.id+S.inv[p.id];html=()=>'<div class="th"><span class="ti">🧪</span><div><b style="color:'+p.cor+'">'+p.n+'</b><small>Poção · nível '+p.nv+'</small></div></div><div class="tl"><span>Cura</span><b>'+p.q+'d4+'+p.b+' PV (média '+p.med+')</b></div><div class="tl"><span>Você tem</span><b>'+S.inv[p.id]+'</b></div><p class="tf">Clique para beber agora</p>'}
     else{const m=MATS[t.dataset.tmat];if(!m){tp.hidden=true;return}k='m'+t.dataset.tmat+(t.dataset.tbag||'');html=()=>'<div class="th"><span class="ti">'+m.ic+'</span><div><b style="color:'+RAR[m.r].cor+'">'+m.n+'</b><small>Material de monstro · '+RAR[m.r].n+'</small></div></div><div class="tl"><span>Valor de venda</span><b>💰 '+m.v+' cada</b></div><div class="tl"><span>Você tem</span><b>'+(S.bag[t.dataset.tmat]||0)+'</b></div><p class="td">'+(m.esp?'Material de Chefe. Entregue ao Ferreiro da cidade para forjar equipamentos.':'Sem uso em combate: só serve para vender.')+'</p>'+(t.dataset.tbag?'':'<p class="tf">Clique em Vender tudo para vender todos</p>')}
     if(tp.dataset.k!==k){tp.innerHTML=html();tp.dataset.k=k}tp.hidden=false;pos(e)});
