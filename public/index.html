@@ -619,6 +619,13 @@ h1{text-shadow:0 1px 0 rgba(255,255,255,.4);letter-spacing:.3px}
 // ELDÓRIA IDLE — regras baseadas no D&D 5e (Livro do Jogador) e SRD 5.1
 // Monstros: números oficiais do SRD 5.1 (CA, PV, ataques, XP, ND).
 // =====================================================================
+// ===== ECONOMIA (v80): ouro reduzido em todas as fontes; preços de equipamento proporcionais; poções em maior quantidade =====
+const OURO_K=.65;                       // multiplicador de TODO ganho de ouro (caça, dungeons, missões, baús, conquistas, venda de materiais)
+const POT_K=1.5;                        // multiplicador das poções recebidas em recompensas/baús
+const POT_DROP=.08;                     // chance de uma poção cair de cada monstro comum (chefe: sempre 2)
+const PRECO_NV={1:1.5,2:2,3:3,4:4,5:5,6:6.5,7:8,8:10,9:11,10:12};
+const pMult=nv=>PRECO_NV[Math.min(10,Math.max(1,nv))];
+const vendaItem=i=>Math.max(1,Math.floor((i.preco||0)*.30));      // valor de venda de equipamento (30% do preço)
 const $=id=>document.getElementById(id);
 const d=n=>Math.floor(Math.random()*n)+1;
 const rollq=(q,f)=>{let s=0;for(let i=0;i<q;i++)s+=d(f);return s};
@@ -667,7 +674,7 @@ CLASSES.clerigo.feat[3]='Arma Espiritual (2º nível) · Guardiões Espirituais 
 const SLOTS=[['cabeca','Capacete','🪖'],['luvas','Luvas','🧤'],['corpo','Peitoral','🥋'],['calcas','Calças','👖'],['arma','Arma','⚔️'],['escudo','Escudo','🛡️'],['pes','Calçados','🥾'],['anel','Anel','💍'],['colar','Colar','📿']];
 // ITENS é um Proxy: variantes encantadas ('<id>_e1'..'_e3') são criadas sob demanda (ver equip2.js) para que qualquer save/peer/leilão que cite o id as encontre
 const ITENS=new Proxy({},{get(t,k){if(typeof k==='string'&&!(k in t)&&/_e[1-3]$/.test(k)&&typeof encVar==='function'){const b=t[k.slice(0,-3)];if(b){const v=encVar(b,+k.slice(-1));if(v){t[k]=v;return v}}}return t[k]},has(t,k){return k in t||(typeof k==='string'&&/_e[1-3]$/.test(k)&&!!ITENS[k])}});
-function arm(id,n,cat,ca,dex,preco,nv,ic){ITENS[id]={id,n,s:'corpo',tipo:'armadura',cat,ca,dex,preco,nv,ic:ic||'🥋',txt:'CA '+ca+(dex==='full'?' + DES':dex==='max2'?' + DES (máx. +2)':'')+' · '+({leve:'leve',media:'média',pesada:'pesada'})[cat]}}
+function arm(id,n,cat,ca,dex,preco,nv,ic){ITENS[id]={id,n,s:'corpo',tipo:'armadura',cat,ca,dex,preco:Math.round(preco*pMult(nv)),nv,ic:ic||'🥋',txt:'CA '+ca+(dex==='full'?' + DES':dex==='max2'?' + DES (máx. +2)':'')+' · '+({leve:'leve',media:'média',pesada:'pesada'})[cat]}}
 arm('acolchoada','Armadura Acolchoada','leve',11,'full',5,1);
 arm('couro','Armadura de Couro','leve',11,'full',10,1);
 arm('couro_batido','Couro Batido','leve',12,'full',45,2);
@@ -697,10 +704,10 @@ arm('placas_reforcadas','Placas Reforçadas','pesada',19,'none',2600,10,'🥋');
   const ids={cabeca:'cap',luvas:'luv',calcas:'cal',pes:'pes'};
   for(const s in SL){const [rot,ic,nomes]=SL[s];
     for(const cat in T){for(let t=0;t<2;t++){const id=ids[s]+'_'+cat+'_'+(t+1),bca=t;
-      ITENS[id]={id,n:nomes[cat][t],s,tipo:'peca',cat,ca:0,bca,preco:T[cat].pr[t],nv:T[cat].nv[t],ic:s==='cabeca'&&cat==='tecido'?'🎩':ic,cor:T[cat].cor[t],txt:rot+' '+T[cat].nm+(bca?' · +1 de CA':' · sem bônus de CA')}}}}
+      ITENS[id]={id,n:nomes[cat][t],s,tipo:'peca',cat,ca:0,bca,preco:Math.round(T[cat].pr[t]*pMult(T[cat].nv[t])),nv:T[cat].nv[t],ic:s==='cabeca'&&cat==='tecido'?'🎩':ic,cor:T[cat].cor[t],txt:rot+' '+T[cat].nm+(bca?' · +1 de CA':' · sem bônus de CA')}}}}
 })();
-ITENS.escudo={id:'escudo',n:'Escudo',s:'escudo',tipo:'escudo',ca:2,preco:10,nv:1,ic:'🛡️',txt:'+2 CA'};
-function wp(id,n,cat,q,f,tipoD,preco,nv,o){o=o||{};ITENS[id]={id,n,s:'arma',tipo:'arma',cat,d:[q,f],d2:o.d2,fin:!!o.fin,two:!!o.two,td:tipoD,preco,nv,ic:o.ic||'⚔️',
+ITENS.escudo={id:'escudo',n:'Escudo',s:'escudo',tipo:'escudo',ca:2,preco:Math.round(10*pMult(1)),nv:1,ic:'🛡️',txt:'+2 CA'};
+function wp(id,n,cat,q,f,tipoD,preco,nv,o){o=o||{};ITENS[id]={id,n,s:'arma',tipo:'arma',cat,d:[q,f],d2:o.d2,fin:!!o.fin,two:!!o.two,td:tipoD,preco:Math.round(preco*pMult(nv)),nv,ic:o.ic||'⚔️',
   txt:'Dano '+q+'d'+f+(o.d2?' (versátil '+o.d2[0]+'d'+o.d2[1]+')':'')+(o.fin?' · acuidade':'')+(o.two?' · duas mãos':'')}}
 wp('dagger','Adaga','simples',1,4,'piercing',2,1,{fin:1,ic:'🗡️'});
 wp('quarterstaff','Cajado','simples',1,6,'bludgeoning',1,1,{d2:[1,8],ic:'🪄'});
@@ -731,15 +738,15 @@ wp('malho_guerra','Malho de Guerra','marcial',2,8,'bludgeoning',200,6,{two:1,ic:
 // Só o Ladino Mascarado e o leilão negociam. O bônus mágico só vale com proficiência (arma predileta da classe).
 const MAGICOS=[];
 for(const id of Object.keys(ITENS).filter(k=>ITENS[k].tipo==='arma'||k==='escudo')){
-  const b=ITENS[id],m=Object.assign({},b,{id:id+'_m1',base:id,n:b.n+' +1',mag:true,rar:1,nv:b.nv+1,preco:Math.round((400+b.preco*8)/10)*10});
+  const b=ITENS[id],m=Object.assign({},b,{id:id+'_m1',base:id,n:b.n+' +1',mag:true,rar:1,nv:b.nv+1,preco:Math.round((450+b.preco*2)/10)*10});
   if(b.tipo==='arma'){m.ba=1;m.txt=b.txt+' · +1 de dano (só com proficiência)'}else{m.bca=1;m.txt='+3 de CA'}
   ITENS[m.id]=m;MAGICOS.push(m.id);
 }
 // armaduras +1 (só saem da forja do Ferreiro)
 const ARMAGICAS=[];
-for(const id of Object.keys(ITENS).filter(k=>ITENS[k].tipo==='armadura'&&!ITENS[k].mag)){const b=ITENS[id],m=Object.assign({},b,{id:id+'_m1',base:id,n:b.n+' +1',mag:true,rar:1,ca:b.ca+1,nv:b.nv+1,preco:Math.round((400+b.preco*8)/10)*10});m.txt=b.txt.replace('CA '+b.ca,'CA '+m.ca)+' · mágica +1';ITENS[m.id]=m;ARMAGICAS.push(m.id)}
+for(const id of Object.keys(ITENS).filter(k=>ITENS[k].tipo==='armadura'&&!ITENS[k].mag)){const b=ITENS[id],m=Object.assign({},b,{id:id+'_m1',base:id,n:b.n+' +1',mag:true,rar:1,ca:b.ca+1,nv:b.nv+1,preco:Math.round((600+b.preco*2)/10)*10});m.txt=b.txt.replace('CA '+b.ca,'CA '+m.ca)+' · mágica +1';ITENS[m.id]=m;ARMAGICAS.push(m.id)}
 // peças de armadura (capacete, luvas, calça, botas) +1: também só saem da forja
-for(const id of Object.keys(ITENS).filter(k=>ITENS[k].tipo==='peca'&&!ITENS[k].mag)){const b=ITENS[id],m=Object.assign({},b,{id:id+'_m1',base:id,n:b.n+' +1',mag:true,rar:1,bca:(b.bca||0)+1,nv:b.nv+1,preco:Math.round((300+b.preco*8)/10)*10});m.txt=b.txt.replace(/ · (\+1 de CA|sem bônus de CA)/,'')+' · +'+m.bca+' de CA · mágica +1';ITENS[m.id]=m;ARMAGICAS.push(m.id)}
+for(const id of Object.keys(ITENS).filter(k=>ITENS[k].tipo==='peca'&&!ITENS[k].mag)){const b=ITENS[id],m=Object.assign({},b,{id:id+'_m1',base:id,n:b.n+' +1',mag:true,rar:1,bca:(b.bca||0)+1,nv:b.nv+1,preco:Math.round((400+b.preco*2)/10)*10});m.txt=b.txt.replace(/ · (\+1 de CA|sem bônus de CA)/,'')+' · +'+m.bca+' de CA · mágica +1';ITENS[m.id]=m;ARMAGICAS.push(m.id)}
 // raridade 2 (+2) e raridade 3 (+1/+2 com bônus extra): só saem de dungeons (e podem ser negociados no leilão)
 const RAROS={2:[],3:[]};
 function _novo(b,suf,nome,ex){const m=Object.assign({},b,{id:b.id+suf,base:b.id,n:b.n+' '+nome,mag:true,nv:b.nv+1},ex);ITENS[m.id]=m;return m}
@@ -782,7 +789,7 @@ const POCOES=[
 ];
 const RAR={comum:{n:'Comum',cor:'#9aa0a6',ch:1},incomum:{n:'Incomum',cor:'#3fae5a',ch:.12}};
 // tesouro individual (aproximação das médias da tabela do Guia do Mestre, por faixa de ND)
-const ouroMedio=cr=>cr<=4?5:cr<=10?77:cr<=16?500:3000;
+const ouroMedio=cr=>(cr<=4?5:cr<=10?77:cr<=16?500:3000)*OURO_K;
 
 // ----- Monstros (SRD 5.1) e hunts -----
 const MON={
@@ -2121,6 +2128,7 @@ const RITMO=[[.12,.05,.143],[.06,.05,.144],[.035,.0966,.125],[.03,.2988,.123],[.
 const xpMult=l=>l<=2?5:l<=4?4:l<=7?3.5:l<=9?3:l<=14?2:1;
 HUNTS.forEach((h,i)=>{const r=RITMO[i];h.fx=r[0];h.fg=r[1];h.fm=r[2];
   h.ids.forEach(id=>{for(const k of DROPS[id]){MATS[k].v=Math.max(1,Math.round(MATS[k].v*r[2]))}})});
+for(const k in MATS){const m=MATS[k];if(m.v>1&&!m.esp)m.v=Math.max(1,Math.round(m.v*OURO_K))}   // venda de materiais também rende menos
 
 
 // ===================== ESTADO DO PERSONAGEM =====================
@@ -2306,10 +2314,11 @@ function matar(m){
 function ganhar(m){
   faiscas(m.x,m.y,14,'#c9c9c9');if(S.lvl<H_().max)somFx('moeda');
   if(S.lvl>=H_().max){log('💀 '+m.n+' derrotado, mas você já superou esta hunt: sem XP nem loot.');return}
-  const H=H_();const K=m.chefe?3:1;let xp=Math.max(1,Math.round(m.xp*K*(H.fx||1)*xpMult(S.lvl)*estMultXp())),ouro=Math.max(1,Math.round(ouroMedio(m.cr)*K*rnd(.5,1.5)*(H.fg||1)*estMultOuro()));try{estKill(m)}catch(e){}let roubo=0;if(vgAtiva()){roubo=Math.max(1,Math.round(xp*.1));xp-=roubo}
+  const H=H_();const K=m.chefe?3:1;let xp=Math.max(1,Math.round(m.xp*K*(H.fx||1)*xpMult(S.lvl)*estMultXp())),ouro=Math.max(1,Math.round(ouroMedio(m.cr)*K*rnd(.5,1.5)*(H.fg||1)*estMultOuro()));try{estKill(m)}catch(e){}const mb=mundoBonus();xp=Math.max(1,Math.round(xp*(1+mb.xp)));ouro=Math.max(1,Math.round(ouro*(1+mb.ouro)));let roubo=0;if(vgAtiva()){roubo=Math.max(1,Math.round(xp*.1));xp-=roubo}
   S.xp+=xp;S.gold+=ouro;anGanho(m,xp,ouro);passeKill(!!m.chefe);stKill(m,xp,ouro);
   log('💀 '+m.n+' derrotado! +'+xp+' XP'+(roubo?' (+'+roubo+' para a Vingadora)':'')+', +'+ouro+' ouro.');
-  for(let rr=0;rr<K;rr++)for(const id of DROPS[m.id]||[])if(Math.random()<RAR[MATS[id].r].ch){
+  {const pk=m.chefe?2:(Math.random()<POT_DROP*(1+mb.drop)?1:0);if(pk){const p=pocaoDrop();if(p){S.inv[p.id]=(S.inv[p.id]||0)+pk;log('🧪 Drop: <b style="color:'+p.cor+'">'+pk+'× '+p.n+'</b>')}}}
+  for(let rr=0;rr<K;rr++)for(const id of DROPS[m.id]||[])if(Math.random()<RAR[MATS[id].r].ch*(1+mb.drop)){
     S.bag[id]=(S.bag[id]||0)+1;anLoot(id);
     log('🎒 Drop: <b style="color:'+RAR[MATS[id].r].cor+'">'+MATS[id].n+'</b> ('+RAR[MATS[id].r].n+')');
   }
@@ -2321,6 +2330,9 @@ function ganhar(m){
   if(vgAtiva()){vgGanhaXp(roubo);if(S.vg.t.asc>0)curar(5,'Ascensão do Vingador')}
   while(S.lvl<MAXLVL&&S.xp>=XPT[S.lvl])subirNivel();
 }
+// poção que cai de um monstro: sorteada entre as que o personagem já pode usar, com preferência pelas melhores
+function pocaoDrop(){const l=POCOES.filter(p=>S.lvl>=p.nv).sort((a,b)=>a.nv-b.nv);if(!l.length)return null;const r=Math.random();
+  return r<.5?l[l.length-1]:r<.8?l[Math.max(0,l.length-2)]:l[d(l.length)-1]}
 function curar(n,rotulo){
   const v=Math.min(n,maxhp()-S.hp);if(v<=0)return 0;S.hp+=v;
   popup(hero.x,hero.y-34,'+'+v,'#4cd964');faiscas(hero.x,hero.y,8,'#4cd964');efeito('cura',hero.x,hero.y,'#5ef08e');
@@ -3543,12 +3555,13 @@ function vzTocar(lista,d,vol,t){
 }
 
 // ===================== CIDADE DO DRAGÃO (multijogador) =====================
-const CW=960,CH=640,cam={x:0,y:0};
-const bgC=document.createElement('canvas');bgC.width=CW;bgC.height=CH;
+const CW=1920,CH=1280,OX=480,OY=320,cam={x:0,y:0};   // mundo da cidade: 1920×1280 (o centro murado de 960×640 fica em (OX,OY))
+let MAPA='dragao';const MAPAS={};
+let bgC=document.createElement('canvas');bgC.width=CW;bgC.height=CH;
 const SOL=[];            // retângulos sólidos [x,y,w,h]
-const SPAWN={x:480,y:440};
+const SPAWN={x:480+OX,y:440+OY};
 const teclas={};
-let cidadeOK=false,alvoCid=null,npcPerto=null,abrirAoChegar=null;
+let LK=1,cidadeOK=false,alvoCid=null,npcPerto=null,abrirAoChegar=null;
 // Mercado: barracas interativas. (ix,iy) é o ponto de atendimento, em frente ao balcão.
 const NPCS=[
  {id:'alquimista',n:'Mirela, a Alquimista',rx:250,ry:150,modo:'alquimista',cor:'#3c6e9a',ic:'🧪',dica:'Poções de cura'},
@@ -3575,11 +3588,11 @@ const GFALAS=['Guarda de Ferro, às ordens. A Cidade do Dragão dorme tranquila 
  'Circulando, aventureiro. E nada de confusão perto do portão.',
  'O Rei Tálion faz a ronda pela praça. Abra caminho quando ele passar.'];
 let gFala=null,gFalaI=0;
-const PONTOS=()=>[PORTA,PORTA2,MURALP,...GUARDAS];
+let PTSF=()=>[PORTA,PORTA2,MURALP,...GUARDAS];const PONTOS=()=>PTSF();
 const LAMPS=[[432,190],[528,190],[446,512],[514,512],[250,362],[720,362]];   // postes de luz
 
 // ----- Rei Tálion Aurathar: NPC que patrulha a cidade. A posição vem só do relógio, então todos os jogadores o veem no mesmo lugar -----
-const REI_ROTA=[[480,150],[480,250],[600,285],[880,320],[600,352],[540,392],[480,424],[480,560],[480,424],[420,392],[360,352],[80,320],[360,288],[420,250]];
+const REI_ROTA=[[480,150],[480,250],[600,285],[880,320],[600,352],[540,392],[480,424],[480,560],[480,424],[420,392],[360,352],[80,320],[360,288],[420,250]].map(([x,y])=>[x+OX,y+OY]);
 const REI=(()=>{const n=REI_ROTA.length,seg=[];let T=0,face=1;
   for(let k=0;k<2;k++)for(let i=0;i<n;i++){const a=REI_ROTA[i],b=REI_ROTA[(i+1)%n],dx=b[0]-a[0];if(Math.abs(dx)>6)face=dx>0?1:-1;if(k===1){const l=Math.hypot(dx,b[1]-a[1]),dur=l/44;seg.push({a,b,dur,pausa:3.5,face,t0:T});T+=dur+3.5}}
   return{seg,T}})();
@@ -3591,10 +3604,11 @@ function reiEstado(ms){
   }
   return{x:REI_ROTA[0][0],y:REI_ROTA[0][1],mov:false,face:1};
 }
-function montarCidade(){
-  cidadeOK=true;SOL.length=0;
+function montarCentro(){
+  const CW=960,CH=640;   // coordenadas locais do centro murado (deslocado por OX,OY)
   const c=bgC.getContext('2d'),Q=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)};
   const sombra=(x,y,w,h)=>{c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()};
+  const sol0=SOL.length;c.save();c.translate(OX,OY);
   // chão: grama, estradas de terra em cruz e praça de pedra em volta da fonte
   for(let y=0;y<CH;y+=16)for(let x=0;x<CW;x+=16)Q(x,y,16,16,((x+y)/16)%2?'#4f8a40':'#4a853b');
   for(let i=0;i<700;i++){const x=rnd(0,CW),y=rnd(0,CH);Q(x,y,1,3,'#3a7433');Q(x+1,y-1,1,2,'#5aa24f')}
@@ -3878,9 +3892,31 @@ function montarCidade(){
   c.fillStyle='#fff3d0';c.font='bold 13px sans-serif';c.textAlign='center';c.fillText('🐉 CIDADE DO DRAGÃO 🐉',480,26);
   // estandartes ao longo da muralha norte
   [150,330,630,810].forEach(x=>{Q(x,40,16,34,'#2f7a4a');Q(x,70,4,6,'#2f7a4a');Q(x+12,70,4,6,'#2f7a4a');Q(x+6,50,4,10,'#ffd23d')});
+  c.restore();
+  // muralha do centro (colisão): o portão oeste/leste fica em y 288..352 e o sul em x 448..512
+  SOL.push([0,0,960,34],[0,0,8,274],[0,356,8,284],[952,0,8,274],[952,356,8,284],[0,626,440,14],[520,626,440,14]);
+  for(let i=sol0;i<SOL.length;i++){SOL[i][0]+=OX;SOL[i][1]+=OY}
+}
+// desloca os dados do centro (coordenadas locais) para o mundo grande — só uma vez
+let centroDeslocado=false;
+function centroDeslocar(){
+  if(centroDeslocado)return;centroDeslocado=true;
+  const mv=o=>{for(const k of ['x','y','cx','ix','iy','rx','ry'])if(typeof o[k]==='number'){o[k]+=(k[k.length-1]==='y'||k==='y'?OY:OX)}if(o.rect){o.rect[0]+=OX;o.rect[1]+=OY}};
+  NPCS.forEach(mv);GUARDAS.forEach(mv);[PORTA,PORTA2,MURALP,TAV,EST,IGR].forEach(mv);
+  LAMPS.forEach(l=>{l[0]+=OX;l[1]+=OY});
+}
+// grade de colisão (2 px por célula), refeita ao trocar de mapa: deixa o teste de colisão e o A* rápidos mesmo com centenas de obstáculos
+let COLG=null;const COLW=CW/2,COLH=CH/2;
+function colGridBuild(){
+  COLG=new Uint8Array(COLW*COLH);
+  for(const [rx,ry,rw,rh] of SOL){
+    const i0=Math.max(0,Math.floor((rx-8)/2)),i1=Math.min(COLW-1,Math.ceil((rx+rw+8)/2)),j0=Math.max(0,Math.floor((ry-4)/2)),j1=Math.min(COLH-1,Math.ceil((ry+rh+14)/2));
+    for(let j=j0;j<=j1;j++){const y=j*2;if(!(y>ry-4&&y<ry+rh+14))continue;for(let i=i0;i<=i1;i++){const x=i*2;if(x>rx-8&&x<rx+rw+8)COLG[j*COLW+i]=1}}
+  }
 }
 function bate(x,y){
-  if(x<16||x>CW-16||y<48||y>CH-18)return true;
+  if(x<16||x>CW-16||y<34||y>CH-18)return true;
+  if(COLG)return COLG[(y>>1)*COLW+(x>>1)]===1;
   for(const [rx,ry,rw,rh] of SOL)if(x>rx-8&&x<rx+rw+8&&y>ry-4&&y<ry+rh+14)return true;
   return false;
 }
@@ -3894,13 +3930,15 @@ function caminhoCid(x0,y0,x1,y1){
   const K=(i,j)=>j*gw+i,g=new Float32Array(gw*gh).fill(1e9),pai=new Int32Array(gw*gh).fill(-1),fe=new Uint8Array(gw*gh);
   const h=(i,j)=>{const dx=Math.abs(i-ti),dy=Math.abs(j-tj);return Math.max(dx,dy)+.414*Math.min(dx,dy)};
   const ab=[[h(si,sj),si,sj]];g[K(si,sj)]=0;let it=0;
-  while(ab.length&&it++<20000){
-    let bi=0;for(let q=1;q<ab.length;q++)if(ab[q][0]<ab[bi][0])bi=q;
-    const [,i,j]=ab.splice(bi,1)[0];if(fe[K(i,j)])continue;fe[K(i,j)]=1;
+  const sobe=()=>{let q=ab.length-1;while(q>0){const p=(q-1)>>1;if(ab[p][0]<=ab[q][0])break;[ab[p],ab[q]]=[ab[q],ab[p]];q=p}};
+  const desce=()=>{let q=0;const n=ab.length;for(;;){let l=2*q+1,r=l+1,m=q;if(l<n&&ab[l][0]<ab[m][0])m=l;if(r<n&&ab[r][0]<ab[m][0])m=r;if(m===q)break;[ab[m],ab[q]]=[ab[q],ab[m]];q=m}};
+  while(ab.length&&it++<90000){
+    const top=ab[0],ult=ab.pop();if(ab.length){ab[0]=ult;desce()}
+    const [,i,j]=top;if(fe[K(i,j)])continue;fe[K(i,j)]=1;
     if(i===ti&&j===tj)break;
     for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=gw||nj>=gh||fe[K(ni,nj)])continue;
       if(!livre(ni,nj))continue;if(di&&dj&&(!livre(i+di,j)||!livre(i,j+dj)))continue;
-      const ng=g[K(i,j)]+(di&&dj?1.414:1);if(ng<g[K(ni,nj)]){g[K(ni,nj)]=ng;pai[K(ni,nj)]=K(i,j);ab.push([ng+h(ni,nj),ni,nj])}}
+      const ng=g[K(i,j)]+(di&&dj?1.414:1);if(ng<g[K(ni,nj)]){g[K(ni,nj)]=ng;pai[K(ni,nj)]=K(i,j);ab.push([ng+h(ni,nj),ni,nj]);sobe()}}
   }
   if(pai[K(ti,tj)]<0&&!(si===ti&&sj===tj))return [];
   const pts=[];let k=K(ti,tj);while(k>=0){pts.push([(k%gw)*G+G/2,(k/gw|0)*G+G/2]);k=pai[k]}pts.reverse();
@@ -3915,12 +3953,13 @@ let rotaFim=null,replan=0;
 function irPara(x,y,re){
   if(!re)replan=0;rotaFim={x,y};const r=caminhoCid(hero.x,hero.y,x,y);rotaRest=r.slice(1);alvoCid=r.length?r[0]:null;
 }
-function entrarCidade(silencio){
-  if(!cidadeOK)montarCidade();
-  S.local='cidade';S.bot=false;mons=[];hero.alvo=null;hero.desc=false;hero.x=SPAWN.x;hero.y=SPAWN.y;alvoCid=null;dentro=false;
+function entrarCidade(silencio,mapa,pos){
+  mapa=mapa||S.mapa||'dragao';if(!MAPAS[mapa])mapa='dragao';mapaCarregar(mapa);S.mapa=mapa;
+  S.local='cidade';S.bot=false;mons=[];hero.alvo=null;hero.desc=false;
+  const sp=pos||MAPAS[mapa].spawn;hero.x=sp.x;hero.y=sp.y;alvoCid=null;rotaRest=[];dentro=false;
   restaurar();fx=[];parts=[];beams=[];
   if(window.montar)montar();
-  if(!silencio)log('🏰 Você chega à <b>Cidade do Dragão</b>. Zona segura: descansou e recuperou tudo. Use as setas ou WASD.');
+  if(!silencio)log('🏰 Você chega a <b>'+MAPAS[mapa].nome+'</b>. Zona segura: descansou e recuperou tudo. Use as setas ou WASD.');
 }
 function tickCidade(dt){
   if(dentro)return tickTaverna(dt);
@@ -3957,7 +3996,7 @@ function outros(){
   const r=[],vistos={};
   for(const p of R.peers()){
     if(p.isMe||p.kind!=='viewer')continue;const q=p.presence||{};
-    if(q.loc!=='cidade'||typeof q.x!=='number'||typeof q.y!=='number'||!CLASSES[q.c])continue;
+    if(q.loc!=='cidade'||(q.m||'dragao')!==MAPA||typeof q.x!=='number'||typeof q.y!=='number'||!CLASSES[q.c])continue;
     vistos[p.peer]=1;
     const v=viz[p.peer]||(viz[p.peer]={x:q.x,y:q.y,ph:Math.random()*6});
     const mx=q.x-v.x,my=q.y-v.y;v.mov=Math.hypot(mx,my)>1.5;
@@ -3973,19 +4012,11 @@ const EQP=[['c','corpo'],['a','arma'],['s','escudo'],['h','cabeca'],['l','luvas'
 const eqPres=()=>{const e={};for(const [k,sl] of EQP)if(S.equip[sl])e[k]=S.equip[sl];return e};
 function desenharCidade(t){
   if(dentro)return desenharTaverna(t);
-  g.save();g.translate(-Math.round(cam.x),-Math.round(cam.y));
-  g.drawImage(bgC,0,0);
-  const fl=Math.sin(t/90)*1.5;
-  LAMPS.forEach(([x,y])=>{g.fillStyle='rgba(255,170,60,.12)';g.beginPath();g.arc(x,y-22,40+fl*2,0,7);g.fill()});
-  // taverna: janelas acesas e fumaça da chaminé
-  const gl=.12+.05*Math.sin(t/140),tvx=TAV.x+TAV.w/2,tvy=TAV.y+70;g.fillStyle='rgba(255,190,90,'+gl+')';g.beginPath();g.arc(tvx,tvy,60,0,7);g.fill();g.beginPath();g.arc(EST.x+EST.w/2,EST.y+70,50,0,7);g.fill();
-  const fumaca=(bx,by,cor)=>{for(let i=0;i<5;i++){const f=((t/1800)+i/5)%1;g.globalAlpha=.5*(1-f);g.fillStyle=cor;g.beginPath();g.arc(bx+Math.sin(f*6+i)*6+f*14,by-f*34,4+f*8,0,7);g.fill()}g.globalAlpha=1};
-  fumaca(TAV.x+TAV.w-36,TAV.y-10,'#d9d9d9');fumaca(779,52,'#8a8a8a');
-  // brilho do cristal azul, da forja e das tochas do castelo
-  const pu=.5+.5*Math.sin(t/300);g.fillStyle='rgba(90,176,255,'+(.10+.06*pu)+')';g.beginPath();g.arc(140,142,70,0,7);g.fill();
-  g.fillStyle='rgba(255,130,40,'+(.12+.05*Math.sin(t/120))+')';g.beginPath();g.arc(779,146,46,0,7);g.fill();
-  [[443,106],[517,106]].forEach(([x,y])=>{g.fillStyle='rgba(255,170,60,'+(.18+.06*Math.sin(t/100+x))+')';g.beginPath();g.arc(x,y,26,0,7);g.fill()});
-  const lista=[{y:hero.y,eu:1},...outros().map(o=>({y:o.y,o})),...NPCS.map(n=>({y:n.y+8,npc:n})),...GUARDAS.map(gd=>({y:gd.y,gd})),{y:reiEstado(Date.now()).y,rei:1}].sort((a,b)=>a.y-b.y);
+  const M=MAPAS[MAPA],cx0=Math.round(cam.x),cy0=Math.round(cam.y);LK=Math.min(1,.12+(typeof mundoAmb==='function'?mundoAmb(MAPA).a:.3)*2.2);
+  g.save();g.translate(-cx0,-cy0);
+  g.drawImage(bgC,cx0,cy0,W,H,cx0,cy0,W,H);
+  if(M&&M.fx)M.fx(t);
+  const lista=[{y:hero.y,eu:1},...outros().map(o=>({y:o.y,o})),...NPCS.map(n=>({y:n.y+8,npc:n})),...GUARDAS.map(gd=>({y:gd.y,gd})),...(MAPA==='dragao'?[{y:reiEstado(Date.now()).y,rei:1}]:[])].sort((a,b)=>a.y-b.y);
   g.lineJoin='round';
   for(const e of lista){
     if(e.rei){reiSprite(t);continue}
@@ -4002,13 +4033,14 @@ function desenharCidade(t){
   g.font='bold 13px sans-serif';
   for(const f of fx){g.globalAlpha=Math.min(1,f.t*2);g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(f.txt,f.x,f.y);g.fillStyle=f.cor;g.fillText(f.txt,f.x,f.y);g.globalAlpha=1}
   g.save();g.globalCompositeOperation='lighter';
-  LAMPS.forEach(([x,y])=>{g.globalAlpha=.8+.2*Math.sin(t/110+x);g.drawImage(LUZQ,x-60,y-22-60,120,120)});
+  LAMPS.forEach(([x,y])=>{g.globalAlpha=(.8+.2*Math.sin(t/110+x))*LK;g.drawImage(LUZQ,x-60,y-22-60,120,120)});
   g.restore();
   g.restore();
-  // entardecer: tom azulado com luz perto das lamparinas, do herói e da taverna
-  LZx.globalCompositeOperation='source-over';LZx.clearRect(0,0,W,H);LZx.fillStyle='rgba(14,16,48,.30)';LZx.fillRect(0,0,W,H);LZx.globalCompositeOperation='destination-out';
-  const tvx0=TAV.x+TAV.w/2,cx0=Math.round(cam.x),cy0=Math.round(cam.y),LL=(x,y,r)=>LZx.drawImage(LUZ,x-cx0-r,y-cy0-r,r*2,r*2);
-  LAMPS.forEach(([x,y])=>LL(x,y-22,95));LL(tvx0,TAV.y+70,110);LL(EST.x+EST.w/2,EST.y+70,90);LL(140,142,95);LL(779,146,70);LL(443,106,60);LL(517,106,60);LL(hero.x,hero.y-10,70);
+  // luz do ambiente (hora do dia / noite de Lunare) com clarões perto das lamparinas, do herói e das janelas
+  const am=(typeof mundoAmb==='function')?mundoAmb(MAPA):{a:.30,c:'14,16,48'};
+  LZx.globalCompositeOperation='source-over';LZx.clearRect(0,0,W,H);LZx.fillStyle='rgba('+am.c+','+am.a+')';LZx.fillRect(0,0,W,H);LZx.globalCompositeOperation='destination-out';
+  const LL=(x,y,r)=>{if(x+r<cx0||x-r>cx0+W||y+r<cy0||y-r>cy0+H)return;LZx.drawImage(LUZ,x-cx0-r,y-cy0-r,r*2,r*2)};
+  LAMPS.forEach(([x,y])=>LL(x,y-22,95));if(M&&M.luzes)M.luzes.forEach(([x,y,r])=>LL(x,y,r));LL(hero.x,hero.y-10,70);
   g.drawImage(LZ,0,0);
   g.fillStyle=vig;g.fillRect(0,0,W,H);
 }
@@ -4122,7 +4154,7 @@ function npcSprite(n,t){
   else{P(x-8,y-22,16,5,'#6b8a3c');P(x-5,y-26,10,5,'#6b8a3c')}
   g.strokeStyle='#1c1612';g.lineWidth=1;g.strokeRect(x-6.5,y-19.5,13,12);
 }
-function falarNpc(n){if(!S||S.local!=='cidade')return;if(n.modo==='estalagem')return estAbrir('caldeirao');if(n.modo==='mural')return estAbrir('mural');if(n.modo==='guarda'){gFala={g:n,txt:GFALAS[gFalaI++%GFALAS.length],t:6};somFx('falar');return}if(n.modo==='taverna')entrarTaverna();else if(n.modo==='ferreiro')ferrAbrir();else if(n.modo==='ladino')ladinoAbrir();else if(n.modo==='leiloeiro')leilaoAbrir();else lojaAbrir(n.modo)}
+function falarNpc(n){if(!S||S.local!=='cidade')return;if(n.fn)return n.fn(n);if(n.modo==='estalagem')return estAbrir('caldeirao');if(n.modo==='mural')return estAbrir('mural');if(n.modo==='guarda'){gFala={g:n,txt:GFALAS[gFalaI++%GFALAS.length],t:6};somFx('falar');return}if(n.modo==='taverna')entrarTaverna();else if(n.modo==='ferreiro')ferrAbrir();else if(n.modo==='ladino')ladinoAbrir();else if(n.modo==='leiloeiro')leilaoAbrir();else lojaAbrir(n.modo)}
 addEventListener('keydown',e=>{
   if(!S||S.local!=='cidade')return;
   const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
@@ -4168,10 +4200,10 @@ function presencaSync(){
   if(!R||!S)return;
   const cid=S.local==='cidade'&&!dentro;
   const dgk=JSON.stringify(typeof dgPres==='undefined'?null:dgPres);
-  const k=(S.perfil&&S.perfil.b||'')+'|'+(typeof UID!=='undefined'?UID:'')+'|'+(cid?[S.nome,S.classe,S.raca,S.lvl,Math.round(hero.x),Math.round(hero.y),hero.face,JSON.stringify(eqPres())].join('|'):[S.nome,S.classe,S.raca,S.lvl,'-'].join('|'))+'|'+dgk;
+  const k=(S.perfil&&S.perfil.b||'')+'|'+(typeof UID!=='undefined'?UID:'')+'|'+(cid?[MAPA,S.nome,S.classe,S.raca,S.lvl,Math.round(hero.x),Math.round(hero.y),hero.face,JSON.stringify(eqPres())].join('|'):[S.nome,S.classe,S.raca,S.lvl,'-'].join('|'))+'|'+dgk;
   if(k===presKey)return;presKey=k;
   const dg=typeof dgPres==='undefined'?null:dgPres;
-  R.presence(cid?{loc:'cidade',u:typeof UID!=='undefined'?UID:null,b:S.perfil&&S.perfil.b||'',n:S.nome,c:S.classe,r:S.raca||'',l:S.lvl,x:Math.round(hero.x),y:Math.round(hero.y),f:hero.face,e:eqPres(),dg}:{loc:'hunt',u:typeof UID!=='undefined'?UID:null,b:S.perfil&&S.perfil.b||'',n:S.nome,c:S.classe,r:S.raca||'',l:S.lvl,x:null,y:null,dg}).catch(()=>{});
+  R.presence(cid?{loc:'cidade',m:MAPA,u:typeof UID!=='undefined'?UID:null,b:S.perfil&&S.perfil.b||'',n:S.nome,c:S.classe,r:S.raca||'',l:S.lvl,x:Math.round(hero.x),y:Math.round(hero.y),f:hero.face,e:eqPres(),dg}:{loc:'hunt',u:typeof UID!=='undefined'?UID:null,b:S.perfil&&S.perfil.b||'',n:S.nome,c:S.classe,r:S.raca||'',l:S.lvl,x:null,y:null,dg}).catch(()=>{});
 }
 function chatEstado(){
   const lv=S?S.lvl:0,k=!!R+'|'+(R&&R.connected())+'|'+(lv>=10);if(k===chatKey)return;chatKey=k;
@@ -4200,6 +4232,330 @@ async function iniciarSala(){
   try{braLigar()}catch(e){}
   onlineAtualizar();chatEstado();presKey='';presencaSync();
   sysChat('Chat global conectado. Quem está na Cidade do Dragão aparece na tela.');
+}
+
+// ===================== CIDADE DO DRAGÃO (expansão) E LUNARE =====================
+// O mundo de cada cidade tem 1920×1280. O centro murado da Cidade do Dragão (960×640) fica no meio, e a expansão desenha os bairros em volta.
+// Cada mapa tem: bg (imagem pronta), sol (colisão), npcs, guardas, lamps, luzes, fx(t), pts(), spawn, nome.
+const NPCS0=NPCS.slice(),GUARDAS0=GUARDAS.slice(),LAMPS0=LAMPS.slice();
+const NPC_ESPECIAIS=['arauto','mestrearena','caravaneiro','vigia','sacerdotisa'];
+function npcNovo(o){const n=Object.assign({},o);n.cx=n.x;n.rx=n.x-44;n.ry=n.y-30;n.ix=n.x;n.iy=n.y+54;n.rect=[n.rx,n.ry,88,70];return n}
+function kit(c,rr){
+  const Q=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)};
+  const E=(x,y,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()};
+  const rnd2=(a,b)=>a+rr()*(b-a);
+  const tom=(h,k)=>{const n=parseInt(h.slice(1),16);const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return'#'+[(n>>16)&255,(n>>8)&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')};
+  const K={Q,E,rnd2,tom};
+  K.chao=(w,h,c1,c2,res)=>{for(let y=0;y<h;y+=16)for(let x=0;x<w;x+=16)Q(x,y,16,16,((x+y)/16)%2?c1:c2);
+    for(let i=0;i<w*h/900;i++){const x=rnd2(0,w),y=rnd2(0,h);Q(x,y,1,3,res[0]);Q(x+1,y-1,1,2,res[1])}};
+  K.terra=(x0,y0,x1,y1,pal)=>{pal=pal||['#c9a468','#c19c60','#cdaa70','#b98f55','#c6a064'];
+    for(let y=y0;y<y1;y+=4)for(let x=x0;x<x1;x+=4)Q(x,y,4,4,pal[((x*7+y*13)>>2)%5]);
+    for(let i=0;i<(x1-x0)*(y1-y0)/260;i++){const x=rnd2(x0,x1-3),y=rnd2(y0,y1-2);Q(x,y,2,1,'#9a7544');Q(x+1,y+1,1,1,'#e0c488')}};
+  K.pedra=(x0,y0,x1,y1,pal)=>{pal=pal||['#8a97ad','#7f8da5','#94a0b4','#7a8aa0','#8793a6','#9aa6b8'];
+    for(let y=y0;y<y1;y+=8)for(let x=x0;x<x1;x+=8){Q(x,y,8,8,'#46526a');Q(x+1,y+1,7,7,pal[((x*3+y*5)>>3)%pal.length]);Q(x+1,y+1,7,1,'rgba(255,255,255,.18)')}};
+  K.arvore=(x,y,tipo)=>{tipo=tipo||'c';
+    E(x,y+14,16,5,'rgba(0,0,0,.22)');Q(x-3,y,6,14,tipo==='p'?'#5a3b22':tipo==='s'?'#8a8fa8':'#6b4a2b');
+    if(tipo==='p'){[[0,-6,18],[0,-20,15],[0,-33,11]].forEach(([dx,dy,w],i)=>{c.fillStyle=['#1f5a2c','#2a6e35','#357f40'][i];c.beginPath();c.moveTo(x-w,y+dy+10);c.lineTo(x+w,y+dy+10);c.lineTo(x,y+dy-14);c.fill()})}
+    else if(tipo==='s'){E(x,y-10,19,17,'#4a5f8a');E(x-3,y-13,14,12,'#6a84b8');E(x-7,y-17,6,5,'#9fb8e6')}
+    else{E(x,y-8,17,17,'#2d6a2a');E(x-3,y-11,12,12,'#3d8b36');E(x-6,y-15,5,5,'#57ad4a')}
+    SOL.push([x-5,y-2,10,12])};
+  K.casa=(x,y,w,h,par,tel,porta)=>{
+    E(x+w/2,y+h+2,w*.62,5,'rgba(0,0,0,.25)');const ry=Math.round(h*.4);
+    Q(x+2,y+ry,w-4,h-ry,par);Q(x+2,y+ry,w-4,3,tom(par,1.15));for(let i=8;i<w-6;i+=16)Q(x+i,y+ry,3,h-ry,'#5a3b22');Q(x+2,y+h-4,w-4,4,'#6d6a64');
+    for(let r=0;r<ry;r+=3){const ins=(ry-r)*.55;Q(x-5+ins,y+r,w+10-2*ins,3,(r/3)%2?tel:tom(tel,1.12))}
+    Q(x-5,y+ry-1,w+10,2,tom(tel,.7));Q(x+w*.72,y+2,8,ry-4,'#6d6a64');Q(x+w*.72-1,y+1,10,3,'#8a8780');
+    Q(x+w/2-5,y+h-17,10,17,porta||'#4a2f18');Q(x+w/2+2,y+h-9,2,2,'#e0c060');
+    for(const wx of [x+9,x+w-21]){Q(wx,y+ry+10,12,12,'#4a2f18');Q(wx+1,y+ry+11,10,10,'#f4d77a');Q(wx+5,y+ry+11,2,10,'#4a2f18')}
+    SOL.push([x,y+Math.round(h*.3),w,Math.round(h*.7)])};
+  K.sebe=(x,y,w,h)=>{Q(x,y,w,h,'#2a6a2e');for(let i=0;i<w*h/16;i++)Q(x+rnd2(0,w-2),y+rnd2(0,h-2),2,2,['#3a8a3e','#1f5a2c','#4aa04c'][i%3]);Q(x,y,w,2,'#4aa04c');SOL.push([x,y,w,h-6])};
+  K.cerca=(x,y,w,h)=>{if(w>=h){Q(x,y+4,w,2,'#9a7a4c');Q(x,y+10,w,2,'#9a7a4c');for(let i=0;i<=w;i+=14)Q(x+i,y,3,16,'#6b4a2b');SOL.push([x,y+2,w,10])}
+    else{Q(x+4,y,2,h,'#9a7a4c');Q(x+10,y,2,h,'#9a7a4c');for(let i=0;i<=h;i+=14)Q(x,y+i,16,3,'#6b4a2b');SOL.push([x+2,y,10,h])}};
+  K.lago=(cx,cy,rx,ry,sol)=>{E(cx,cy+3,rx+8,ry+8,'#c9b27a');E(cx,cy,rx+4,ry+4,'#7d6a46');E(cx,cy,rx,ry,'#2b6fa8');E(cx,cy-2,rx*.82,ry*.78,'#3b86c4');E(cx-rx*.1,cy-ry*.12,rx*.55,ry*.45,'#5aa3d8');
+    for(let i=0;i<14;i++)Q(cx-rx*.7+rnd2(0,rx*1.4),cy-ry*.6+rnd2(0,ry*1.2),8+rnd2(0,10),1,'rgba(255,255,255,.35)');
+    for(let i=0;i<6;i++){const lx=cx+rnd2(-rx*.7,rx*.7),ly=cy+rnd2(-ry*.6,ry*.6);E(lx,ly,5,3,'#2f8a4a');Q(lx+2,ly-3,2,2,'#f08ab3')}
+    if(sol)for(let yy=-ry;yy<ry;yy+=12){const w=rx*Math.sqrt(Math.max(0,1-Math.pow((yy+6)/ry,2)));SOL.push([cx-w+6,cy+yy,2*w-12,12])}};
+  K.lamp=(x,y,cor)=>{Q(x-1,y-22,3,26,'#2e2e36');Q(x-4,y-30,9,2,'#2e2e36');Q(x-4,y-28,9,8,cor||'#f39c12');Q(x-2,y-26,5,4,cor?'#cfe6ff':'#f7dc6f');SOL.push([x-3,y-4,6,8])};
+  K.flores=(x,y,w,h,n)=>{for(let i=0;i<n;i++){const fx=x+rnd2(0,w),fy=y+rnd2(0,h),co=['#f5e663','#fff','#f08ab3','#c084fc','#ff8a65'][i%5];Q(fx,fy,3,3,co);Q(fx+1,fy+3,1,3,'#2f8a3a')}};
+  K.tenda=(x,y,w,h,cor)=>{E(x+w/2,y+h,w*.6,5,'rgba(0,0,0,.25)');c.fillStyle=cor;c.beginPath();c.moveTo(x-4,y+h);c.lineTo(x+w/2,y);c.lineTo(x+w+4,y+h);c.fill();c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.moveTo(x+w/2,y);c.lineTo(x+w+4,y+h);c.lineTo(x+w/2+6,y+h);c.fill();Q(x+w/2-6,y+h-14,12,14,'#2a1a10');SOL.push([x,y+h*.4,w,h*.6])};
+  K.carroca=(x,y)=>{E(x+30,y+30,34,5,'rgba(0,0,0,.25)');Q(x,y+8,60,22,'#8a5a2e');Q(x,y+8,60,3,'#a8743c');Q(x+4,y,52,10,'#d9c28a');for(let i=0;i<52;i+=8)Q(x+4+i,y,2,10,'#b8a06a');
+    for(const wx of [x+8,x+44]){E(wx+4,y+32,8,8,'#3a2a1a');E(wx+4,y+32,3,3,'#8a6a3a')}Q(x-14,y+22,16,3,'#6b4a2b');SOL.push([x,y+4,60,28])};
+  K.floresta=(x0,y0,x1,y1,n,evitar,tipo)=>{const L=[];let t=0;while(L.length<n&&t++<n*30){const x=rnd2(x0,x1),y=rnd2(y0,y1);if(evitar.some(([a,b,w,h])=>x>a-14&&x<a+w+14&&y>b-14&&y<b+h+22))continue;if(L.some(q=>Math.abs(q[0]-x)<22&&Math.abs(q[1]-y)<18))continue;L.push([x,y,typeof tipo==='function'?tipo():tipo])}
+    L.sort((a,b)=>a[1]-b[1]).forEach(([x,y,t])=>K.arvore(x,y,t));return L};
+  K.texto=(txt,x,y,cor,tam)=>{c.fillStyle=cor||'#fff3d0';c.font='bold '+(tam||13)+'px sans-serif';c.textAlign='center';c.fillText(txt,x,y)};
+  return K;
+}
+// ---------- Cidade do Dragão: expansão ----------
+function montarDragao(M){
+  const c=M.bg.getContext('2d'),rr=rng('dragao-exp'),K=kit(c,rr),{Q,E,rnd2}=K,WW=CW,WH=CH;
+  M.glows=[];M.extraLamps=[];
+  const evitar=[];const rect=(x,y,w,h)=>{evitar.push([x,y,w,h]);return[x,y,w,h]};
+  // chão
+  K.chao(WW,WH,'#4f8a40','#4a853b',['#3a7433','#5aa24f']);
+  // estradas de terra
+  rect(0,596,WW,88);rect(912,960,96,320);rect(392,232,1136,40);rect(392,1008,1136,40);rect(392,232,40,816);rect(1488,232,40,816);
+  const evR=evitar.slice();   // só as estradas
+  rect(20,40,330,300);rect(1540,50,360,230);rect(1530,300,360,270);rect(1540,700,360,290);rect(20,1050,360,220);rect(1540,1010,360,250);rect(430,1060,1060,210);rect(20,450,380,490);rect(440,40,1040,192);
+  K.terra(0,600,480,680);K.terra(1440,600,1920,680);K.terra(920,960,1000,1280);
+  K.terra(392,232,1528,272);K.terra(392,1008,1528,1048);K.terra(392,232,432,1048);K.terra(1488,232,1528,1048);
+  // ---------- NORTE: Jardins Reais ----------
+  // área do jardim (grama mais clara)
+  for(let y=40;y<232;y+=16)for(let x=440;x<1480;x+=16)Q(x,y,16,16,((x+y)/16)%2?'#5aa04a':'#56994a');
+  K.pedra(440,118,1480,148,['#a8a090','#9c9486','#b4ac9c']);
+  K.pedra(900,95,1020,175,['#a8a090','#9c9486','#b4ac9c']);K.E(960,135,62,44,'#8c8678');K.E(960,133,58,40,'#b4ac9c');
+  // estátua do dragão
+  K.E(960,150,20,8,'rgba(0,0,0,.3)');Q(944,120,32,30,'#7d8aa0');Q(944,120,6,30,'#a3afc2');Q(950,100,20,22,'#7fa98a');Q(962,92,18,10,'#7fa98a');Q(976,94,6,4,'#ffd23d');Q(944,106,10,6,'#6b9476');Q(970,104,16,6,'#6b9476');
+  SOL.push([940,100,40,52]);
+  [[480,66,360,16],[1080,66,360,16],[480,196,360,16],[1080,196,360,16],[480,66,16,146],[1424,66,16,146]].forEach(([x,y,w,h])=>{K.sebe(x,y,w,h)});
+  [[520,92,140,22],[700,92,120,22],[1100,92,140,22],[1280,92,120,22],[520,160,140,26],[700,160,120,26],[1100,160,140,26],[1280,160,120,26]].forEach(([x,y,w,h])=>K.flores(x,y,w,h,36));
+  [[860,138],[1040,138]].forEach(([x,y])=>{Q(x-14,y,28,5,'#6b4a2b');Q(x-14,y+5,3,6,'#4a2f18');Q(x+11,y+5,3,6,'#4a2f18');Q(x-14,y-6,28,3,'#8a5a2e');SOL.push([x-14,y-6,28,16])});
+  [[900,130],[1020,130],[700,132],[1220,132]].forEach(([x,y])=>{K.lamp(x,y);M.extraLamps.push([x,y])});
+  K.texto('🌹 JARDINS REAIS 🌹',960,60,'#fff3d0',12);
+  // ---------- NOROESTE: Lago do Dragão ----------
+  K.lago(185,185,150,92,true);
+  // doca de madeira
+  Q(60,262,70,20,'#8a5a2e');for(let i=0;i<70;i+=8)Q(60+i,262,2,20,'#6b4a2b');Q(70,282,4,10,'#5a3b22');Q(118,282,4,10,'#5a3b22');SOL.push([56,258,78,6]);
+  E(104,300,16,6,'#8a5a2e');Q(90,296,28,5,'#a8743c');
+  K.texto('🌊 LAGO DO DRAGÃO',185,60,'#fff3d0',12);
+  // ---------- NORDESTE: Bosque Antigo ----------
+  K.floresta(1540,50,1900,285,60,[[1580,70,300,200]],()=>rr()<.55?'p':'c');
+  // clareira: fogueira e ruínas
+  for(let y=70;y<270;y+=16)for(let x=1580;x<1880;x+=16){const dx=(x-1730)/150,dy=(y-170)/100;if(dx*dx+dy*dy<1)Q(x,y,16,16,((x+y)/16)%2?'#5f9a4b':'#5a9446')}
+  [[1640,100],[1810,100],[1650,230],[1800,230]].forEach(([x,y])=>{E(x+8,y+30,12,4,'rgba(0,0,0,.28)');Q(x,y-18,16,48,'#8a8780');Q(x,y-18,4,48,'#b0aca2');Q(x-3,y-22,22,6,'#a7a49c');for(let i=0;i<48;i+=9)Q(x,y-18+i,16,1,'#6d6a64');SOL.push([x-2,y-14,20,46])});
+  E(1730,170,26,10,'#6d6a64');for(let i=0;i<9;i++){const a=i/9*6.28;E(1730+Math.cos(a)*24,170+Math.sin(a)*9,5,3,'#8a8780')}
+  Q(1722,164,16,4,'#5a3b22');Q(1726,160,8,4,'#7a4a22');Q(1726,154,6,8,'#ff9a30');Q(1728,150,3,6,'#ffd23d');SOL.push([1716,150,28,24]);
+  M.glows.push([1730,160,50,'255,150,50']);M.luzes0=[[1730,164,90]];
+  K.texto('🌲 BOSQUE ANTIGO',1730,62,'#fff3d0',12);
+  // ---------- OESTE: Bairro dos Artesãos ----------
+  const casasO=[[30,470,100,90,'#e8dcc0','#b5472a'],[150,470,100,90,'#d9e2c8','#3b6fb0'],[270,470,104,90,'#e8d4c0','#8a3b2a'],[30,700,100,90,'#e0d8c8','#2f7a4a'],[150,700,100,90,'#e8e0d0','#7a4a8a'],[270,700,104,90,'#dcd2bc','#b5472a'],
+    [30,830,100,90,'#e8dcc0','#3b6fb0'],[150,830,100,90,'#e0e6d0','#b5472a'],[270,830,104,90,'#e8d4c0','#2f7a4a']];
+  // jardins e cercas entre as casas e a estrada
+  [[24,570,112,16],[144,570,112,16],[264,570,116,16]].forEach(([x,y,w,h])=>{K.flores(x,y,w,h,12);K.cerca(x,y+12,w,16)});
+  [[24,792,112,16],[144,792,112,16],[264,792,116,16]].forEach(([x,y,w,h])=>{K.flores(x,y,w,h,12);K.cerca(x,y+12,w,16)});
+  casasO.forEach(([x,y,w,h,pa,te])=>K.casa(x,y,w,h,pa,te));
+  // poço da vila
+  E(200,945,22,9,'rgba(0,0,0,.28)');E(200,938,20,10,'#7d8aa0');E(200,934,17,8,'#3c82b8');Q(182,912,3,26,'#6b4a2b');Q(215,912,3,26,'#6b4a2b');Q(180,906,40,5,'#b5472a');SOL.push([180,910,40,36]);
+  [[110,620],[350,620],[110,664],[350,664]].forEach(([x,y])=>{K.lamp(x,y);M.extraLamps.push([x,y])});
+  K.texto('🏘️ BAIRRO DOS ARTESÃOS',200,452,'#fff3d0',12);
+  K.floresta(20,960,380,1000,5,evR.concat([[170,900,60,60]]),'c');
+  // ---------- LESTE: Arena dos Campeões ----------
+  const AX=1710,AY=430,ARX=160,ARY=112;
+  E(AX,AY+10,ARX+10,ARY+10,'rgba(0,0,0,.3)');E(AX,AY,ARX,ARY,'#6d6a64');E(AX,AY-4,ARX-6,ARY-6,'#8a8780');E(AX,AY-4,ARX-22,ARY-22,'#a7a49c');
+  E(AX,AY,ARX-30,ARY-30,'#d8bf84');E(AX,AY,ARX-44,ARY-44,'#e3cd96');
+  for(let i=0;i<22;i++){const a=i/22*6.283;Q(AX+Math.cos(a)*(ARX-14)-3,AY+Math.sin(a)*(ARY-14)-5,6,10,'#bdb8ac')}
+  for(let i=0;i<60;i++)Q(AX-100+rnd2(0,200),AY-60+rnd2(0,120),2,1,'#b89a5e');
+  E(AX,AY,40,16,'#c9ab6e');Q(AX-1,AY-8,2,16,'#8c6a30');Q(AX-14,AY-1,28,2,'#8c6a30');
+  // entrada ao sul
+  Q(AX-30,AY+ARY-24,60,28,'#d8bf84');Q(AX-36,AY+ARY-34,10,40,'#8a8780');Q(AX+26,AY+ARY-34,10,40,'#8a8780');Q(AX-36,AY+ARY-40,72,8,'#6d6a64');
+  K.texto('⚔️ ARENA ⚔️',AX,AY+ARY-44,'#ffe08a',12);
+  // muro da arena como obstáculo (anel com abertura ao sul)
+  for(let i=0;i<48;i++){const a=i/48*6.283,px=AX+Math.cos(a)*(ARX-8),py=AY+Math.sin(a)*(ARY-8);if(py>AY+ARY-50&&Math.abs(px-AX)<40)continue;SOL.push([px-10,py-8,20,16])}
+  [[AX-ARX+20,AY-ARY+30],[AX+ARX-20,AY-ARY+30],[AX-ARX+8,AY+30],[AX+ARX-8,AY+30]].forEach(([x,y],i)=>{Q(x-1,y-30,3,34,'#6b4a2b');Q(x-10,y-30,20,26,['#b5472a','#3b6fb0','#2f7a4a','#7a4a8a'][i]);Q(x-4,y-24,8,8,'#ffd23d')});
+  // quartel e estábulos (sudeste do leste)
+  const QX=1560,QY=730;
+  Q(QX,QY,180,70,'#8a5a2e');Q(QX,QY,180,6,'#a8743c');for(let i=0;i<180;i+=30)Q(QX+i,QY+6,3,64,'#5a3b22');for(let i=0;i<5;i++){Q(QX+8+i*34,QY+30,24,40,'#4a2f18');Q(QX+14+i*34,QY+36,12,14,'#a8743c')}
+  for(let r=0;r<20;r+=3){Q(QX-8+r*.5,QY-18+r,196-r,3,r%6?'#6b3a22':'#8a4a2a')}SOL.push([QX-4,QY-8,188,80]);
+  [[1780,740,'h'],[1840,780,'h'],[1790,836,'h']].forEach(([x,y])=>{E(x+10,y+16,16,6,'#c9a84c');E(x+10,y+8,14,10,'#d9b84c');Q(x,y,20,3,'#e0c860')});
+  K.cerca(1560,830,200,16);K.cerca(1560,830,16,120);K.cerca(1560,950,320,16);K.cerca(1864,830,16,136);K.cerca(1780,830,100,16);
+  // bonecos de treino
+  [[1620,880],[1680,880],[1740,880],[1800,880]].forEach(([x,y])=>{Q(x+6,y,4,26,'#6b4a2b');Q(x,y+6,16,4,'#6b4a2b');E(x+8,y-4,6,6,'#d9c28a');E(x+8,y+14,7,9,'#c9a468');SOL.push([x,y,16,26])});
+  K.texto('🛡️ QUARTEL',QX+90,QY-24,'#fff3d0',12);
+  [[1490,640],[1550,590],[1550,690],[1700,590],[1700,690],[1850,590],[1850,690]].forEach(([x,y])=>{K.lamp(x,y);M.extraLamps.push([x,y])});
+  // ---------- SUDOESTE: Fazendas ----------
+  K.cerca(20,1050,360,16);
+  [[30,1160,150,80],[200,1160,170,80]].forEach(([x,y,w,h])=>{Q(x,y,w,h,'#7a5a32');for(let i=0;i<w;i+=10){Q(x+i,y,5,h,'#8a6a3c');for(let j=6;j<h;j+=14)Q(x+i+1,y+j,3,5,['#8fce5a','#e0b030','#c0502a'][((i/10)|0)%3])}});
+  Q(40,1070,120,70,'#a8322a');Q(40,1070,120,6,'#c0463a');for(let i=0;i<120;i+=20)Q(40+i,1076,2,64,'#7a1f1a');for(let r=0;r<22;r+=3)Q(32+r*.8,1048+r,136-r*1.6,3,r%6?'#5a3b22':'#7a4a2a');Q(76,1100,48,40,'#4a2f18');Q(78,1102,44,36,'#6b4a2b');SOL.push([36,1060,128,80]);
+  Q(318,1090,10,60,'#8a8780');Q(312,1148,22,8,'#6d6a64');[0,1,2,3].forEach(i=>{c.save();c.translate(323,1090);c.rotate(i*1.5708+.3);Q(-2,-48,5,48,'#d9c28a');Q(-8,-48,14,18,'#e8dcc0');c.restore()});SOL.push([312,1088,22,68]);
+  [[230,1080],[270,1100],[240,1130]].forEach(([x,y])=>{E(x,y+10,14,8,'#d9b84c');Q(x-12,y+10,24,3,'#c9a030');SOL.push([x-12,y+2,24,16])});
+  K.texto('🌾 FAZENDAS',200,1046,'#fff3d0',12);
+  // ---------- SUDESTE: Campo de Arqueiros ----------
+  for(let i=0;i<5;i++){const x=1570+i*68,y=1100;Q(x+10,y,4,40,'#6b4a2b');Q(x-2,y+36,28,4,'#6b4a2b');E(x+12,y-4,15,15,'#e8dcc0');E(x+12,y-4,10,10,'#b5472a');E(x+12,y-4,5,5,'#e8dcc0');E(x+12,y-4,2,2,'#b5472a');SOL.push([x,y-14,26,50])}
+  K.cerca(1550,1200,340,16);K.cerca(1550,1060,16,140);K.cerca(1874,1060,16,150);
+  K.floresta(1550,1226,1900,1266,8,evR.concat([[1550,1060,340,160]]),'c');
+  K.texto('🏹 CAMPO DE ARQUEIROS',1720,1050,'#fff3d0',12);
+  // ---------- SUL: Portão de Lunare ----------
+  K.pedra(924,1100,996,1280,['#a8a090','#9c9486','#b4ac9c']);   // calçamento até o arco
+  [[740,1110,'#2f7a4a'],[800,1160,'#3b6fb0'],[1090,1110,'#7a4a8a'],[1150,1160,'#b5472a']].forEach(([x,y,co])=>K.tenda(x,y,70,56,co));
+  K.carroca(580,1140);K.carroca(1290,1150);K.carroca(480,1200);
+  [[880,1080],[1040,1080],[880,1170],[1040,1170]].forEach(([x,y])=>{K.lamp(x,y,'#9cc8ff');M.extraLamps.push([x,y])});
+  K.floresta(440,1060,700,1262,16,evR.concat([[560,1130,110,60],[460,1190,110,60],[880,1060,160,220]]),'p');K.floresta(1230,1060,1480,1262,16,evR.concat([[1270,1140,110,60],[880,1060,160,220]]),'p');
+  // arco de pedra para Lunare
+  Q(896,1186,34,92,'#8a8780');Q(990,1186,34,92,'#8a8780');for(let j=0;j<92;j+=10)Q(896,1186+j,34,1,'#6d6a64'),Q(990,1186+j,34,1,'#6d6a64');
+  Q(884,1176,152,22,'#7b7871');Q(884,1176,152,4,'#a7a49c');Q(920,1160,80,18,'#6d6a64');
+  E(960,1190,14,14,'#e8e6ff');E(966,1188,12,12,'#6d6a64');   // lua crescente
+  SOL.push([890,1180,36,100],[994,1180,36,100]);
+  K.texto('🌙 LUNARE ▼',960,1148,'#cfe0ff',13);
+  M.glows.push([960,1195,60,'160,190,255']);
+  // placas
+  [[1440,650,'← Cidade murada'],[540,650,'Cidade murada →']].forEach(([x,y,t])=>{});
+  // árvores soltas nas bordas
+  K.floresta(20,990,380,1040,6,evR.concat([[20,1050,360,220]]),'c');
+  // luzes de estrada
+  [[410,258],[1510,258],[410,1026],[1510,1026],[300,590],[300,690],[150,590],[150,690],[1640,590],[1640,690],[920,1020],[1000,1020]].forEach(([x,y])=>{K.lamp(x,y);M.extraLamps.push([x,y])});
+  // letreiro
+  K.texto('🐉 CIDADE DO DRAGÃO 🐉 · Bairros externos',960,28,'#fff3d0',13);
+}
+// ---------- NPCs e pontos novos do Dragão ----------
+function npcsDragao(){
+  return [
+    npcNovo({id:'arauto',n:'Arauto Valdemar',x:960,y:206,modo:'arauto',cor:'#2c4a8a',ic:'📜',dica:'Campanha: as crônicas de Eldória',fn:()=>{if(typeof campAbrir==='function')campAbrir();else log('📜 O Arauto ainda prepara as crônicas.')}}),
+    npcNovo({id:'mestrearena',n:'Brakka, Mestre da Arena',x:1710,y:572,modo:'arena',cor:'#a8322a',ic:'🏟️',dica:'Torneio semanal de duelos',fn:()=>{if(typeof tornAbrir==='function')tornAbrir()}}),
+    npcNovo({id:'caravaneiro',n:'Odo, o Caravaneiro',x:960,y:1100,modo:'viagem',cor:'#6b8a3c',ic:'🌙',dica:'Viagem até Lunare',fn:()=>viagemAbrir('lunare')})
+  ];
+}
+// ---------- LUNARE ----------
+function montarLunareMapa(M){
+  const c=M.bg.getContext('2d'),rr=rng('lunare-v1'),K=kit(c,rr),{Q,E,rnd2}=K;
+  M.glows=[];M.extraLamps=[];const luz=[];
+  const evitar=[];const rect=(x,y,w,h)=>{evitar.push([x,y,w,h]);return[x,y,w,h]};
+  // chão: relva azulada e noite
+  K.chao(CW,CH,'#2f5a5a','#2c5555',['#244848','#4a8a86']);
+  // grandes ruas de pedra clara
+  rect(900,0,120,CH);rect(0,690,CW,90);rect(780,300,360,280);
+  K.pedra(920,40,1000,CH-18,['#9aa6c0','#8b98b4','#a8b4cc','#7f8cab']);K.pedra(20,700,CW-20,770,['#9aa6c0','#8b98b4','#a8b4cc','#7f8cab']);
+  // praça rúnica diante da torre
+  K.pedra(780,520,1140,690,['#8b98b4','#7f8cab','#98a4be']);
+  E(960,600,150,56,'#5a4a8a');E(960,598,140,50,'#6a5aa0');E(960,598,110,38,'#4a3a7a');
+  for(let i=0;i<12;i++){const a=i/12*6.283;Q(960+Math.cos(a)*104-2,598+Math.sin(a)*35-2,4,4,'#d6b8ff')}
+  M.glows.push([960,598,150,'170,120,255']);
+  // ---- TORRE DO ESQUECIMENTO ----
+  E(960,520,150,22,'rgba(0,0,0,.35)');
+  Q(850,380,220,130,'#4a4660');Q(850,380,24,130,'#5d5878');Q(1046,380,24,130,'#3a3650');for(let j=0;j<130;j+=12)Q(850,380+j,220,1,'#3a3650');
+  Q(880,250,160,134,'#555070');Q(880,250,18,134,'#6a658a');Q(1022,250,18,134,'#3f3b57');for(let j=0;j<134;j+=12)Q(880,250+j,160,1,'#3f3b57');
+  Q(912,130,96,124,'#5f5a80');Q(912,130,14,124,'#756f9a');Q(994,130,14,124,'#44405e');for(let j=0;j<124;j+=12)Q(912,130+j,96,1,'#44405e');
+  c.fillStyle='#4a3a7a';c.beginPath();c.moveTo(900,134);c.lineTo(1020,134);c.lineTo(960,28);c.fill();c.fillStyle='#6a58a8';c.beginPath();c.moveTo(960,28);c.lineTo(1020,134);c.lineTo(990,134);c.fill();
+  E(960,34,9,9,'#e0c8ff');E(960,34,5,5,'#ffffff');
+  [[890,310],[1010,310],[930,170],[990,170],[880,420],[1040,420]].forEach(([x,y])=>{Q(x,y,16,26,'#1a1030');Q(x+3,y+3,10,20,'#d6a8ff');Q(x+7,y+3,2,20,'#1a1030')});
+  // portal da torre
+  Q(920,436,80,76,'#2a2038');Q(924,440,72,72,'#1a1030');E(960,444,36,14,'#2a2038');c.fillStyle='#8a5ad0';c.beginPath();c.ellipse(960,490,24,38,0,0,7);c.fill();c.fillStyle='#d6b8ff';c.beginPath();c.ellipse(960,488,14,26,0,0,7);c.fill();
+  Q(916,516,88,6,'#6a658a');Q(908,522,104,6,'#5d5878');
+  K.texto('🗼 TORRE DO ESQUECIMENTO',960,560,'#e0c8ff',13);
+  SOL.push([850,380,220,132],[880,250,160,134],[912,130,96,124]);
+  M.glows.push([960,300,170,'170,110,255']);luz.push([960,330,160]);luz.push([960,480,110]);
+  // fonte da lua
+  E(960,1000,98,34,'rgba(0,0,0,.3)');E(960,988,92,32,'#6a7898');E(960,984,86,28,'#9aa8c8');E(960,984,76,22,'#3a6aa8');E(950,982,36,9,'#6a9ad8');
+  Q(950,930,20,54,'#9aa8c8');Q(950,930,5,54,'#c0cce0');E(960,930,26,10,'#9aa8c8');E(960,927,18,7,'#3a6aa8');
+  E(960,896,16,16,'#f4f0ff');E(967,893,14,14,'#2f5a5a');   // lua crescente
+  SOL.push([870,950,180,70]);M.glows.push([960,900,70,'200,220,255']);luz.push([960,940,120]);
+  // grande lago (leste) com reflexo da lua
+  rect(1360,780,500,330);K.lago(1610,930,230,140,true);E(1660,880,26,26,'#f4f0ff');E(1670,876,22,22,'#3a86c4');
+  for(let i=0;i<8;i++)Q(1590+i*12,900+(i%3)*4,6,1,'rgba(255,255,255,.4)');
+  K.texto('🌙 LAGO DA LUA',1610,780,'#cfe0ff',12);
+  // casas élficas (paredes claras, telhado azul/roxo)
+  const casas=[[180,420],[330,420],[480,420],[630,420],[180,560],[330,560],[480,560],[630,560],[1150,420],[1300,420],[1450,420],[1600,420],[1150,560],[1300,560],[1450,560],[1600,560],[180,800],[330,800],[480,800],[630,800],[1150,810],[1300,810]];
+  casas.forEach(([x,y])=>rect(x-6,y-6,112,100));
+  casas.forEach(([x,y],i)=>K.casa(x,y,100,88,['#dfe6f0','#d8e0ec','#e6e0f0'][i%3],['#3b5f9a','#5a4a9a','#2f7a8a','#4a6ab0'][i%4],'#2a2038'));
+  // observatório (noroeste) e templo da lua (nordeste)
+  rect(120,120,260,220);
+  Q(150,200,200,120,'#dfe6f0');Q(150,200,24,120,'#f0f4fa');for(let j=0;j<120;j+=12)Q(150,200+j,200,1,'#b8c2d4');
+  c.fillStyle='#3b5f9a';c.beginPath();c.ellipse(250,200,96,70,0,Math.PI,0);c.fill();c.fillStyle='#5a80c0';c.beginPath();c.ellipse(236,196,60,48,0,Math.PI,0);c.fill();
+  Q(244,140,10,64,'#2a2038');c.save();c.translate(250,150);c.rotate(-.7);Q(0,-5,70,10,'#9aa6c0');Q(66,-8,12,16,'#c0cce0');c.restore();
+  Q(222,260,56,60,'#2a2038');Q(226,264,48,56,'#3a3050');SOL.push([150,196,200,126]);K.texto('🔭 OBSERVATÓRIO',250,350,'#cfe0ff',12);
+  rect(1500,110,300,230);
+  Q(1530,190,240,130,'#e6e0f0');Q(1530,190,26,130,'#f4f0fa');for(let j=0;j<130;j+=12)Q(1530,190+j,240,1,'#c4bcd8');
+  c.fillStyle='#5a4a9a';c.beginPath();c.moveTo(1514,194);c.lineTo(1786,194);c.lineTo(1650,110);c.fill();E(1650,150,18,18,'#f4f0ff');E(1658,146,15,15,'#5a4a9a');
+  for(const x of [1550,1590,1710,1744])Q(x,200,14,110,'#f4f0fa'),Q(x,200,3,110,'#c4bcd8');
+  Q(1620,236,60,84,'#2a2038');Q(1624,240,52,80,'#4a3a7a');Q(1530,314,240,10,'#b8b0cc');Q(1520,322,260,8,'#a8a0bc');
+  SOL.push([1530,190,240,132]);K.texto('🌙 TEMPLO DA LUA',1650,352,'#e0d8ff',12);
+  // árvores prateadas e cristais
+  K.floresta(24,40,400,700,26,evitar.concat([[0,690,CW,90]]),'s');K.floresta(1500,360,1900,740,24,evitar,'s');K.floresta(24,860,420,1250,28,evitar,'s');K.floresta(1480,1120,1900,1250,16,evitar,'s');K.floresta(440,1060,860,1250,18,evitar,'s');K.floresta(1080,1060,1400,1250,14,evitar,'s');
+  // cristais luminosos
+  for(let i=0;i<22;i++){const x=rr()<.5?rnd2(30,420):rnd2(1500,1890),y=rnd2(60,1240);if(evitar.some(([a,b,w,h])=>x>a-6&&x<a+w+6&&y>b-6&&y<b+h+6))continue;
+    const col=['#8aa8ff','#c08aff','#8affe0'][i%3];Q(x,y,5,14,col);Q(x-4,y+5,4,9,col);Q(x+5,y+3,4,11,col);Q(x,y,2,14,'#fff');SOL.push([x-4,y,13,14]);luz.push([x+2,y+6,55]);M.glows.push([x+2,y+6,32,col==='#8aa8ff'?'120,160,255':col==='#c08aff'?'190,130,255':'130,255,220'])}
+  // postes lunares
+  const lampL=[[880,100],[1040,100],[880,300],[1040,300],[760,740],[1160,740],[600,740],[1320,740],[440,740],[1480,740],[880,900],[1040,900],[880,1100],[1040,1100],[300,740],[1620,740]];
+  lampL.forEach(([x,y])=>{K.lamp(x,y,'#a8c8ff');M.extraLamps.push([x,y])});
+  // caravana de volta ao Dragão: arco ao sul
+  Q(896,1186,34,92,'#6a7898');Q(990,1186,34,92,'#6a7898');Q(884,1176,152,22,'#5a688a');Q(884,1176,152,4,'#8a98b8');Q(920,1160,80,18,'#4a5878');
+  E(960,1190,14,14,'#e8e6ff');E(966,1188,12,12,'#4a5878');SOL.push([890,1180,36,100],[994,1180,36,100]);
+  K.texto('🐉 CIDADE DO DRAGÃO ▼',960,1148,'#cfe0ff',12);
+  M.glows.push([960,1195,60,'160,190,255']);
+  K.texto('🌙 LUNARE 🌙',960,28,'#d6e4ff',14);
+  M.luzes0=luz;
+}
+function npcsLunare(){
+  return [
+    npcNovo({id:'vigia',n:'Vigia da Torre',x:960,y:552,modo:'torre',cor:'#4a3a7a',ic:'🗼',dica:'Entrar na Torre do Esquecimento',fn:()=>torreAbrir()}),
+    npcNovo({id:'caravaneiro',n:'Odo, o Caravaneiro',x:960,y:1100,modo:'viagem',cor:'#6b8a3c',ic:'🐉',dica:'Viagem de volta à Cidade do Dragão',fn:()=>viagemAbrir('dragao')}),
+    npcNovo({id:'sacerdotisa',n:'Sacerdotisa Selene',x:1650,y:386,modo:'selene',cor:'#7a8ad0',ic:'🌙',dica:'Conversar',fn:n=>{const L=['“A lua não esquece. A Torre sim… e é por isso que ela é perigosa.”','“Quem sobe a Torre do Esquecimento deixa algo para trás a cada andar. Eu só rezo para que seja o medo.”','“A cada segunda-feira a Torre se reconstrói. Os andares que você vencer… ela os esquece. Mas o Ranking lembra.”'];gFalaI=(gFalaI||0);gFala={g:n,txt:L[gFalaI++%L.length],t:7};somFx('falar')}}),
+    npcNovo({id:'sacerdotisa',n:'Astrônomo Elwin',x:250,y:372,modo:'selene',cor:'#3b5f9a',ic:'🔭',dica:'Conversar',fn:n=>{gFala={g:n,txt:'“Esta noite a Lua está cheia, como em todas as noites de Lunare. Dizem que ela é uma âncora contra o Esquecimento.”',t:7};somFx('falar')}})
+  ];
+}
+function pontosLunare(){return [QUADRO_TORRE]}
+const QUADRO_TORRE={id:'quadro',modo:'quadro',n:'Quadro da Torre',x:860,y:560,ix:860,iy:600,rect:[828,520,64,60],dica:'Ranking da semana',fn:()=>{try{torreAba='rank'}catch(e){}torreAbrir()}};
+// ---------- registro dos mapas ----------
+function mapaCriar(id,nome,spawn){const bg=document.createElement('canvas');bg.width=CW;bg.height=CH;return{id,nome,bg,spawn,built:false,sol:[],npcs:[],guardas:[],lamps:[],luzes:[],glows:[],fx:null,pts:null}}
+MAPAS.dragao=mapaCriar('dragao','Cidade do Dragão',{x:SPAWN.x,y:SPAWN.y});
+MAPAS.lunare=mapaCriar('lunare','Lunare, a Cidade da Lua',{x:960,y:1020});
+const SPAWN_VIAGEM={dragao:{x:960,y:1170},lunare:{x:960,y:1160}};
+function glowsDesenha(M,t){
+  for(const [x,y,r,col] of M.glows||[]){if(!r)continue;const a=.12+.05*Math.sin(t/200+x*.01);g.fillStyle='rgba('+col+','+a+')';g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+}
+function mapaConstruir(id){
+  const M=MAPAS[id];if(M.built)return;
+  if(id==='dragao'){
+    bgC=M.bg;SOL.length=0;NPCS.length=0;NPCS0.forEach(x=>NPCS.push(x));GUARDAS.length=0;GUARDAS0.forEach(x=>GUARDAS.push(x));LAMPS.length=0;LAMPS0.forEach(x=>LAMPS.push(x));
+    montarDragao(M);                    // chão, expansão (empilha colisão do mundo todo)
+    const nExp=SOL.length;montarCentro();centroDeslocar();   // centro murado (deslocado)
+    // luzes e fx do Dragão
+    const fumaca=(bx,by,cor,t)=>{for(let i=0;i<5;i++){const f=((t/1800)+i/5)%1;g.globalAlpha=.5*(1-f);g.fillStyle=cor;g.beginPath();g.arc(bx+Math.sin(f*6+i)*6+f*14,by-f*34,4+f*8,0,7);g.fill()}g.globalAlpha=1};
+    M.luzes=[[TAV.x+TAV.w/2,TAV.y+70,110],[EST.x+EST.w/2,EST.y+70,90],[140+OX,142+OY,95],[779+OX,146+OY,70],[443+OX,106+OY,60],[517+OX,106+OY,60]].concat(M.luzes0||[]);
+    M.fx=t=>{
+      const fl=Math.sin(t/90)*1.5;
+      LAMPS.forEach(([x,y])=>{g.fillStyle='rgba(255,170,60,'+(.12*LK)+')';g.beginPath();g.arc(x,y-22,40+fl*2,0,7);g.fill()});
+      const gl=(.12+.05*Math.sin(t/140))*Math.max(.4,LK),tvx=TAV.x+TAV.w/2,tvy=TAV.y+70;g.fillStyle='rgba(255,190,90,'+gl+')';g.beginPath();g.arc(tvx,tvy,60,0,7);g.fill();g.beginPath();g.arc(EST.x+EST.w/2,EST.y+70,50,0,7);g.fill();
+      fumaca(TAV.x+TAV.w-36,TAV.y-10,'#d9d9d9',t);fumaca(779+OX,52+OY,'#8a8a8a',t);
+      const pu=.5+.5*Math.sin(t/300);g.fillStyle='rgba(90,176,255,'+(.10+.06*pu)+')';g.beginPath();g.arc(140+OX,142+OY,70,0,7);g.fill();
+      g.fillStyle='rgba(255,130,40,'+(.12+.05*Math.sin(t/120))+')';g.beginPath();g.arc(779+OX,146+OY,46,0,7);g.fill();
+      [[443+OX,106+OY],[517+OX,106+OY]].forEach(([x,y])=>{g.fillStyle='rgba(255,170,60,'+(.18+.06*Math.sin(t/100+x))+')';g.beginPath();g.arc(x,y,26,0,7);g.fill()});
+      glowsDesenha(M,t);
+    };
+    // lâmpadas da expansão entram na lista de postes
+    for(const l of M.extraLamps)LAMPS.push(l);
+    // NPCs novos
+    const novos=npcsDragao();for(const n of novos)NPCS.push(n);
+    M.sol=SOL.slice();M.npcs=NPCS.slice();M.guardas=GUARDAS.slice();M.lamps=LAMPS.slice();
+    M.pts=()=>[PORTA,PORTA2,MURALP,...GUARDAS];
+  }else{
+    bgC=M.bg;SOL.length=0;NPCS.length=0;GUARDAS.length=0;LAMPS.length=0;
+    montarLunareMapa(M);for(const l of M.extraLamps)LAMPS.push(l);const novos=npcsLunare();novos.forEach(n=>NPCS.push(n));
+    M.luzes=M.luzes0||[];
+    M.fx=t=>{
+      glowsDesenha(M,t);
+      for(let i=0;i<26;i++){const px=(i*137%1900)+30+Math.sin(t/1700+i)*22,py=(i*263%1200)+40+Math.cos(t/1400+i*1.7)*18,a=.35+.35*Math.sin(t/300+i*2);if(px<cam.x-10||px>cam.x+W+10||py<cam.y-10||py>cam.y+H+10)continue;g.fillStyle='rgba(200,255,200,'+a+')';g.fillRect(px,py,2,2)}
+    };
+    M.sol=SOL.slice();M.npcs=NPCS.slice();M.guardas=[];M.lamps=LAMPS.slice();M.pts=()=>[QUADRO_TORRE];
+  }
+  M.built=true;
+}
+function mapaCarregar(id){
+  const M=MAPAS[id];if(!M)return;if(!M.built)mapaConstruir(id);
+  MAPA=id;bgC=M.bg;SOL.length=0;M.sol.forEach(x=>SOL.push(x));NPCS.length=0;M.npcs.forEach(x=>NPCS.push(x));GUARDAS.length=0;M.guardas.forEach(x=>GUARDAS.push(x));LAMPS.length=0;M.lamps.forEach(x=>LAMPS.push(x));
+  PTSF=M.pts;colGridBuild();cidadeOK=true;
+}
+// ---------- aparência dos NPCs novos ----------
+const _npcSpriteBase=npcSprite;
+npcSprite=function(n,t){
+  if(!NPC_ESPECIAIS.includes(n.id))return _npcSpriteBase(n,t);
+  const x=n.x,y=n.y+Math.sin(t/500+n.cx)*.8;
+  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x,y+14,10,3,0,0,7);g.fill();
+  P(x-6,y+4,5,9,'#3a2f2f');P(x+1,y+4,5,9,'#3a2f2f');P(x-7,y-8,14,14,n.cor);P(x-7,y-8,14,3,'rgba(255,255,255,.18)');P(x-1,y-8,2,14,'rgba(0,0,0,.2)');
+  P(x-6,y-19,12,11,'#e8c39e');P(x+(Math.sin(t/900+n.cx)>0?1:-2),y-14,3,2,'#1a1a1a');
+  if(n.modo==='arauto'){P(x-8,y-24,16,6,'#2c4a8a');P(x-8,y-24,16,2,'#ffd23d');P(x-3,y-28,6,5,'#2c4a8a');P(x-6,y-6,12,3,'#ffd23d');P(x+8,y-10,4,12,'#efe6c8');P(x+8,y-10,4,2,'#c9a468')}
+  else if(n.modo==='arena'){P(x-8,y-24,16,7,'#8a8f98');P(x-8,y-24,16,2,'#c0c6d0');P(x-2,y-32,4,9,'#c0392b');P(x-9,y-8,18,6,'#a8322a');P(x+9,y-14,2,18,'#dfe6ee');P(x+8,y-16,4,3,'#c9a227')}
+  else if(n.modo==='viagem'){P(x-11,y-23,22,4,'#8a6a3a');P(x-6,y-28,12,6,'#8a6a3a');P(x-9,y-6,4,12,'#6b4a2b');P(x+9,y-8,6,14,'#8a5a2e')}
+  else if(n.modo==='torre'){P(x-8,y-24,16,10,'#2a1a4a');P(x-9,y-8,18,22,'#2a1a4a');P(x+9,y-22,2,34,'#6b4a2b');g.fillStyle='rgba(200,140,255,'+(.6+.3*Math.sin(t/200))+')';g.beginPath();g.arc(x+10,y-24,4,0,7);g.fill()}
+  else{P(x-7,y-23,14,5,'#cfe0ff');P(x-3,y-28,6,5,'#f4f0ff');P(x-9,y-6,18,8,'rgba(255,255,255,.35)')}
+  g.strokeStyle='#1c1612';g.lineWidth=1;g.strokeRect(x-6.5,y-19.5,13,12);
+};
+// ---------- viagem ----------
+function viagemAbrir(dest){
+  const M=MAPAS[dest];mdlCria('viagem','🐎 Caravana','Viagem entre cidades',460).hidden=false;
+  mdlCorpo('viagem').innerHTML='<div class="g-card"><h4>Odo, o Caravaneiro</h4><p style="margin:0 0 8px;font-size:13px">“Para '+esc(M.nome)+'? A estrada é segura e a viagem é por conta da casa. Vamos?”</p><button class="g-btn" data-vgo="'+dest+'">Viajar para '+esc(M.nome)+'</button></div>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vgo]');if(!b||!S)return;document.getElementById('viagem').hidden=true;viajar(b.dataset.vgo)});
+function viajar(dest){
+  if(!S||!MAPAS[dest]||(typeof DG!=='undefined'&&DG))return;
+  entrarCidade(true,dest,SPAWN_VIAGEM[dest]);log('🐎 Você viaja de caravana e chega a <b>'+MAPAS[dest].nome+'</b>.');presKey='';salvar();
 }
 
 // ===================== TAVERNA DO TROLL CAOLHO (interior interativo) =====================
@@ -5501,7 +5857,7 @@ function anPocao(id){const a=anGaranta();a.poc[id]=(a.poc[id]||0)+1}
 function anReset(){S.an=anNovo(S.hunt);anRender()}
 function anInfo(id){
   if(MATS[id])return{n:MATS[id].n,ic:MATS[id].ic,v:MATS[id].esp?0:MATS[id].v,cor:RAR[MATS[id].r].cor};
-  if(ITENS[id])return{n:ITENS[id].n,ic:ITENS[id].ic||'⚔️',v:Math.floor((ITENS[id].preco||0)/2)||50,cor:'#ffd24d'};
+  if(ITENS[id])return{n:ITENS[id].n,ic:ITENS[id].ic||'⚔️',v:vendaItem(ITENS[id]),cor:'#ffd24d'};
   return{n:id,ic:'❔',v:0,cor:'#aaa'};
 }
 const anNum=n=>Math.round(n).toLocaleString('pt-BR');
@@ -6485,6 +6841,9 @@ const SOLO={
   ondas:[[{t:dgInim('erinyes',{ic:'😈',hp:.6,m:-1,b:-2}),q:2}],[{t:dgInim('horned-devil',{ic:'👿',hp:.6,m:0,b:-2}),q:2}]],
   boss:{mid:'young-red-dragon',esc:2.3,n:'Ignarax, o Dragão Rubro',ic:'🐉',hp:1800,ca:19,at:[{b:11,q:2,f:8,m:5},{b:11,q:2,f:8,m:5},{b:11,q:2,f:8,m:5}],esp:[{id:'sopro',n:'Sopro de Fogo',tipo:'aoe',cd:18,q:8,f:6,m:0,dc:18}],inv:[]}}
 };
+// economia v80: ouro das dungeons reduzido (as poções do prêmio ficam por conta do dng-ui)
+for(const k in DUNGEONS){const o=DUNGEONS[k].ouro;for(const n in o)o[n]=Math.round(o[n]*OURO_K/10)*10}
+for(const k in SOLO)SOLO[k].ouro=Math.round(SOLO[k].ouro*OURO_K/10)*10;
 function snapHeroi(){
   const w=statsArma(),mg=S.classe==='mago',cm=cls().cast?castMod():0;
   return{id:(typeof UID!=='undefined'&&UID)||'eu',n:S.nome,c:S.classe,l:S.lvl,hp:maxhp(),hpMax:maxhp(),ca:calcCA(),atk:mg?prof(S.lvl)+cm:w.b,w:{q:w.q,f:w.f,m:w.m},rd:ROUND*ritmoArma(),svd:bonusSalva('DES'),cast:cm,prof:prof(S.lvl),crit:critMin(),nAt:nAtaques(),vs:vgAtiva()?vgNv():0,pots:{...S.inv},ap:S.botPot!==false,r:S.raca||'',eq:{...S.equip}};
@@ -6495,7 +6854,7 @@ const DGMIN=5,DGMAX=6;
 let dgPres=null,DG=null,dgLobbyD=null,dgTimer=null,dgOff=[];
 const dgMeuId=()=>{try{const p=R&&R.peers().find(x=>x.isMe);if(p&&p.peer)return String(p.peer)}catch(e){}return 'eu'};
 const dgHoje=()=>diaHoje();
-const dgDef=d=>typeof d==='string'?SOLO[d.slice(1)]:DUNGEONS[d];
+const dgDef=d=>typeof d==='string'?(d[0]==='T'?torreDefAtual():SOLO[d.slice(1)]):DUNGEONS[d];
 // ---------- aliados simulados (modo teste, até a dungeon rodar com 5 jogadores reais) ----------
 function dgAliado(c,l,i){
   const P=prof(l),T={guerreiro:[8.4,20,6,5,0],paladino:[7.4,20,5,4,3],clerigo:[7.2,20,2,1,4],mago:[6.1,15,5,0,4]}[c];
@@ -6526,10 +6885,10 @@ function dgRenderLobby(){
   if(!dgLobbyD){
     h+='<div class="mut" style="font-size:12px">Dungeon compartilhada: <b>'+DGMIN+' a '+DGMAX+' jogadores</b>. Duas hordas e depois o Boss. Leve poções! Clérigos e paladinos curam o grupo. Só é possível entrar com a quantidade mínima de jogadores no saguão.</div>';
     for(const k of Object.keys(DUNGEONS)){const d=DUNGEONS[k],trav=S.lvl<d.min,lock=S.dg&&S.dg[k]===dgHoje();
-      h+='<div class="item"><div class="ico" style="font-size:30px">'+d.ic+'</div><div class="it-t"><b>'+d.nome+'</b> <span class="pill">Nível '+d.min+'+</span><p class="mut">Boss: '+d.boss.n+'. Recompensa: '+'total dividido entre o grupo: '+(d.xp?d.xp.toLocaleString('pt-BR')+' XP, ':'')+d.ouro[5].toLocaleString('pt-BR')+' ouro (grupo de 5) ou '+d.ouro[6].toLocaleString('pt-BR')+' (grupo de 6), e para cada um '+(k==10?'item +1 garantido (35% de item +2)':'item +2 garantido (40% de item raro de raridade 3)')+'. '+(lock?'<span class="warn">Recompensa de hoje já recebida.</span>':'Uma recompensa por dia.')+'</p></div><div class="buy"><button data-dg="'+k+'"'+(trav?' disabled':'')+'>'+(trav?'🔒 Nv '+d.min:'Entrar no saguão')+'</button></div></div>'}
+      h+='<div class="item"><div class="ico" style="font-size:30px">'+d.ic+'</div><div class="it-t"><b>'+d.nome+'</b> <span class="pill">Nível '+d.min+'+</span><p class="mut">Boss: '+d.boss.n+'. Recompensa: '+'total dividido entre o grupo: '+(d.xp?d.xp.toLocaleString('pt-BR')+' XP, ':'')+d.ouro[5].toLocaleString('pt-BR')+' ouro (grupo de 5) ou '+d.ouro[6].toLocaleString('pt-BR')+' (grupo de 6), poções para cada um (4 Superiores + 3 Maiores no Nv10; 5 Supremas + 3 Superiores no Nv20), e para cada um '+(k==10?'item +1 garantido (35% de item +2)':'item +2 garantido (40% de item raro de raridade 3)')+'. '+(lock?'<span class="warn">Recompensa de hoje já recebida.</span>':'Uma recompensa por dia.')+'</p></div><div class="buy"><button data-dg="'+k+'"'+(trav?' disabled':'')+'>'+(trav?'🔒 Nv '+d.min:'Entrar no saguão')+'</button></div></div>'}
     h+='<div class="sec" style="margin-top:12px">Dungeons solo</div><div class="mut" style="font-size:12px">Para 1 personagem, sem grupo. Dificuldade reduzida, 1 vitória por dia em cada. O Boss final pode soltar a <b>arma única</b> da sua classe (só se você ainda não tiver uma). Sem XP quando o personagem está 3 níveis acima da dungeon.</div>';
     for(const k of Object.keys(SOLO)){const d=SOLO[k],trav=S.lvl<d.min,lock=S.dg&&S.dg[d.id]===dgHoje(),semXp=S.lvl>=d.min+3;
-      h+='<div class="item"><div class="ico" style="font-size:30px">'+d.ic+'</div><div class="it-t"><b>'+d.nome+'</b> <span class="pill">Solo · Nível '+d.min+'</span><p class="mut">Boss: '+d.boss.n+'. Recompensa: '+(semXp?'<s>'+d.xp.toLocaleString('pt-BR')+' XP</s> (nível alto demais), ':d.xp.toLocaleString('pt-BR')+' XP, ')+d.ouro.toLocaleString('pt-BR')+' ouro e '+Math.round(d.drop*100)+'% de chance da arma única. '+(lock?'<span class="warn">Vitória de hoje já registrada.</span>':'')+'</p></div><div class="buy"><button data-solo="'+k+'"'+(trav||lock?' disabled':'')+'>'+(trav?'🔒 Nv '+d.min:lock?'Feita hoje':'Entrar')+'</button></div></div>'}
+      h+='<div class="item"><div class="ico" style="font-size:30px">'+d.ic+'</div><div class="it-t"><b>'+d.nome+'</b> <span class="pill">Solo · Nível '+d.min+'</span><p class="mut">Boss: '+d.boss.n+'. Recompensa: '+(semXp?'<s>'+d.xp.toLocaleString('pt-BR')+' XP</s> (nível alto demais), ':d.xp.toLocaleString('pt-BR')+' XP, ')+d.ouro.toLocaleString('pt-BR')+' ouro, poções (Superiores/Supremas) e '+Math.round(d.drop*100)+'% de chance da arma única. '+(lock?'<span class="warn">Vitória de hoje já registrada.</span>':'')+'</p></div><div class="buy"><button data-solo="'+k+'"'+(trav||lock?' disabled':'')+'>'+(trav?'🔒 Nv '+d.min:lock?'Feita hoje':'Entrar')+'</button></div></div>'}
     h+='<div class="mut" style="font-size:11px;margin-top:8px">Se houver um paladino com a <b>Vingadora Sagrada</b> equipada, a dungeon fica 20% mais difícil. Dentro da dungeon ninguém pode trocar de equipamento, só usar poções e habilidades. Habilidades usadas automaticamente pelo bot; durante a luta você pode forçar qualquer uma pelos botões.</div>';
   }else{
     const d=DUNGEONS[dgLobbyD],m=dgPeersLobby();if(!m.some(x=>x.eu))m.unshift({id:dgMeuId(),n:S.nome,c:S.classe,l:S.lvl,eu:true});
@@ -6631,7 +6990,7 @@ function dgPotsSync(sn){
 }
 // ---------- prêmio ----------
 function dgPremio(sn){
-  if(!DG||DG.premiado||!sn)return;DG.premiado=true;
+  if(!DG||DG.premiado||!sn)return;DG.premiado=true;if(DG.torre)return torrePremio(sn);
   const me=sn.h.find(x=>x.id===DG.eu),def=dgDef(DG.d),linhas=[];
   dgPotsSync(sn);
   S.dg=S.dg||{};
@@ -6641,6 +7000,7 @@ function dgPremio(sn){
     const semXp=S.lvl>=def.min+3;
     if(!semXp){recXp(def.xp);linhas.push('✨ '+def.xp.toLocaleString('pt-BR')+' XP')}else linhas.push('Nível alto demais para esta dungeon: sem XP (só ouro).');
     S.gold+=def.ouro;linhas.push('💰 '+def.ouro.toLocaleString('pt-BR')+' moedas de ouro');
+    {const pp=({s10:{superior:3,maior:2},s15:{superior:4,suprema:1},s20:{suprema:4,superior:2}})[def.id]||{};for(const k in pp){S.inv[k]=(S.inv[k]||0)+pp[k];linhas.push('🧪 '+pp[k]+' × '+POCOES.find(p=>p.id===k).n)}}
     if(!temUnica()){
       if(Math.random()<def.drop){const id=UNICAS[S.classe];S.unica=id;S.itens.push(id);if(id==='vingadora')S.vg={xp:0,cd:{},t:{}};
         linhas.push('🌟 DROP ÚNICO: <b>'+ITENS[id].n+'</b>! (vai para a Bolsa)')}
@@ -6654,6 +7014,7 @@ function dgPremio(sn){
       const n=sn.h.length,tot=def.ouro[Math.min(DGMAX,Math.max(DGMIN,n))],gp=Math.floor(tot/n),xp=Math.floor(def.xp/n);
       if(xp){recXp(xp);linhas.push('✨ '+xp.toLocaleString('pt-BR')+' XP (sua parte de '+def.xp.toLocaleString('pt-BR')+')')}
       S.gold+=gp;linhas.push('💰 '+gp.toLocaleString('pt-BR')+' moedas de ouro (sua parte de '+tot.toLocaleString('pt-BR')+')');
+      {const pp=DG.d===10?{superior:4,maior:3}:{suprema:5,superior:3};for(const k in pp){S.inv[k]=(S.inv[k]||0)+pp[k];linhas.push('🧪 '+pp[k]+' × '+POCOES.find(p=>p.id===k).n)}}
       const itens=[dgItem(def.rar[0])];if(Math.random()<(DG.d===10?.35:.40))itens.push(dgItem(def.rar[1]===undefined?1:def.rar[1]));
       // Nv10: +1 garantido, +2 (35%); Nv20: +2 garantido, rar.3 (40%) — rar = [garantido, chance]
       for(const it of itens){S.itens.push(it);linhas.push('⚔️ '+ITENS[it].n+' ('+['','comum','incomum','raro'][ITENS[it].rar]+')')}
@@ -6691,6 +7052,7 @@ function dgDesenha(msg){
   if(sn.fim){
     h+='<div class="rmsg"><b>'+(sn.fim==='vitoria'?'🏆 VITÓRIA!':'💀 DERROTA')+'</b><br>'+(DG.linhas?DG.linhas.map(x=>x.indexOf('<b>')>=0?x:esc(x)).join('<br>'):'Calculando recompensa...')+'<br><small class="mut">Dano: '+sn.h.map(x=>esc(x.n)+' '+x.dano).join(' · ')+'<br>Cura: '+sn.h.filter(x=>x.cura>0).map(x=>esc(x.n)+' '+x.cura).join(' · ')+'</small></div><button id="dgsaida">Sair da dungeon</button>';
   }
+  if(DG&&DG.torre&&sn.fim)h+=torreBotoes(sn);
   $('dgh').innerHTML=h;
 }
 $('dgl').onclick=e=>{
@@ -6709,7 +7071,7 @@ $('dgl').onclick=e=>{
 // ===================== DUNGEON: MAPA E CENA DE LUTA (canvas) =====================
 // O grupo entra no mapa da dungeon (3 salas: horda 1, horda 2 e o Boss) e luta à vista, animado a partir dos eventos do motor.
 const DGW=640,DGH=360,SALA=640;
-const dgTemaDe=id=>({10:'cripta',20:'lava',s10:'cripta',s15:'caverna',s20:'lava'})[id]||'cripta';
+const dgTemaDe=id=>({10:'cripta',20:'lava',s10:'cripta',s15:'caverna',s20:'lava'})[id]||(typeof id==='string'&&id[0]==='T'?(((+id.slice(1)||1)/10|0)%2?'caverna':'cripta'):'cripta');
 const dgMapas={};
 function dgRng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
 function dgMapa(tema){
@@ -6984,7 +7346,7 @@ const _xn=v=>({t:'xpn',v}),_m=(id,v)=>({t:'mat',id,v}),_ti=id=>({t:'titulo',id})
 const RC_POC={'Poção de Cura':'cura','Poção de Cura Maior':'maior','Poção de Cura Superior':'superior','Poção de Cura Suprema':'suprema'},RC_BAU={'Comum':'comum','Incomum':'incomum','Raro':'raro','Épico':'epico','Lendário':'lendario'};
 function rcP(txt){const l=[];for(const p0 of txt.split(' + ')){const p=p0.trim();let m;
   if((m=p.match(/^([\d.]+) ouro$/)))l.push(_o(+m[1].replace(/\./g,'')));
-  else if((m=p.match(/^(\d+)× (Poção de Cura.*)$/)))l.push(_p(RC_POC[m[2]],+m[1]));
+  else if((m=p.match(/^(\d+)× (Poção de Cura.*)$/)))l.push(_p(RC_POC[m[2]],Math.ceil(+m[1]*POT_K)));
   else if((m=p.match(/^(\d+)% do XP do nível$/)))l.push(_xn(+m[1]));
   else if(p==='Pergaminho de XP')l.push(_g());
   else if((m=p.match(/^Baú (.+)$/)))l.push(_b(RC_BAU[m[1]]));
@@ -6997,7 +7359,7 @@ function rcP(txt){const l=[];for(const p0 of txt.split(' + ')){const p=p0.trim()
   return _mu(l)}
 const REC_FREE=REC_T_FREE.map(x=>x?rcP(x):null),REC_VIP=REC_T_VIP.map(x=>x?rcP(x):null);
 const rcVip=()=>!!(S&&(S.vip||S.premium));          // o Premium libera também as listas VIP
-const rcFator=()=>1+.05*(S?S.lvl:1),rcOuro=v=>Math.round(v*rcFator()/10)*10;
+const rcFator=()=>(1+.05*(S?S.lvl:1))*OURO_K,rcOuro=v=>Math.round(v*rcFator()/10)*10;
 const rcNeed=()=>S.lvl<MAXLVL?XPT[S.lvl]-XPT[S.lvl-1]:0;
 function rcXpn(pct){return S.lvl<MAXLVL?{xp:Math.floor(rcNeed()*pct/100)}:{ouro:Math.round((XPT[MAXLVL-1]-XPT[MAXLVL-2])*pct/10000)*10}}   // nível máximo: o XP vira ouro
 const PERG_PCT={free:.20,vip:.30};
@@ -7013,6 +7375,8 @@ const BAUS={
   raro:{n:'Baú Raro',ic:'💙',ouro:[1000,1700],pots:{maior:4,superior:1},mag:.60},
   epico:{n:'Baú Épico',ic:'💜',ouro:[2200,3500],pots:{superior:3},mag:1.25},
   lendario:{n:'Baú Lendário',ic:'👑',ouro:[5000,8000],pots:{superior:3,suprema:3},mag:2,perg:true}}};
+// economia v80: ouro dos baús reduzido e mais poções
+for(const t of ['free','vip'])for(const k in BAUS[t]){const b=BAUS[t][k];b.ouro=b.ouro.map(v=>Math.round(v*OURO_K/10)*10);for(const p in b.pots)b.pots[p]=Math.ceil(b.pots[p]*POT_K)}
 const recMes=()=>diaHoje().slice(0,7),recDiaNum=()=>+diaHoje().slice(8,10);
 const recDiasNoMes=()=>{const [a,m]=recMes().split('-').map(Number);return new Date(Date.UTC(a,m,0)).getUTCDate()};
 let recAtiv=performance.now(),recKey='';
@@ -7454,6 +7818,16 @@ setInterval(()=>{if(!S)return;pfGaranta();pfSubscrever();pfDmLigar();const b=$('
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v80',data:'10/12/2026',titulo:'Cidade dobrada, Lunare e a Torre do Esquecimento, Guildas, clima e nova economia',itens:[
+  {ic:'🗺️',t:'Cidade do Dragão quatro vezes maior',antes:'A cidade era só a área murada, pequena para tantos jogadores.',agora:'O centro murado continua igual, mas agora há <b>bairros fora das muralhas</b>: Jardins Reais (norte, com o Arauto), Lago do Dragão, Bosque Antigo, Bairro dos Artesãos, <b>Arena dos Campeões</b> (leste, com o Mestre da Arena), Quartel, Fazendas, Campo de Arqueiros e o <b>Portão de Lunare</b> ao sul. O mundo tem 1920×1280 (o dobro em cada lado).'},
+  {ic:'🌙',t:'Lunare, a Cidade da Lua',antes:'',agora:'Nova cidade, sempre noite, do mesmo tamanho. Chegue pela <b>caravana de Odo</b> (portão sul da Cidade do Dragão, e vice-versa). Tem o Observatório, o Templo da Lua com a Sacerdotisa Selene, o Lago da Lua, casas élficas e, no centro, a <b>Torre do Esquecimento</b>.'},
+  {ic:'🗼',t:'Torre do Esquecimento',antes:'',agora:'Sobe andar por andar (a partir do nível 5), sozinho. Cada 10 andares há um Guardião mais forte. Ouro, XP e <b>poções</b> a cada andar, <b>baús de marco</b> nos andares 5, 10, 15, 20, 30, 40 e 50, e <b>ranking semanal</b> com títulos e baús para o top 3. <b>Zera toda segunda-feira.</b> O acesso é só em Lunare (Vigia da Torre).'},
+  {ic:'🏯',t:'Guildas',antes:'',agora:'Novo botão <b>Guilda</b> no menu: crie uma guilda (1.000 de ouro, até 30 membros), deposite ouro, converse no chat, veja o ranking e cumpra <b>missões semanais</b> em conjunto. O nível da guilda dá bônus de XP e ouro a todos. Zera as missões toda segunda-feira.'},
+  {ic:'🎁',t:'Baús de missão agora são itens',antes:'Baús raros de missões eram abertos na hora e sumiam, sem aparecer em lugar nenhum.',agora:'Os baús vão para a <b>Bolsa (aba Especiais)</b> e você abre quando quiser.'},
+  {ic:'🌦️',t:'Clima e ciclo dia/noite',antes:'',agora:'O horário de Brasília define amanhecer, dia, entardecer e noite, e o clima (céu limpo, nublado, chuva, tempestade, neblina e neve na Tundra) muda a cada 3 horas, igual para todos. De noite: <b>+10% de XP e +20% de drops</b>. Chuva: +10% de ouro. Tempestade: +10% de XP e +20% de ouro. Neblina: +10% de drops. O selo no canto da tela mostra o momento atual e os bônus.'},
+  {ic:'💰',t:'Economia: menos ouro, preços proporcionais',antes:'O ouro de dungeons, baús, missões e caça sobrava em relação ao preço dos equipamentos.',agora:'O ganho de ouro caiu <b>35%</b> em todas as fontes (caça, dungeons, baús, calendário/passe, conquistas e venda de materiais). Os equipamentos ficaram mais caros conforme o nível, e a venda de equipamento paga 30% do preço.'},
+  {ic:'✨',t:'Itens mágicos +1 à venda',antes:'A aba Mágicos da loja estava vazia.',agora:'Dunstan, o Armeiro, vende a versão <b>+1</b> de armas (+1 de dano), armaduras, escudo e peças (+1 de CA), só na Cidade do Dragão.'},
+  {ic:'🧪',t:'Mais poções',antes:'Poções vinham só da loja e de alguns baús.',agora:'Monstros comuns soltam poções (8%), Chefes sempre soltam 2, e as dungeons, a Torre e os baús dão mais poções. Quanto maior seu nível, melhor a poção que cai.'}]},
  {id:'v79',data:'10/12/2026',titulo:'Novas magias ao subir de nível e armas/armaduras reforçadas',itens:[
   {ic:'📖',t:'Escolher magias e habilidades reabre ao subir de nível',antes:'Depois de confirmar as escolhas, tudo ficava travado até o dia seguinte, mesmo que você subisse de nível e liberasse magias novas.',agora:'Ao subir de nível, o botão <b>Escolher magias e habilidades</b> fica destacado e abre <b>só o que é novo</b> (magias de nível novo, manobras da nova faixa). O que você já confirmou no dia continua travado até amanhã. Se no dia seguinte você não escolher de novo, o personagem continua com a <b>última escolha</b>, não importa o dia em que foi feita.'},
   {ic:'⚔️',t:'11 armas comuns mais fortes',antes:'As armas comuns paravam em Espada Grande, Machado Grande e Malho.',agora:'Novas na loja do Armeiro (nv 3 a 6): Adaga Serrilhada, Cajado de Carvalho Ferrado, Clava de Ferro, Lança de Guerra, Sabre, Espada Bastarda, Machado Orc, Martelo de Batalha, Montante, Machado Colosso e Malho de Guerra. Cada classe já tem proficiência nas que combinam com ela.'},
@@ -7514,7 +7888,7 @@ function logHtml(){
 // ---- estatísticas ----
 function stGaranta(){if(!S)return null;if(!S.st)S.st={k:0,ch:0,ouro:0,pot:0,mortes:0,dg:0,ref:0,t:0};if(!S.conq)S.conq={};return S.st}
 function stAdd(k,n){const s=stGaranta();if(s)s[k]=(s[k]||0)+(n||1)}
-function stKill(m,xp,ouro){const s=stGaranta();if(!s)return;s.k++;if(m&&m.chefe)s.ch++;s.ouro+=ouro||0}
+function stKill(m,xp,ouro){const s=stGaranta();if(!s)return;s.k++;if(m&&m.chefe)s.ch++;s.ouro+=ouro||0;try{gldHookKill(m,xp,ouro)}catch(er){}}
 const cqN=n=>Math.floor(n).toLocaleString('pt-BR');
 const cqT=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+' h '+m+' min':m+' min'};
 // ---- conquistas ----  v: valor atual, max: meta, rw: ouro de recompensa
@@ -7541,6 +7915,7 @@ const ACH=[
  {id:'t1',ic:'⏳',n:'Dedicado',d:'Jogue por 1 hora',max:3600,v:s=>s.t,fm:cqT,rw:300},
  {id:'t2',ic:'⏳',n:'Viciado em Eldória',d:'Jogue por 24 horas',max:86400,v:s=>s.t,fm:cqT,rw:5000}
 ];
+ACH.forEach(a=>{a.rw=Math.max(5,Math.round(a.rw*OURO_K/5)*5)});   // economia v80
 function conqChecar(){const s=stGaranta();if(!s)return;let novo=0;
   for(const a of ACH){if(S.conq[a.id])continue;if(a.v(s)>=a.max){S.conq[a.id]=Date.now();novo++;S.gold+=a.rw;
     log('🏅 <b>Conquista: '+a.n+'</b> — '+a.d+'. +'+cqN(a.rw)+' ouro.');try{somFx('nivel');popup(hero.x,hero.y-50,'🏅 '+a.n,'#ffd24d')}catch(e){}}}
@@ -7627,9 +8002,15 @@ function catMissoes(){
 }
 const catFeita=q=>Math.min(q.max,q.prog())>=q.max;
 const catPend=()=>{catGaranta();return catMissoes().filter(q=>catFeita(q)&&!S.cat.ok[q.id]).length};
+// recompensa de missão: baús vão para a Bolsa como item (aba Especiais); o resto é aplicado na hora
+function rcGuardar(r,L){
+  if(r.t==='multi'){r.l.forEach(a=>rcGuardar(a,L));return}
+  if(r.t==='bau'){if(!S.bau)S.bau={};S.bau[r.id]=(S.bau[r.id]||0)+1;L.push(BAUS.free[r.id].ic+' '+BAUS.free[r.id].n+' (foi para a Bolsa → aba Especiais, clique para abrir)');somFx('bau');return}
+  rcAplicar(r,false,L);
+}
 function catReceber(id){
   catGaranta();const q=catMissoes().find(x=>x.id===id);if(!q||!catFeita(q)||S.cat.ok[id])return;
-  const l=[];for(const r of q.rw)passeAplicar(r,false,l);S.cat.ok[id]=1;
+  const l=[];for(const r of q.rw)rcGuardar(r,l);S.cat.ok[id]=1;
   log('📜 Missão concluída: <b>'+esc(q.t)+'</b> — '+l.join(' · '));salvar();catKey='';
 }
 function catChips(rw){return rw.map(r=>{const i=recIcone(r,false);return'<span title="'+esc(recLongo(r,false))+'">'+i.ic+(i.q?' '+i.q:'')+'</span>'}).join('')}
@@ -7682,6 +8063,569 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('catalogo')&&!$('catalogo').hidden)$('catalogo').hidden=true});
 setInterval(()=>{if(!S)return;catGaranta();const b=$('catalogoBtn');if(b){const p=catPend()+logNovos(),em=b.querySelector('em');if(em)em.textContent=p?String(p):'';b.classList.toggle('pronto',p>0)}catRender()},1000);
+
+// ===================== DESAFIOS: base comum (semana, janelas, estilo) + central de desafios =====================
+// Semana do jogo: começa na segunda-feira 00:00 (Brasília). Torre, Guilda e Torneio zeram nela.
+const brAgora=()=>new Date(Date.now()-3*3600e3);
+function semanaKey(t){const d=t?new Date(t-3*3600e3):brAgora();const x=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));x.setUTCDate(x.getUTCDate()-((x.getUTCDay()+6)%7));return x.toISOString().slice(0,10)}
+const semanaAnt=k=>diaMais(k,-7);
+const semanaFimMs=k=>Date.parse(diaMais(k,7)+'T03:00:00Z');            // próxima segunda 00:00 de Brasília
+const faltaTxt=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?d+'d '+h+'h':h?h+'h '+m+'min':m+' min'};
+const fmtN=n=>Math.floor(n).toLocaleString('pt-BR');
+// ----- estilo comum dos painéis novos -----
+(function(){const st=document.createElement('style');st.textContent=`
+.mdl .shop{--bg:#1f160e;--card:#2a1d13;--tx:#f1e2c0;--mut:#b9a47a;--bd:#6b4f26;--ac:#d9a441;width:100%;background:linear-gradient(180deg,#2a1d13,#1a120b);color:#f1e2c0;border:2px solid #b8893a;border-radius:16px;box-shadow:0 0 0 2px #3b2a1a,0 16px 50px rgba(0,0,0,.65)}
+.mdl .sh-top{background:linear-gradient(180deg,#4a3420,#34241a);border-bottom:1px solid #6b4f26;color:#ffe08a;text-transform:uppercase;letter-spacing:1.4px}
+.mdl .sh-top b{color:#ffe08a;font-size:15px}.mdl .sh-top small{text-transform:none;letter-spacing:.2px;color:#cdbb95;opacity:1}
+.mdl .x{background:rgba(0,0,0,.3);color:#f1e2c0;border:1px solid #8c6a30}
+.mdl .mut{color:#b9a47a}
+.mdl .g-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.mdl .g-tabs button{margin:0;padding:6px 14px;border-radius:99px;border:1px solid #8c6a30;background:rgba(0,0,0,.3);color:#d9c595;font-weight:700;font-size:12px;cursor:pointer}
+.mdl .g-tabs button.on{background:linear-gradient(180deg,#ffe49a,#c98f27);color:#2a1a08;border-color:#ffe08a}
+.mdl .g-card{padding:10px 12px;border:1px solid #5a4125;border-radius:10px;background:linear-gradient(180deg,rgba(255,235,190,.05),rgba(0,0,0,.25));margin-bottom:8px}
+.mdl .g-card h4{margin:0 0 4px;color:#ffe9b0;font-size:14px}
+.mdl .g-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid #5a4125;border-radius:10px;background:linear-gradient(180deg,rgba(255,235,190,.05),rgba(0,0,0,.25));margin-bottom:5px}
+.mdl .g-row.eu{border-color:#ffe08a;box-shadow:0 0 10px rgba(255,200,80,.25)}
+.mdl .g-row .gi{font-size:22px;width:30px;text-align:center}.mdl .g-row .gn{flex:1;min-width:0;display:flex;flex-direction:column}
+.mdl .g-row .gn b{color:#ffe9b0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mdl .g-row .gn small{font-size:11px;color:#b9a47c}
+.mdl .g-row .gv{text-align:right;font-weight:800;color:#ffe08a;font-variant-numeric:tabular-nums}
+.mdl .g-btn{margin:0;padding:6px 12px;border-radius:8px;border:1px solid #ffe08a;background:linear-gradient(180deg,#ffe49a,#c98f27);color:#2a1a08;font-weight:800;font-size:12px;cursor:pointer}
+.mdl .g-btn:disabled{background:rgba(0,0,0,.35);color:#8c7a58;border-color:#5a4125;cursor:not-allowed}
+.mdl .g-btn.s{background:rgba(0,0,0,.35);color:#f1e2c0;border-color:#8c6a30}
+.mdl input,.mdl select,.mdl textarea{box-sizing:border-box;margin:0 0 6px;padding:7px 9px;border-radius:8px;border:1px solid #6b4f26;background:rgba(0,0,0,.35);color:#f1e2c0;font-size:12.5px;font-family:inherit}
+.mdl .g-bar{height:8px;border-radius:6px;background:#140d07;border:1px solid #5a4125;overflow:hidden}.mdl .g-bar i{display:block;height:100%;background:linear-gradient(90deg,#c98f27,#ffe08a)}
+.mdl .g-bar.ok i{background:linear-gradient(90deg,#3fae5a,#7be08a)}
+.mdl .g-msg{margin:0 0 8px;padding:7px 10px;border:1px solid #8c6a30;border-radius:8px;background:rgba(230,184,76,.12);font-size:12px}
+.mdl .g-hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.mdl .g-hub button{position:relative;margin:0;padding:16px 10px;border-radius:12px;border:1px solid #8c6a30;background:radial-gradient(ellipse at 50% 0,rgba(230,184,76,.2),rgba(0,0,0,.3));color:#f1e2c0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.mdl .g-hub button:hover{border-color:#ffe08a;box-shadow:0 0 14px rgba(255,200,80,.35)}
+.mdl .g-hub i{font-style:normal;font-size:32px}.mdl .g-hub b{font-size:14px;letter-spacing:1px;text-transform:uppercase;color:#ffe9b0}.mdl .g-hub small{font-size:11px;color:#b9a47a;text-align:center}
+.mdl .g-hub em{position:absolute;top:8px;right:10px;font-style:normal;font-size:10px;font-weight:800;background:#c0392b;color:#fff;border-radius:99px;padding:1px 7px}
+.mdl .g-chat{height:240px;overflow:auto;padding:8px;border:1px solid #5a4125;border-radius:8px;background:rgba(0,0,0,.3);margin-bottom:6px;font-size:12.5px;line-height:1.45}
+.mdl .g-chat .eu{color:#ffe08a}
+.mdl .g-sub{font-size:11px;color:#b9a47a;margin:2px 0 6px}
+.mdl .g-sec{margin:12px 0 6px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#b9a47a}
+`;document.head.appendChild(st)})();
+function mdlCria(id,tit,sub,larg){
+  let d=document.getElementById(id);if(d)return d;
+  d=document.createElement('div');d.id=id;d.className='ov mdl';d.hidden=true;
+  d.innerHTML='<div class="shop" role="dialog" aria-label="'+tit+'" style="max-width:'+(larg||720)+'px"><div class="sh-top"><div><b>'+tit+'</b><small>'+(sub||'')+'</small></div><button class="x" data-x="1" aria-label="Fechar">✕</button></div><div class="lst mdl-b" style="padding:10px 14px;max-height:76vh"></div></div>';
+  document.body.appendChild(d);
+  d.addEventListener('mousedown',e=>{if(e.target===d)d.hidden=true});
+  d.addEventListener('click',e=>{if(e.target.closest('[data-x]'))d.hidden=true});
+  return d;
+}
+const mdlCorpo=id=>document.getElementById(id).querySelector('.mdl-b');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mdl:not([hidden])').forEach(d=>{if(d.id!=='dgluta')d.hidden=true})});
+// ----- ouvintes de clique dos botões criados em montar() -----
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('#desafiosBtn,#guildaBtn');if(!t||!S)return;
+  if(t.id==='desafiosBtn')desAbrir();else if(typeof gldAbrir==='function')gldAbrir();
+});
+// ----- central de desafios -----
+function desAbrir(){mdlCria('desafios','⚔️ Desafios','Torre do Esquecimento · Torneio · Campanha',640).hidden=false;desRender()}
+function desRender(){
+  const b=mdlCorpo('desafios');if(!document.getElementById('desafios')||document.getElementById('desafios').hidden)return;
+  const torre=typeof torreInfo==='function'?torreInfo():'',torn=typeof tornInfo==='function'?tornInfo():'',camp=typeof campInfo==='function'?campInfo():'';
+  const nc=typeof campPend==='function'?campPend():0,nt=typeof tornPend==='function'?tornPend():0,ntr=typeof torrePend==='function'?torrePend():0;
+  b.innerHTML='<div class="g-hub">'
+   +'<button data-d="torre"><i>🗼</i><b>Torre do Esquecimento</b><small>Em Lunare · '+torre+'</small>'+(ntr?'<em>'+ntr+'</em>':'')+'</button>'
+   +'<button data-d="torneio"><i>🏟️</i><b>Torneio</b><small>'+(torn||'Em breve')+'</small>'+(nt?'<em>'+nt+'</em>':'')+'</button>'
+   +'<button data-d="campanha"><i>📖</i><b>Campanha</b><small>'+(camp||'Em breve')+'</small>'+(nc?'<em>'+nc+'</em>':'')+'</button></div>'
+   +'<div class="g-sub" style="margin-top:10px;text-align:center">Torre e Torneio zeram toda segunda-feira (00:00, horário de Brasília).</div>';
+}
+document.addEventListener('click',e=>{
+  const x=e.target.closest&&e.target.closest('#desafios [data-d]');if(!x)return;
+  const k=x.dataset.d;document.getElementById('desafios').hidden=true;
+  if(k==='torre'){const h=document.getElementById('desafios');if(h)h.hidden=true;log('🗼 A <b>Torre do Esquecimento</b> fica em <b>Lunare</b>. Fale com Odo, o Caravaneiro, ao sul da Cidade do Dragão.');}
+  else if(k==='torneio'&&typeof tornAbrir==='function')tornAbrir();
+  else if(k==='campanha'&&typeof campAbrir==='function')campAbrir();
+});
+
+// ===================== GUILDA =====================
+// Dados compartilhados (banco da página):  guildas/{chave-do-nome}  e  gmembros/{uid} (um documento por jogador).
+// Nível da guilda = depósitos no cofre. Missões semanais somam as contribuições de todos. Chat pela sala (tópico "gld").
+const GLD_MAX=30,GLD_CUSTO=1000,GLD_NV=5;
+const GLD_EMB=['🏯','⚔️','🛡️','🐉','🦅','🐺','🔥','❄️','🌙','☀️','🌿','💀'];
+const GLD_MS=[
+ {id:'k',ic:'⚔️',n:'Abater monstros',f:'sk',meta:120,min:12,rw:[{t:'ouro',v:300},{t:'bau',id:'incomum'}]},
+ {id:'o',ic:'💰',n:'Coletar ouro de monstros',f:'so',meta:2500,min:250,rw:[{t:'ouro',v:300},{t:'bau',id:'incomum'}]},
+ {id:'t',ic:'🗼',n:'Subir andares da Torre do Esquecimento',f:'st',meta:6,min:1,rw:[{t:'ouro',v:500},{t:'bau',id:'raro'}]}];
+const GLD_TODAS={rw:[{t:'ouro',v:800},{t:'bau',id:'raro'}]};
+let gldGuildas=[],gldMembros=[],gldCarg={g:false,m:false},gldAba='geral',gldBusca='',gldMsg='',gldChat=[],gldPubUlt=0,gldUltMsg=0,gldSubOk=false,gldChatOk=false,gldCriar={n:'',tag:'',ic:GLD_EMB[0],d:''};
+const gldOn=()=>!!(typeof DB!=='undefined'&&DB&&typeof UID!=='undefined'&&UID);
+function gldG(){if(!S)return null;if(!S.gld||typeof S.gld!=='object')S.gld={id:'',nv:0,dep:0,wk:'',k:0,o:0,t:0,cl:{},bx:0};if(!S.gld.cl)S.gld.cl={};
+  const w=semanaKey();if(S.gld.wk!==w){S.gld.wk=w;S.gld.k=0;S.gld.o=0;S.gld.t=0;S.gld.cl={}}return S.gld}
+// ----- contribuições e bônus (chamados pelo jogo) -----
+function gldContrib(tipo,n){const g=gldG();if(!g||!n)return;g[tipo]=(g[tipo]||0)+n;if(g.id)gldPublicar(false)}
+function gldBonusKill(xp,ouro){
+  const g=gldG();if(!g||!g.id||!g.nv)return;const p=g.nv/100,bx=Math.round(xp*p),bo=Math.round(ouro*p);
+  if(bx>0)S.xp+=bx;if(bo>0)S.gold+=bo;g.bx=(g.bx||0)+bx+bo;
+}
+function gldHookKill(m,xp,ouro){gldContrib('k',1);gldContrib('o',ouro||0);gldBonusKill(xp,ouro)}
+// ----- dados da nuvem -----
+const gldSan=x=>x&&typeof x==='object'?x:{};
+function gldSubscrever(){
+  if(gldSubOk||!gldOn())return;gldSubOk=true;
+  try{DB.collection('guildas').limit(300).onSnapshot(s=>{gldGuildas=s.docs.map(d=>gldSan(d.data())).filter(x=>typeof x.id==='string'&&typeof x.n==='string'&&typeof x.lid==='string')
+      .map(x=>({id:x.id,n:x.n.slice(0,16),tag:String(x.tag||'').slice(0,4),ic:GLD_EMB.includes(x.ic)?x.ic:GLD_EMB[0],d:String(x.d||'').slice(0,80),lid:x.lid,lidN:String(x.lidN||'').slice(0,16),t:+x.t||0}));
+    gldCarg.g=true;gldSync();gldRender()},()=>{})}catch(e){}
+  try{DB.collection('gmembros').limit(1000).onSnapshot(s=>{gldMembros=s.docs.map(d=>gldSan(d.data())).filter(x=>typeof x.u==='string'&&typeof x.n==='string')
+      .map(x=>({u:x.u,n:x.n.slice(0,16),c:CLASSES[x.c]?x.c:'guerreiro',l:Math.max(1,Math.min(MAXLVL,Math.floor(+x.l)||1)),g:String(x.g||''),ex:String(x.ex||''),dep:Math.max(0,Math.floor(+x.dep)||0),
+        wk:String(x.wk||''),sk:Math.max(0,Math.floor(+x.sk)||0),so:Math.max(0,Math.floor(+x.so)||0),st:Math.max(0,Math.floor(+x.st)||0),ts:+x.ts||0}));
+    gldCarg.m=true;gldSync();gldRender()},()=>{})}catch(e){}
+}
+const gldGuilda=id=>gldGuildas.find(g=>g.id===id);
+const gldMembrosDe=id=>gldMembros.filter(m=>m.g===id);
+const gldDepTot=id=>gldMembros.filter(m=>m.g===id||m.ex===id).reduce((s,m)=>s+m.dep,0);
+const gldNivel=dep=>Math.min(10,1+Math.floor(Math.sqrt(dep/400)));
+const gldProx=nv=>nv>=10?0:Math.pow(nv,2)*400;      // depósito total necessário para o próximo nível
+const gldSem=m=>m.wk===semanaKey()?m:{...m,sk:0,so:0,st:0};
+const gldPts=m=>{m=gldSem(m);return Math.round(m.sk+m.so/100+m.st*20)};
+// mantém o estado local alinhado com a nuvem
+function gldSync(){
+  const g=gldG();if(!g||!gldOn()||!gldCarg.g||!gldCarg.m)return;
+  if(g.id){
+    const gl=gldGuilda(g.id),eu=gldMembros.find(m=>m.u===UID);
+    if(!gl){g.id='';g.nv=0;log('🏯 Sua guilda não existe mais.');return}
+    if(eu&&eu.g!==g.id){log('🏯 Você não faz mais parte de <b>'+esc(gl.n)+'</b>.');g.id='';g.nv=0;return}
+    if(!eu&&Date.now()-gldPubUlt>8000)gldPublicar(true);
+    g.nv=gldNivel(gldDepTot(g.id));
+  }else{
+    const eu=gldMembros.find(m=>m.u===UID);
+    if(eu&&eu.g&&gldGuilda(eu.g)){g.id=eu.g;g.dep=eu.dep;g.nv=gldNivel(gldDepTot(eu.g));log('🏯 Você voltou para a guilda <b>'+esc(gldGuilda(eu.g).n)+'</b>.')}
+  }
+}
+function gldPublicar(force){
+  const g=gldG();if(!g||!g.id||!gldOn())return;if(!force&&Date.now()-gldPubUlt<45000)return;gldPubUlt=Date.now();
+  DB.doc('gmembros/'+UID).set({u:UID,n:S.nome,c:S.classe,l:S.lvl,g:g.id,ex:'',dep:g.dep||0,wk:g.wk,sk:g.k,so:g.o,st:g.t,ts:Date.now()}).catch(()=>{gldPubUlt=0});
+}
+// ----- ações -----
+async function gldCriarGuilda(){
+  const g=gldG(),n=gldCriar.n.trim().slice(0,16),tag=gldCriar.tag.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4),k=nomeChave(n);
+  if(!gldOn()){gldMsg='A guilda precisa do modo online.';return gldRender()}
+  if(g.id){gldMsg='Você já está numa guilda.';return gldRender()}
+  if(S.lvl<GLD_NV){gldMsg='Criar uma guilda exige nível '+GLD_NV+'.';return gldRender()}
+  if(k.length<3||n.length<3){gldMsg='O nome precisa de pelo menos 3 letras ou números.';return gldRender()}
+  if(tag.length<2){gldMsg='A sigla precisa de 2 a 4 letras.';return gldRender()}
+  if(S.gold<GLD_CUSTO){gldMsg='Faltam moedas: criar custa '+fmtN(GLD_CUSTO)+' de ouro.';return gldRender()}
+  gldMsg='Criando...';gldRender();
+  try{
+    const ref=DB.doc('guildas/'+k),s=await ref.get();
+    if(s.exists){gldMsg='Já existe uma guilda com esse nome.';return gldRender()}
+    await ref.set({id:k,n,tag,ic:gldCriar.ic,d:gldCriar.d.trim().slice(0,80),lid:UID,lidN:S.nome,t:Date.now()});
+    S.gold-=GLD_CUSTO;g.id=k;g.dep=0;g.nv=1;gldPublicar(true);gldAba='geral';gldMsg='Guilda criada!';
+    log('🏯 Você fundou a guilda <b>'+esc(n)+'</b> ['+esc(tag)+'].');salvar();
+  }catch(e){gldMsg='Não foi possível criar agora. Tente de novo.'}
+  gldRender();
+}
+async function gldEntrar(id){
+  const g=gldG(),gl=gldGuilda(id);if(!gl||g.id||!gldOn())return;
+  if(gldMembrosDe(id).length>=GLD_MAX){gldMsg='Essa guilda está lotada ('+GLD_MAX+' membros).';return gldRender()}
+  const ant=gldMembros.find(m=>m.u===UID);g.id=id;g.dep=ant&&ant.ex===id?ant.dep:0;g.nv=gldNivel(gldDepTot(id));
+  gldPublicar(true);gldAba='geral';gldMsg='Bem-vindo à guilda '+gl.n+'!';log('🏯 Você entrou na guilda <b>'+esc(gl.n)+'</b>.');salvar();gldRender();
+}
+async function gldSair(){
+  const g=gldG();if(!g.id||!gldOn())return;const id=g.id,gl=gldGuilda(id),resto=gldMembrosDe(id).filter(m=>m.u!==UID);
+  try{
+    if(gl&&gl.lid===UID){
+      if(resto.length){const n=resto.slice().sort((a,b)=>b.dep-a.dep||b.l-a.l)[0];await DB.doc('guildas/'+id).set({...gl,lid:n.u,lidN:n.n})}
+      else await DB.doc('guildas/'+id).delete();
+    }
+    await DB.doc('gmembros/'+UID).set({u:UID,n:S.nome,c:S.classe,l:S.lvl,g:'',ex:id,dep:g.dep||0,wk:g.wk,sk:0,so:0,st:0,ts:Date.now()});
+  }catch(e){}
+  log('🏯 Você saiu da guilda'+(gl?' <b>'+esc(gl.n)+'</b>':'')+'.');g.id='';g.nv=0;gldMsg='Você saiu da guilda.';gldAba='geral';salvar();gldRender();
+}
+async function gldExpulsar(u){
+  const g=gldG(),gl=gldGuilda(g.id);if(!gl||gl.lid!==UID||u===UID)return;const m=gldMembros.find(x=>x.u===u&&x.g===g.id);if(!m)return;
+  try{await DB.doc('gmembros/'+u).set({u:m.u,n:m.n,c:m.c,l:m.l,g:'',ex:g.id,dep:m.dep,wk:m.wk,sk:0,so:0,st:0,ts:Date.now()})}catch(e){}
+  gldMsg=m.n+' foi removido da guilda.';gldRender();
+}
+async function gldPassar(u){
+  const g=gldG(),gl=gldGuilda(g.id);if(!gl||gl.lid!==UID||u===UID)return;const m=gldMembros.find(x=>x.u===u&&x.g===g.id);if(!m)return;
+  try{await DB.doc('guildas/'+g.id).set({...gl,lid:m.u,lidN:m.n})}catch(e){}
+  gldMsg='A liderança passou para '+m.n+'.';gldRender();
+}
+function gldDepositar(v){
+  const g=gldG();v=Math.floor(+v);if(!g.id||!(v>0))return;if(v>S.gold){gldMsg='Você não tem tanto ouro.';return gldRender()}
+  S.gold-=v;g.dep=(g.dep||0)+v;gldPublicar(true);gldMsg='Depositado: '+fmtN(v)+' de ouro no cofre.';log('🏯 Depositou '+fmtN(v)+' de ouro no cofre da guilda.');salvar();gldRender();
+}
+function gldTotais(id){
+  const ms=gldMembrosDe(id).map(gldSem),n=Math.max(3,ms.length),t={sk:0,so:0,st:0};ms.forEach(m=>{t.sk+=m.sk;t.so+=m.so;t.st+=m.st});return{ms,n,t};
+}
+function gldMetaDe(q,n){return q.meta*n}
+function gldReceber(qid){
+  const g=gldG();if(!g.id)return;const T=gldTotais(g.id);let rw,tit;
+  if(qid==='all'){if(!GLD_MS.every(q=>T.t[q.f]>=gldMetaDe(q,T.n)&&(g.cl[q.id]))){return}rw=GLD_TODAS.rw;tit='Guilda perfeita'}
+  else{const q=GLD_MS.find(x=>x.id===qid);if(!q||T.t[q.f]<gldMetaDe(q,T.n))return;
+    const meu=gldMembros.find(m=>m.u===UID),mm=meu?gldSem(meu)[q.f]:0,loc={sk:g.k,so:g.o,st:g.t}[q.f];if(Math.max(mm,loc)<q.min){gldMsg='Contribua com pelo menos '+q.min+' para pegar esta recompensa.';return gldRender()}
+    rw=q.rw;tit=q.n}
+  if(g.cl[qid])return;const l=[];for(const r of rw)rcGuardar(r,l);g.cl[qid]=1;
+  log('🏯 Missão da guilda: <b>'+esc(tit)+'</b> — '+l.join(' · '));gldMsg='Recompensa recebida: '+l.join(' · ');salvar();gldRender();
+}
+// ----- chat -----
+function gldChatLigar(){
+  if(gldChatOk||typeof R==='undefined'||!R)return;gldChatOk=true;
+  try{R.on('gld',m=>{const d=m.data;if(!d||typeof d.t!=='string'||typeof d.n!=='string'||typeof d.g!=='string'||!CLASSES[d.c])return;
+    const g=gldG();if(!g||!g.id||d.g!==g.id)return;gldChat.push({n:d.n.slice(0,16),c:d.c,t:d.t.slice(0,200),me:!!m.isMe});if(gldChat.length>80)gldChat.shift();if(gldAba==='chat')gldRender(true)},()=>{})}catch(e){}
+}
+function gldEnviar(t){
+  const g=gldG();t=String(t||'').trim().slice(0,200);if(!t||!g.id||typeof R==='undefined'||!R){gldMsg='Chat indisponível neste modo.';return}
+  if(Date.now()-gldUltMsg<1200)return;gldUltMsg=Date.now();
+  R.emit('gld',{g:g.id,n:S.nome,c:S.classe,l:S.lvl,t}).catch(()=>{gldMsg='Mensagem não enviada.'});
+}
+// ----- interface -----
+function gldAbrir(){mdlCria('guilda','🏯 Guilda','Chat, cofre e missões semanais',760).hidden=false;gldG();gldSubscrever();gldChatLigar();gldRender()}
+function gldRender(soChat){
+  const el=document.getElementById('guilda');if(!el||el.hidden)return;const b=mdlCorpo('guilda');if(!S)return;const g=gldG();
+  if(soChat){const c=b.querySelector('.g-chat');if(c){c.innerHTML=gldChatHtml();c.scrollTop=c.scrollHeight;return}}
+  const foco=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.gin,vf=foco?document.activeElement.value:'',pos=foco?document.activeElement.selectionStart:0;
+  let h='';
+  if(gldMsg)h+='<div class="g-msg">'+esc(gldMsg)+'</div>';
+  if(!gldOn()){h+='<div class="g-card"><h4>Guilda indisponível agora</h4><p class="mut" style="margin:0">As guildas precisam do modo online (entrar com sua conta). Neste modo de jogo solo ela fica desligada.</p></div>';b.innerHTML=h;return}
+  if(!gldCarg.g||!gldCarg.m){h+='<div class="mut">Carregando guildas...</div>';b.innerHTML=h;return}
+  if(!g.id){
+    if(!['procurar','criar','rank'].includes(gldAba))gldAba='procurar';
+    h+='<div class="g-tabs">'+[['procurar','🔎 Procurar'],['criar','➕ Criar'],['rank','🏆 Ranking']].map(([k,n])=>'<button data-ga="'+k+'" class="'+(gldAba===k?'on':'')+'">'+n+'</button>').join('')+'</div>';
+    if(gldAba==='procurar')h+=gldProcurarHtml();else if(gldAba==='criar')h+=gldCriarHtml();else h+=gldRankHtml();
+  }else{
+    if(!['geral','membros','chat','rank'].includes(gldAba))gldAba='geral';
+    h+='<div class="g-tabs">'+[['geral','📋 Geral'],['membros','👥 Membros'],['chat','💬 Chat'],['rank','🏆 Ranking']].map(([k,n])=>'<button data-ga="'+k+'" class="'+(gldAba===k?'on':'')+'">'+n+'</button>').join('')+'</div>';
+    if(gldAba==='geral')h+=gldGeralHtml();else if(gldAba==='membros')h+=gldMembrosHtml();else if(gldAba==='chat')h+=gldChatTela();else h+=gldRankHtml();
+  }
+  b.innerHTML=h;
+  if(gldAba==='chat'){const c=b.querySelector('.g-chat');if(c)c.scrollTop=c.scrollHeight}
+  if(foco){const x=b.querySelector('[data-gin="'+foco+'"]');if(x){x.value=vf;x.focus();try{x.setSelectionRange(pos,pos)}catch(e){}}}
+}
+function gldProcurarHtml(){
+  const q=nomeChave(gldBusca);let L=gldGuildas.slice().map(x=>({...x,n_:gldMembrosDe(x.id).length,pts:gldMembrosDe(x.id).reduce((s,m)=>s+gldPts(m),0),nv:gldNivel(gldDepTot(x.id))}));
+  if(q)L=L.filter(x=>nomeChave(x.n).includes(q)||nomeChave(x.tag).includes(q));L.sort((a,b)=>b.nv-a.nv||b.n_-a.n_);
+  let h='<input data-gin="busca" placeholder="procurar por nome ou sigla" value="'+esc(gldBusca)+'" style="width:100%">';
+  if(!L.length)h+='<div class="g-card"><p class="mut" style="margin:0">'+(q?'Nenhuma guilda encontrada.':'Ainda não há guildas. Crie a primeira na aba <b>Criar</b>!')+'</p></div>';
+  for(const x of L.slice(0,40))h+='<div class="g-row"><span class="gi">'+x.ic+'</span><div class="gn"><b>'+esc(x.n)+' <span class="mut">['+esc(x.tag)+']</span></b><small>Nv '+x.nv+' · '+x.n_+'/'+GLD_MAX+' membros · líder '+esc(x.lidN)+(x.d?' · '+esc(x.d):'')+'</small></div><button class="g-btn" data-gentrar="'+x.id+'"'+(x.n_>=GLD_MAX?' disabled':'')+'>Entrar</button></div>';
+  return h;
+}
+function gldCriarHtml(){
+  const ok=S.lvl>=GLD_NV;
+  return '<div class="g-card"><h4>Fundar uma guilda</h4><p class="mut" style="margin:0 0 8px;font-size:12px">Custa <b>'+fmtN(GLD_CUSTO)+' de ouro</b> e exige nível '+GLD_NV+'. Até '+GLD_MAX+' membros. Quem deposita ouro no cofre sobe o nível da guilda e todos ganham <b>+1% de XP e ouro por nível</b> (máx. +10%).</p>'
+   +'<input data-gin="n" placeholder="Nome da guilda (3 a 16)" maxlength="16" value="'+esc(gldCriar.n)+'" style="width:100%">'
+   +'<input data-gin="tag" placeholder="Sigla (2 a 4)" maxlength="4" value="'+esc(gldCriar.tag)+'" style="width:100px"> '
+   +'<input data-gin="d" placeholder="Descrição curta (opcional)" maxlength="80" value="'+esc(gldCriar.d)+'" style="width:100%">'
+   +'<div style="margin:2px 0 8px">'+GLD_EMB.map(e=>'<button data-gemb="'+e+'" class="g-btn'+(gldCriar.ic===e?'':' s')+'" style="padding:4px 8px;font-size:18px;margin:0 3px 3px 0">'+e+'</button>').join('')+'</div>'
+   +'<button class="g-btn" data-gcriar="1"'+(ok&&S.gold>=GLD_CUSTO?'':' disabled')+'>Fundar guilda ('+fmtN(GLD_CUSTO)+' 💰)</button>'+(ok?'':' <small class="mut">Você precisa do nível '+GLD_NV+'.</small>')+'</div>';
+}
+function gldGeralHtml(){
+  const g=gldG(),gl=gldGuilda(g.id);if(!gl)return '<div class="mut">Carregando...</div>';
+  const T=gldTotais(g.id),dep=gldDepTot(g.id),nv=gldNivel(dep),prox=gldProx(nv),eLider=gl.lid===UID,fim=semanaFimMs(semanaKey())-Date.now();
+  let h='<div class="g-card"><div style="display:flex;gap:12px;align-items:center"><span style="font-size:38px">'+gl.ic+'</span><div style="flex:1"><h4 style="font-size:17px">'+esc(gl.n)+' <span class="mut">['+esc(gl.tag)+']</span></h4><div class="mut" style="font-size:12px">Nível <b style="color:#ffe08a">'+nv+'</b> · '+T.ms.length+'/'+GLD_MAX+' membros · líder '+esc(gl.lidN)+'</div>'+(gl.d?'<div style="font-size:12px;font-style:italic;color:#cdb98f">'+esc(gl.d)+'</div>':'')+'</div></div>'
+   +'<div style="margin-top:8px;font-size:13px">✨ Bônus ativo: <b style="color:#7be08a">+'+nv+'% de XP e de ouro</b> nas hunts.'+(g.bx?' <small class="mut">(já rendeu '+fmtN(g.bx)+' no total)</small>':'')+'</div></div>';
+  h+='<div class="g-card"><h4>💰 Cofre da guilda</h4><div class="g-sub">Total depositado: <b>'+fmtN(dep)+'</b>'+(nv<10?' · próximo nível com <b>'+fmtN(prox)+'</b>':' · nível máximo')+' · seu depósito: <b>'+fmtN(g.dep||0)+'</b></div>'
+   +(nv<10?'<div class="g-bar"><i style="width:'+Math.min(100,dep/prox*100)+'%"></i></div>':'')
+   +'<div style="margin-top:8px"><input data-gin="dep" type="number" min="1" placeholder="quanto depositar" style="width:150px"> <button class="g-btn" data-gdep="1">Depositar</button> <button class="g-btn s" data-gdep="100">+100</button> <button class="g-btn s" data-gdep="1000">+1.000</button></div></div>';
+  h+='<div class="g-card"><h4>📜 Missões da semana</h4><div class="g-sub">Reinicia em '+faltaTxt(fim)+'. As metas valem para a guilda inteira (somando todos, mínimo de 3 membros na conta).</div>';
+  let todas=true;
+  for(const q of GLD_MS){
+    const meta=gldMetaDe(q,T.n),v=Math.min(T.t[q.f],meta),feita=T.t[q.f]>=meta,rec=g.cl[q.id];if(!(feita&&rec))todas=todas&&false;
+    h+='<div class="g-row"><span class="gi">'+q.ic+'</span><div class="gn"><b>'+q.n+'</b><small>'+fmtN(v)+' / '+fmtN(meta)+' · sua parte: '+fmtN({sk:g.k,so:g.o,st:g.t}[q.f])+' (mín. '+q.min+')</small><div class="g-bar'+(feita?' ok':'')+'" style="margin-top:3px"><i style="width:'+(v/meta*100)+'%"></i></div></div>'
+      +'<button class="g-btn" data-grec="'+q.id+'"'+(feita&&!rec?'':' disabled')+'>'+(rec?'✔ Recebido':feita?'Receber':'Em andamento')+'</button></div>';
+  }
+  const all=GLD_MS.every(q=>T.t[q.f]>=gldMetaDe(q,T.n)&&g.cl[q.id]);
+  h+='<div class="g-row"><span class="gi">🏅</span><div class="gn"><b>Guilda perfeita</b><small>Complete e receba as três missões acima</small></div><button class="g-btn" data-grec="all"'+(all&&!g.cl.all?'':' disabled')+'>'+(g.cl.all?'✔ Recebido':all?'Receber':'Bloqueado')+'</button></div></div>';
+  h+='<div style="text-align:right"><button class="g-btn s" data-gsair="1">'+(eLider?'Sair (passa a liderança)':'Sair da guilda')+'</button></div>';
+  return h;
+}
+function gldMembrosHtml(){
+  const g=gldG(),gl=gldGuilda(g.id);if(!gl)return '';const eLider=gl.lid===UID;
+  const L=gldMembrosDe(g.id).slice().sort((a,b)=>(a.u===gl.lid?-1:b.u===gl.lid?1:0)||gldPts(b)-gldPts(a)||b.l-a.l);
+  let h='<div class="g-sub">Pontos da semana = abates + ouro/100 + 20 por andar da Torre.</div>';
+  for(const m of L){const lid=m.u===gl.lid;
+    h+='<div class="g-row'+(m.u===UID?' eu':'')+'"><span class="gi">'+CLASSES[m.c].ic+'</span><div class="gn"><b>'+(lid?'👑 ':'')+esc(m.n)+'</b><small>Nv '+m.l+' · '+CLASSES[m.c].n+' · depositou '+fmtN(m.dep)+'</small></div><div class="gv">'+fmtN(gldPts(m))+'<small style="display:block;font-weight:400;color:#b9a47c">pts</small></div>'
+      +(eLider&&m.u!==UID?'<button class="g-btn s" data-gpass="'+m.u+'" title="Passar a liderança">👑</button><button class="g-btn s" data-gexp="'+m.u+'" title="Expulsar">✖</button>':'')+'</div>';
+  }
+  return h;
+}
+function gldChatHtml(){return gldChat.length?gldChat.map(x=>'<div'+(x.me?' class="eu"':'')+'><b>'+esc(x.n)+'</b>: '+esc(x.t)+'</div>').join(''):'<span class="mut">Ninguém falou ainda. O chat só mostra o que é enviado enquanto você está com a guilda aberta ou o jogo aberto.</span>'}
+function gldChatTela(){
+  const ok=typeof R!=='undefined'&&R;
+  return '<div class="g-chat">'+gldChatHtml()+'</div>'+(ok?'<form data-gform="1" style="display:flex;gap:6px"><input data-gin="chat" maxlength="200" placeholder="mensagem para a guilda" autocomplete="off" style="flex:1;margin:0"><button class="g-btn">Enviar</button></form>':'<div class="g-sub">O chat precisa da sala online, indisponível neste modo.</div>');
+}
+function gldRankHtml(){
+  const sem=semanaKey();
+  const L=gldGuildas.map(x=>({x,n:gldMembrosDe(x.id).length,pts:gldMembrosDe(x.id).reduce((s,m)=>s+gldPts(m),0),nv:gldNivel(gldDepTot(x.id))})).sort((a,b)=>b.pts-a.pts||b.nv-a.nv||b.n-a.n);
+  let h='<div class="g-sub">Ranking da semana (zera na segunda-feira). Pontos somados de todos os membros.</div>';
+  if(!L.length)h+='<div class="g-card"><p class="mut" style="margin:0">Nenhuma guilda ainda.</p></div>';
+  const g=gldG();L.slice(0,30).forEach((r,i)=>{h+='<div class="g-row'+(r.x.id===g.id?' eu':'')+'"><span class="gi">'+(['🥇','🥈','🥉'][i]||'#'+(i+1))+'</span><div class="gn"><b>'+r.x.ic+' '+esc(r.x.n)+' <span class="mut">['+esc(r.x.tag)+']</span></b><small>Nv '+r.nv+' · '+r.n+' membros</small></div><div class="gv">'+fmtN(r.pts)+'</div></div>'});
+  return h;
+}
+// ----- cliques -----
+document.addEventListener('click',e=>{
+  const el=document.getElementById('guilda');if(!el||el.hidden||!el.contains(e.target))return;const t=e.target;
+  const q=a=>t.closest('['+a+']');let x;
+  if(x=q('data-ga')){gldAba=x.dataset.ga;gldMsg='';gldRender()}
+  else if(x=q('data-gentrar'))gldEntrar(x.dataset.gentrar);
+  else if(x=q('data-gemb')){gldCriar.ic=x.dataset.gemb;gldRender()}
+  else if(q('data-gcriar'))gldCriarGuilda();
+  else if(x=q('data-gdep')){const v=x.dataset.gdep==='1'?(el.querySelector('[data-gin="dep"]')||{}).value:x.dataset.gdep;gldDepositar(v)}
+  else if(x=q('data-grec'))gldReceber(x.dataset.grec);
+  else if(q('data-gsair')){if(confirm('Sair da guilda? O que você depositou continua no cofre dela.'))gldSair()}
+  else if(x=q('data-gexp')){if(confirm('Expulsar este membro?'))gldExpulsar(x.dataset.gexp)}
+  else if(x=q('data-gpass')){if(confirm('Passar a liderança para este membro?'))gldPassar(x.dataset.gpass)}
+});
+document.addEventListener('input',e=>{
+  const x=e.target;if(!x.dataset||!x.dataset.gin)return;const k=x.dataset.gin;
+  if(k==='busca'){gldBusca=x.value;gldRender()}else if(k==='n'||k==='tag'||k==='d')gldCriar[k]=x.value;
+});
+document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('[data-gform]');if(!f)return;e.preventDefault();const i=f.querySelector('input');gldEnviar(i.value);i.value='';if(gldMsg)gldRender()});
+setInterval(()=>{try{if(S&&gldOn()){gldG();gldSubscrever();if(S.gld.id)gldPublicar(false)}}catch(e){}},15000);
+
+// ===================== TORRE DO ESQUECIMENTO =====================
+// Torre sem fim: cada andar é um combate (2 hordas + guardião) no motor da dungeon. Reinicia toda segunda-feira 00:00 (Brasília).
+// Progresso da semana em S.torre; ranking compartilhado em torre/{uid}.
+const TORRE_NV=5,TORRE_DANO=.5;   // TORRE_DANO: fator de dano dos monstros (equilíbrio para 1 personagem)
+const TORRE_MARCOS=[[5,'incomum'],[10,'raro'],[15,'raro'],[20,'epico'],[30,'epico'],[40,'lendario'],[50,'lendario']];
+const TORRE_TIT=['Senhor da Torre do Esquecimento','Herdeiro do Esquecimento','Ascendente do Esquecimento'];
+const TORRE_PREMIO_SEM=['lendario','epico','raro'];
+const TORRE_FAIXAS=[
+ {mob:['skeleton','ghoul'],boss:'dire-wolf'},{mob:['ghoul','dire-wolf','giant-boar'],boss:'minotaur'},{mob:['minotaur','manticore','mummy'],boss:'ettin'},
+ {mob:['ettin','troll','chuul'],boss:'troll'},{mob:['troll','mammoth','stone-giant'],boss:'stone-giant'},
+ {mob:['stone-giant','young-bronze-dragon','fire-giant'],boss:'fire-giant'},{mob:['fire-giant','horned-devil','erinyes'],boss:'young-red-dragon'}];
+const TORRE_IC={skeleton:'💀',ghoul:'🧟','dire-wolf':'🐺','giant-boar':'🐗',minotaur:'🐂',manticore:'🦂',ettin:'🗿',troll:'👹',chuul:'🦞',mammoth:'🦣','stone-giant':'🗿','young-bronze-dragon':'🐲','fire-giant':'🔥','horned-devil':'👿',erinyes:'😈','young-red-dragon':'🐉'};
+let torreAba='subir',torreMsg='',torreRank=[],torreRankOk=false,torreAutoT=0,TORRE_CUR=null;
+const torreEsc=f=>Math.pow(1.04,f-1);
+function torreFaixa(f){return TORRE_FAIXAS[Math.min(TORRE_FAIXAS.length-1,Math.floor((f-1)/8))]}
+function torreDef(f){
+  const fx=torreFaixa(f),s=torreEsc(f),big=f%10===0,bAt=Math.floor(f/10),bDm=Math.floor(f/7);
+  const mob=(i)=>{const id=fx.mob[i%fx.mob.length];return dgInim(id,{ic:TORRE_IC[id]||'👹',hp:s*.55,b:bAt,m:bDm})};
+  const q1=Math.min(3,1+Math.ceil(f/16)),q2=Math.min(4,2+Math.floor(f/16));
+  const o1=[],o2=[];for(let i=0;i<Math.min(2,fx.mob.length);i++){o1.push({t:mob(i),q:i?Math.max(1,q1-Math.ceil(q1/2)):Math.ceil(q1/2)})}
+  for(let i=0;i<Math.min(2,fx.mob.length);i++){o2.push({t:mob(i+1),q:i?Math.max(1,q2-Math.ceil(q2/2)):Math.ceil(q2/2)})}
+  const bm=MON[fx.boss],base=dgInim(fx.boss).at,k=(big?2.2:1.1)*s;
+  const boss={mid:fx.boss,esc:big?2.3:1.8,cor:big?'#b57cff':'#9aa3b5',n:(big?'Guardião do Esquecimento':'Sentinela')+' · Andar '+f,ic:big?'🌀':'🗿',mal:/undead|fiend/.test(bm.tc||''),
+    hp:Math.round(bm.hp*k),ca:bm.ca+Math.floor(f/12)+(big?1:0),vel:1,at:base.map(a=>({b:a.b+bAt+(big?1:0),q:a.q,f:a.f,m:a.m+bDm})),
+    esp:[{id:'esq',n:'Onda do Esquecimento',tipo:'aoe',cd:big?14:18,q:1+Math.floor(f/5)+(big?2:0),f:6,m:0,dc:11+Math.floor(f/4)}],inv:big?[{em:.5,q:2,t:mob(0)}]:[]};
+  return{id:'T'+f,nv:TORRE_NV,nome:'Torre do Esquecimento · Andar '+f,ic:'🗼',min:TORRE_NV,xp:0,ouro:0,drop:0,dano:TORRE_DANO,ondas:[o1,o2],boss,tf:f};
+}
+const torreDefAtual=()=>TORRE_CUR;
+// ----- estado da semana -----
+function torreG(){
+  if(!S)return null;if(!S.torre||typeof S.torre!=='object')S.torre={w:semanaKey(),a:0,ta:0,tot:0,cl:{},auto:false,pw:'',pa:0,pta:0,pc:''};
+  const t=S.torre,w=semanaKey();
+  if(t.w!==w){ if(t.a>0){t.pw=t.w;t.pa=t.a;t.pta=t.ta}else if(t.w!==semanaAnt(w)){t.pw='';t.pa=0;t.pta=0}
+    // a semana passada: se a anterior já era a "pw" de outra semana mais velha, só vale a mais recente
+    if(t.w!==semanaAnt(w)&&t.pw===t.w){/* mantém */}
+    t.w=w;t.a=0;t.ta=0;t.cl={}}
+  if(!t.cl)t.cl={};return t;
+}
+const torreProx=()=>{const t=torreG();return t?t.a+1:1};
+function torreInfo(){const t=torreG();if(!t)return '';return S.lvl<TORRE_NV?'Libera no nível '+TORRE_NV:'Andar '+(t.a+1)+' · recorde da semana: '+t.a+' · reinicia em '+faltaTxt(semanaFimMs(semanaKey())-Date.now())}
+function torrePend(){const t=torreG();if(!t||S.lvl<TORRE_NV)return 0;let n=TORRE_MARCOS.filter(([f])=>t.a>=f&&!t.cl[f]).length;if(torreSemPassadaDisponivel())n++;return n}
+// ----- publicar / ler ranking -----
+function torrePublicar(){
+  if(!S||!gldOn())return;const t=torreG();if(!t||(!t.a&&!t.pa))return;
+  DB.doc('torre/'+UID).set({u:UID,n:S.nome,c:S.classe,l:S.lvl,w:t.w,a:t.a,ta:t.ta||0,pw:t.pw||'',pa:t.pa||0,pta:t.pta||0,ts:Date.now()}).catch(()=>{});
+}
+function torreRankSub(){
+  if(torreRankOk||!gldOn())return;torreRankOk=true;
+  try{DB.collection('torre').limit(500).onSnapshot(s=>{torreRank=s.docs.map(d=>gldSan(d.data())).filter(x=>typeof x.u==='string'&&typeof x.n==='string'&&CLASSES[x.c])
+    .map(x=>({u:x.u,n:x.n.slice(0,16),c:x.c,l:Math.max(1,Math.min(MAXLVL,Math.floor(+x.l)||1)),w:String(x.w||''),a:Math.max(0,Math.min(999,Math.floor(+x.a)||0)),ta:+x.ta||0,pw:String(x.pw||''),pa:Math.max(0,Math.min(999,Math.floor(+x.pa)||0)),pta:+x.pta||0}));
+    torreRender()},()=>{})}catch(e){}
+}
+function torreSemana(w){   // ranking de uma semana: [{u,n,c,l,a,ta}] ordenado
+  const L=torreRank.map(x=>x.w===w?{...x,v:x.a,t:x.ta}:x.pw===w?{...x,v:x.pa,t:x.pta}:null).filter(x=>x&&x.v>0);
+  const t=torreG();if(t&&S){const eu=w===t.w?{v:t.a,t:t.ta}:w===t.pw?{v:t.pa,t:t.pta}:null;if(eu&&eu.v>0&&!L.some(x=>x.u===(UID||'eu')))L.push({u:UID||'eu',n:S.nome,c:S.classe,l:S.lvl,v:eu.v,t:eu.t})}
+  return L.sort((a,b)=>b.v-a.v||(a.t||0)-(b.t||0));
+}
+function torreSemPassadaDisponivel(){
+  const t=torreG();if(!t||!S)return false;const ant=semanaAnt(t.w);if(t.pc===ant)return false;
+  const L=torreSemana(ant),i=L.findIndex(x=>x.u===(UID||'eu'));return i>=0&&i<3;
+}
+function torreReceberSemana(){
+  const t=torreG(),ant=semanaAnt(t.w);if(t.pc===ant)return;const L=torreSemana(ant),i=L.findIndex(x=>x.u===(UID||'eu'));if(i<0||i>2)return;
+  t.pc=ant;const l=[];rcGuardar({t:'bau',id:TORRE_PREMIO_SEM[i]},l);rcAplicar({t:'titulo',id:TORRE_TIT[i]},false,l);
+  log('🗼 Torre do Esquecimento, semana passada: você ficou em <b>'+(i+1)+'º lugar</b> — '+l.join(' · '));torreMsg='Recompensa da semana passada ('+(i+1)+'º lugar): '+l.join(' · ');salvar();torreRender();
+}
+// ----- combate -----
+function torreIniciar(){
+  const t=torreG();if(!t||DG||S.lvl<TORRE_NV)return;
+  const f=t.a+1;TORRE_CUR=torreDef(f);const eu=dgMeuId();
+  DG={g:Math.random().toString(36).slice(2,8),d:'T'+f,lider:eu,eu,roster:[eu],teste:false,solo:true,torre:f,snaps:{[eu]:dgSane(snapHeroi())},sim:null,snap:null,premiado:false,ult:Date.now(),log:{},log2:[]};
+  dgPres={d:'T'+f,g:DG.g};document.getElementById('torre').hidden=true;dgTelaAbrir();dgDesenha('Subindo...');setTimeout(dgComecar,300);
+}
+function torrePremio(sn){
+  const t=torreG(),f=DG.torre,linhas=[];dgPotsSync(sn);
+  if(sn.fim==='vitoria'){
+    if(f>t.a){
+      t.a=f;t.ta=Date.now();if(f>(t.tot||0))t.tot=f;
+      const ouro=Math.round((60+f*40)*(1+S.lvl*.03)*OURO_K/10)*10;S.gold+=ouro;linhas.push('💰 '+fmtN(ouro)+' moedas de ouro');
+      {const us=POCOES.filter(p=>S.lvl>=p.nv),pm=us[us.length-1],pq=us[Math.max(0,us.length-2)];
+       const add=(p,n)=>{if(p&&n){S.inv[p.id]=(S.inv[p.id]||0)+n;linhas.push('🧪 '+n+' × '+p.n)}};
+       if(f%10===0){add(pm,2);add(pq,2)}else if(f%5===0){add(pm,1);add(pq,2)}else add(pq,1)}
+      const xp=Math.round(f*S.lvl*15);if(S.lvl<MAXLVL){recXp(xp);linhas.push('✨ '+fmtN(xp)+' XP')}
+      if(f%10===0){const g=passePP('ds',150);if(g)linhas.push('🏆 +'+g+' PP do Passe de Batalha')}
+      try{gldContrib('t',1)}catch(e){}
+      const m=TORRE_MARCOS.find(x=>x[0]===f);if(m)linhas.push('🎁 Marco do andar '+f+': baú liberado na Torre (aba Subir)');
+      torrePublicar();
+    }else linhas.push('Andar já concluído nesta semana.');
+    try{msProg('dg',1)}catch(e){}
+  }else linhas.push('Derrota no andar '+f+'. Você só perdeu as poções usadas. Fortaleça-se e tente de novo!');
+  salvar();DG.linhas=linhas;log('🗼 Torre do Esquecimento, andar '+f+': '+(sn.fim==='vitoria'?'VITÓRIA':'derrota')+' · '+linhas.join(' · '));dgDesenha();
+  if(sn.fim==='vitoria'&&t.auto){clearTimeout(torreAutoT);DG.auto=true;DG.autoT=Date.now()+8000;torreAutoT=setTimeout(()=>{if(DG&&DG.torre===f&&DG.auto){dgSair();torreIniciar()}},8000)}
+}
+function torreBotoes(sn){
+  const t=torreG();let h='<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">';
+  if(sn.fim==='vitoria')h+='<button id="torreProx" class="dbtn">⬆️ Subir ao andar '+(t.a+1)+'</button>';else h+='<button id="torreProx" class="dbtn">🔁 Tentar o andar '+(t.a+1)+' de novo</button>';
+  h+='<label style="font-size:12px"><input type="checkbox" id="torreAuto"'+(t.auto?' checked':'')+'> subir automaticamente</label>';
+  h+='<button id="dgsaida" class="dbtn dbtn2">Sair</button></div>';
+  if(DG&&DG.auto&&sn.fim==='vitoria')h+='<div class="mut" style="font-size:11px;margin-top:4px">Subindo sozinho em instantes... desmarque a caixa para parar.</div>';
+  return h;
+}
+document.addEventListener('click',e=>{
+  const x=e.target;if(!x.closest)return;
+  if(x.closest('#torreProx')&&DG&&DG.torre){clearTimeout(torreAutoT);dgSair();torreIniciar();return}
+  if(x.id==='torreAuto'){const t=torreG();t.auto=x.checked;if(!x.checked){clearTimeout(torreAutoT);if(DG)DG.auto=false}salvar()}
+  if(x.closest('#dgsaida'))clearTimeout(torreAutoT);
+});
+// ----- interface -----
+function torreAbrir(){if(!(S&&S.local==='cidade'&&S.mapa==='lunare')){log('🗼 A <b>Torre do Esquecimento</b> fica em <b>Lunare</b>. Fale com Odo, o Caravaneiro, ao sul da Cidade do Dragão.');return}mdlCria('torre','🗼 Torre do Esquecimento','Sobe até onde você aguentar · reinicia toda segunda-feira',720).hidden=false;torreMsg='';torreG();torreRankSub();torreRender()}
+function torreRender(){
+  const el=document.getElementById('torre');if(!el||el.hidden||!S)return;const b=mdlCorpo('torre'),t=torreG();
+  let h='';if(torreMsg)h+='<div class="g-msg">'+esc(torreMsg)+'</div>';
+  h+='<div class="g-tabs">'+[['subir','⬆️ Subir'],['rank','🏆 Ranking']].map(([k,n])=>'<button data-ta="'+k+'" class="'+(torreAba===k?'on':'')+'">'+n+(k==='rank'&&torreSemPassadaDisponivel()?' •':'')+'</button>').join('')+'</div>';
+  if(S.lvl<TORRE_NV){h+='<div class="g-card"><h4>Torre trancada</h4><p class="mut" style="margin:0">A Torre do Esquecimento só abre para quem tem nível '+TORRE_NV+'.</p></div>';b.innerHTML=h;return}
+  if(torreAba==='subir'){
+    const f=t.a+1,d=torreDef(f),fx=torreFaixa(f),big=f%10===0;
+    h+='<div class="g-card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h4 style="font-size:18px">Andar '+f+(big?' · 🌀 Guardião':'')+'</h4><span class="mut" style="font-size:12px">reinicia em '+faltaTxt(semanaFimMs(semanaKey())-Date.now())+'</span></div>'
+     +'<div class="mut" style="font-size:12px;margin:2px 0 6px">Recorde da semana: <b style="color:#ffe08a">'+t.a+'</b> · melhor de todas as semanas: <b>'+(t.tot||0)+'</b></div>'
+     +'<div style="font-size:12.5px">Inimigos: '+[...new Set(fx.mob.concat([fx.boss]))].map(id=>(TORRE_IC[id]||'')+' '+MON[id].n).join(', ')+'.<br>Guardião: <b>'+esc(d.boss.n)+'</b> (PV '+fmtN(d.boss.hp)+', CA '+d.boss.ca+').</div>'
+     +'<div style="margin-top:10px"><button class="g-btn" data-tgo="1">⚔️ Subir ao andar '+f+'</button> <label style="font-size:12px;margin-left:8px"><input type="checkbox" data-tauto="1"'+(t.auto?' checked':'')+'> subir automaticamente</label></div>'
+     +'<div class="g-sub" style="margin-top:6px">Cada andar começa com seu PV cheio. Poções usadas na luta saem do inventário. Cada andar novo dá ouro e XP; a cada 10 há um Guardião mais forte.</div></div>';
+    h+='<div class="g-sec">Baús de marco (resetam toda semana)</div>';
+    for(const [mf,bid] of TORRE_MARCOS){const ok=t.a>=mf,rec=t.cl[mf],bb=BAUS.free[bid];
+      h+='<div class="g-row"><span class="gi">'+bb.ic+'</span><div class="gn"><b>Andar '+mf+' · '+bb.n+'</b><small>'+(ok?'Alcançado!':'Faltam '+(mf-t.a)+' andares')+'</small></div><button class="g-btn" data-tmarco="'+mf+'"'+(ok&&!rec?'':' disabled')+'>'+(rec?'✔ Recebido':ok?'Receber':'Bloqueado')+'</button></div>'}
+  }else{
+    const L=torreSemana(t.w),ant=semanaAnt(t.w),A=torreSemana(ant);
+    h+='<div class="g-sub">Ranking desta semana: andar mais alto alcançado (empate: quem chegou primeiro). '+(gldOn()?'':'Sem conexão: só você aparece.')+'</div>';
+    if(!L.length)h+='<div class="g-card"><p class="mut" style="margin:0">Ninguém subiu ainda esta semana.</p></div>';
+    L.slice(0,30).forEach((x,i)=>{h+='<div class="g-row'+(x.u===(UID||'eu')?' eu':'')+'"><span class="gi">'+(['🥇','🥈','🥉'][i]||'#'+(i+1))+'</span><div class="gn"><b>'+CLASSES[x.c].ic+' '+esc(x.n)+'</b><small>Nv '+x.l+'</small></div><div class="gv">Andar '+x.v+'</div></div>'});
+    h+='<div class="g-sec">Semana passada (de '+ant.slice(8)+'/'+ant.slice(5,7)+')</div>';
+    if(!A.length)h+='<div class="g-sub">Ninguém subiu.</div>';
+    A.slice(0,3).forEach((x,i)=>{h+='<div class="g-row'+(x.u===(UID||'eu')?' eu':'')+'"><span class="gi">'+['🥇','🥈','🥉'][i]+'</span><div class="gn"><b>'+CLASSES[x.c].ic+' '+esc(x.n)+'</b><small>'+esc(TORRE_TIT[i])+' · baú '+BAUS.free[TORRE_PREMIO_SEM[i]].n+'</small></div><div class="gv">Andar '+x.v+'</div></div>'});
+    if(torreSemPassadaDisponivel())h+='<button class="g-btn" data-tsem="1" style="margin-top:6px">🎁 Receber prêmio da semana passada</button>';
+  }
+  b.innerHTML=h;
+}
+document.addEventListener('click',e=>{
+  const el=document.getElementById('torre');if(!el||el.hidden||!el.contains(e.target))return;const t=e.target;let x;
+  if(x=t.closest('[data-ta]')){torreAba=x.dataset.ta;torreMsg='';torreRender()}
+  else if(t.closest('[data-tgo]'))torreIniciar();
+  else if(x=t.closest('[data-tmarco]')){const f=+x.dataset.tmarco,m=TORRE_MARCOS.find(q=>q[0]===f),tg=torreG();if(!m||tg.a<f||tg.cl[f])return;
+    const l=[];rcGuardar({t:'bau',id:m[1]},l);tg.cl[f]=1;torreMsg='Andar '+f+': '+l.join(' · ');log('🗼 Marco da Torre (andar '+f+'): '+l.join(' · '));salvar();torreRender()}
+  else if(t.closest('[data-tsem]'))torreReceberSemana();
+  else if(t.dataset&&t.dataset.tauto){torreG().auto=t.checked;salvar()}
+});
+
+// ===================== CLIMA E CICLO DIA/NOITE =====================
+// O relógio é o de Brasília (UTC-3), igual para todos os jogadores. O clima muda a cada 3 horas e sai de um sorteio
+// determinístico (mesma semente = mesmo clima para todos). Pequenos bônus premiam quem joga em cada momento.
+const MUNDO_FASES=[
+ {id:'amanhecer',n:'Amanhecer',ic:'🌅',de:5,ate:7,amb:{a:.16,c:'90,60,80'}},
+ {id:'dia',n:'Dia',ic:'☀️',de:7,ate:17,amb:{a:.03,c:'30,40,80'}},
+ {id:'entardecer',n:'Entardecer',ic:'🌇',de:17,ate:19,amb:{a:.20,c:'110,50,40'}},
+ {id:'noite',n:'Noite',ic:'🌙',de:19,ate:29,amb:{a:.46,c:'8,10,42'}}];
+const MUNDO_CLIMAS={
+ limpo:{n:'Céu limpo',ic:'🌤️',p:36,amb:0,xp:0,ouro:0,drop:0,txt:'Sem efeitos.'},
+ nublado:{n:'Nublado',ic:'☁️',p:24,amb:.04,xp:0,ouro:0,drop:0,txt:'Sem efeitos.'},
+ chuva:{n:'Chuva',ic:'🌧️',p:20,amb:.09,xp:0,ouro:.10,drop:0,txt:'+10% de ouro dos monstros.'},
+ tempestade:{n:'Tempestade',ic:'⛈️',p:7,amb:.14,xp:.10,ouro:.20,drop:0,txt:'+10% de XP e +20% de ouro dos monstros.'},
+ neblina:{n:'Neblina',ic:'🌫️',p:10,amb:.07,xp:0,ouro:0,drop:.10,txt:'+10% de chance de drops e poções.'},
+ neve:{n:'Neve',ic:'❄️',p:3,amb:.05,xp:.05,ouro:0,drop:.05,txt:'+5% de XP e +5% de drops.'}};
+const MUNDO_BONUS_FASE={noite:{xp:.10,ouro:0,drop:.20,txt:'+10% de XP e +20% de chance de drops e poções.'},amanhecer:{xp:0,ouro:.05,drop:0,txt:'+5% de ouro dos monstros.'},entardecer:{xp:0,ouro:.05,drop:0,txt:'+5% de ouro dos monstros.'},dia:{xp:0,ouro:0,drop:0,txt:'Sem efeitos.'}};
+function mundoHoraBr(ms){const d=new Date((ms||Date.now())-3*3600000);return d.getUTCHours()+d.getUTCMinutes()/60}
+function mundoFase(ms){const h=mundoHoraBr(ms),h2=h<5?h+24:h;return MUNDO_FASES.find(f=>h2>=f.de&&h2<f.ate)||MUNDO_FASES[3]}
+function mundoClimaId(ms){
+  const bloco=Math.floor(((ms||Date.now())-3*3600000)/(3*3600000)),r=rng('clima-'+bloco);
+  const tot=Object.values(MUNDO_CLIMAS).reduce((s,c)=>s+c.p,0);let x=r()*tot;
+  for(const k in MUNDO_CLIMAS){x-=MUNDO_CLIMAS[k].p;if(x<=0)return k}return 'limpo';
+}
+// neve só cai na Tundra Gélida; fora dela a "neve" vira chuva fraca e a chuva vira... chuva
+function mundoClima(ms){
+  let k=mundoClimaId(ms);
+  const tundra=S&&S.local!=='cidade'&&H_&&H_().bioma==='tundra';
+  if(tundra&&(k==='chuva'||k==='tempestade'))k='neve';
+  else if(k==='neve'&&!tundra)k='nublado';
+  return Object.assign({id:k},MUNDO_CLIMAS[k]);
+}
+function mundoProxMudanca(){const b=3*3600000,t=Date.now()-3*3600000;return Math.ceil(t/b)*b+3*3600000-Date.now()}
+const mundoCid=()=>S&&S.local==='cidade';
+// bônus total (fase do dia + clima). Em Lunare vale sempre a noite
+function mundoBonus(){
+  const f=mundoFase(),c=mundoClima(),bf=MUNDO_BONUS_FASE[f.id];
+  return{xp:bf.xp+c.xp,ouro:bf.ouro+c.ouro,drop:bf.drop+c.drop,fase:f,clima:c};
+}
+// luz do ambiente: usada pela cidade (e, com furos de luz, pelas caçadas)
+function mundoAmb(mapa){
+  if(mapa==='lunare')return{a:.44,c:'8,10,48'};
+  const f=mundoFase(),c=mundoClima();let a=f.amb.a+(f.id==='noite'?0:c.amb)*.6+(f.id==='noite'?c.amb*.4:0);
+  return{a:Math.min(.66,a),c:f.amb.c};
+}
+// ---------- efeitos visuais por cima da cena ----------
+function mundoFx(t){
+  if(!S||dentro)return;
+  const cid=mundoCid(),lun=cid&&MAPA==='lunare',c=lun?{id:'limpo'}:mundoClima(),f=mundoFase();
+  // caçadas: escurece de noite/entardecer, deixando a fogueira e o herói iluminados
+  if(!cid){
+    const am=mundoAmb('hunt');
+    if(am.a>.05&&f.id!=='dia'){
+      const a=Math.min(.5,am.a*.8);
+      LZx.globalCompositeOperation='source-over';LZx.clearRect(0,0,W,H);LZx.fillStyle='rgba('+am.c+','+a+')';LZx.fillRect(0,0,W,H);
+      LZx.globalCompositeOperation='destination-out';
+      const fl=1+Math.sin(t/70)*.04;LZx.drawImage(LUZ,camp.x-150*fl,camp.y-150*fl,300*fl,300*fl);LZx.drawImage(LUZ,hero.x-60,hero.y-70,120,120);
+      g.drawImage(LZ,0,0);
+    }
+  }
+  if(lun)return mundoLunar(t);
+  const id=c.id;
+  if(id==='chuva'||id==='tempestade'||id==='neve'){
+    const n=id==='tempestade'?150:id==='chuva'?90:70;
+    g.save();
+    if(id==='neve'){g.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<n;i++){const x=((i*83.7+t*.012*(1+i%3)+Math.sin(t/900+i)*14)%W+W)%W,y=((i*47.3+t*.03*(1+i%4*.3))%H);g.fillRect(x|0,y|0,2,2)}}
+    else{g.strokeStyle='rgba(170,200,240,'+(id==='tempestade'?.6:.42)+')';g.lineWidth=1;g.beginPath();const v=id==='tempestade'?1.5:1.1;
+      for(let i=0;i<n;i++){const x=((i*53.7+t*.09*v)%(W+40))-20,y=((i*131.3+t*.9*v)%(H+20))-10;g.moveTo(x,y);g.lineTo(x-3,y+9*v)}g.stroke()}
+    g.restore();
+    if(id==='tempestade'){const k=Math.floor(t/3500),ph=t%3500;if(rng('rai'+k)()<.7&&(ph<80||(ph>160&&ph<220))){g.fillStyle='rgba(235,240,255,'+(ph<80?.5:.3)+')';g.fillRect(0,0,W,H)}}
+  }
+  if(id==='neblina'||id==='nublado'){
+    g.save();g.globalAlpha=id==='neblina'?.22:.06;g.fillStyle='#dfe6ef';
+    if(id==='neblina')for(let i=0;i<5;i++){const x=((t/(30+i*8)+i*190)%(W+360))-180,y=60+i*62+Math.sin(t/2000+i)*8;g.beginPath();g.ellipse(x,y,170,28,0,0,7);g.fill()}
+    else g.fillRect(0,0,W,H);
+    g.restore();
+  }
+}
+// Lunare: pétalas de luz e raios da lua (sempre noite)
+function mundoLunar(t){
+  g.save();g.globalAlpha=.08;g.fillStyle='#aab8ff';
+  for(let i=0;i<4;i++){g.beginPath();const x=120+i*170;g.moveTo(x,0);g.lineTo(x+60,0);g.lineTo(x+20+Math.sin(t/3000+i)*20,H);g.lineTo(x-80,H);g.fill()}
+  g.restore();
+}
+// ---------- selo na tela ----------
+(function(){
+  const gw=document.querySelector('.gw');if(!gw)return;
+  const b=document.createElement('div');b.id='mundoSelo';b.style.cssText='position:absolute;right:8px;top:8px;z-index:4;background:rgba(18,14,10,.72);border:1px solid #6b4f26;color:#ffe9a8;border-radius:10px;padding:3px 9px;font:12px sans-serif;cursor:pointer;user-select:none';
+  gw.appendChild(b);let tip=null;
+  const atualiza=()=>{if(!S||!document.getElementById('criar').hidden){b.style.display='none';return}b.style.display='';
+    const lun=S.local==='cidade'&&S.mapa==='lunare',f=lun?MUNDO_FASES[3]:mundoFase(),c=lun?null:mundoClima();
+    b.textContent=(lun?'🌙 Lunare · noite eterna':f.ic+' '+f.n+' · '+c.ic+' '+c.n)};
+  b.onclick=()=>{
+    if(tip){tip.remove();tip=null;return}
+    const bo=mundoBonus(),m=Math.round(mundoProxMudanca()/60000),hh=mundoHoraBr(),hm=String(Math.floor(hh)).padStart(2,'0')+':'+String(Math.floor((hh%1)*60)).padStart(2,'0');
+    tip=document.createElement('div');tip.style.cssText='position:absolute;right:8px;top:36px;z-index:5;width:250px;background:rgba(18,14,10,.94);border:1px solid #c9a227;color:#ffe9a8;border-radius:10px;padding:8px 10px;font:12px/1.4 sans-serif';
+    tip.innerHTML='<b>'+bo.fase.ic+' '+bo.fase.n+'</b> · hora de Brasília '+hm+'<br><span style="opacity:.85">'+MUNDO_BONUS_FASE[bo.fase.id].txt+'</span><div style="margin-top:6px"><b>'+bo.clima.ic+' '+bo.clima.n+'</b><br><span style="opacity:.85">'+bo.clima.txt+'</span></div><div style="margin-top:6px;opacity:.8">O clima muda em ~'+(m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min')+'. Os bônus valem nas caçadas.</div>';
+    gw.appendChild(tip);setTimeout(()=>{if(tip){tip.remove();tip=null}},9000)};
+  setInterval(atualiza,2000);atualiza();
+})();
+// desenha por cima de tudo: a cena (caçada ou cidade) e depois o clima
+const _desenharBase=desenhar;
+desenhar=function(t){_desenharBase(t);try{mundoFx(t)}catch(e){}};
 
 // ===================== INTERFACE =====================
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -7763,9 +8707,11 @@ function montar(){
   const bb=mk(false,'🎒','Bolsa','Equipamentos, poções e materiais',()=>{});bb.id='bolsaBtn';
   const bo=mk(false,'🤖','Bot','Bot de ataque e de poção: ligar e desligar',()=>{});bo.id='botBtn';bo.querySelector('span').insertAdjacentHTML('afterend','<em></em>');
   const bf=mk(false,'👤','Perfil','Aventureiro, amigos, correio e sugestões',()=>{});bf.id='perfilBtn';bf.querySelector('span').insertAdjacentHTML('afterend','<em></em>');const fill=document.createElement('div');fill.className='mfill';
+  const bg=mk(false,'🏯','Guilda','Sua guilda: chat, cofre e missões semanais',()=>{});bg.id='guildaBtn';
+  const bde=mk(false,'⚔️','Desafios','Torre do Esquecimento, Torneio e Campanha',()=>{});bde.id='desafiosBtn';
   const bk=mk(false,'📚','Catálogo','Missões e bestiário',()=>{});bk.id='catalogoBtn';bk.querySelector('span').insertAdjacentHTML('afterend','<em></em>');
-  $('menu').append(bk,sep(),bb,sep(),bh,sep(),bc,lj,sep(),bd,ba,bo,sep(),br,bp,fill,sep(),bf);if(typeof somMenuBtn==='function')somMenuBtn();
-  if(cid){$('hinfo').innerHTML='🏰 <b>Cidade do Dragão</b>: zona segura. Caminhe com as <b>setas</b> ou <b>WASD</b> (ou clique no chão). A cidade tem 4 áreas: <b>magia</b> (noroeste, poções), <b>Guarda de Ferro</b> (nordeste, armas e Ferreiro), <b>Estalagem</b> (sudoeste: Taverna do Troll Caolho, Leilão e Capela) e as <b>casas</b> (sudeste, Mercador e Ladino). Tecle <b>E</b> perto dos NPCs e da porta da Taverna. Aqui, e só aqui, você vê os outros jogadores.';return}
+  $('menu').append(bk,sep(),bb,sep(),bh,sep(),bc,lj,sep(),bd,bde,bg,ba,bo,sep(),br,bp,fill,sep(),bf);if(typeof somMenuBtn==='function')somMenuBtn();
+  if(cid){$('hinfo').innerHTML=S.mapa==='lunare'?'🌙 <b>Lunare, a Cidade da Lua</b>: zona segura, sempre noite. Caminhe com as <b>setas</b> ou <b>WASD</b> (ou clique no chão). No centro fica a <b>Torre do Esquecimento</b> (fale com o <b>Vigia da Torre</b> e veja o <b>Quadro da Torre</b>); o <b>Templo da Lua</b> fica a nordeste, o <b>Observatório</b> a noroeste. Para voltar à Cidade do Dragão, fale com <b>Odo, o Caravaneiro</b>, no portão sul. Tecle <b>E</b> perto dos NPCs.':'🏰 <b>Cidade do Dragão</b>: zona segura. Caminhe com as <b>setas</b> ou <b>WASD</b> (ou clique no chão). Dentro das muralhas: <b>magia</b> (noroeste, poções), <b>Guarda de Ferro</b> (nordeste, armas e Ferreiro), <b>Estalagem</b> (sudoeste: Taverna, Leilão e Capela) e as <b>casas</b> (sudeste, Mercador e Ladino). Fora dos portões: <b>Jardins Reais</b> (norte, Arauto), <b>Arena dos Campeões</b> (leste, Mestre da Arena), bairro dos artesãos (oeste), fazendas, lago e bosque, e ao sul o <b>Portão de Lunare</b> (Caravaneiro Odo). Tecle <b>E</b> perto dos NPCs. Aqui, e só aqui, você vê os outros jogadores.';return}
   $('hinfo').innerHTML='<b>Bônus de XP do seu nível: ×'+String(xpMult(S.lvl)).replace('.',',')+'</b> · Monstros: '+h.mons.map(m=>m.n+' (ND '+crTxt(m.cr)+', '+Math.max(1,Math.round(m.xp*h.fx*xpMult(S.lvl)))+' XP)').join(', ')+(S.lvl>=h.max?' <span class="warn">⚠️ Nível máximo desta hunt: sem XP nem loot. Escolha outra hunt.</span>':'')+(S.hunt===0?' <span class="mut">· Na Campina, se você ia cair, fica com 1 PV e corre para o refúgio.</span>':'');
 }
 
@@ -7846,7 +8792,7 @@ function tipHtml(slot,it,rod){
   if(it.bhp)lin('PV máximos','+'+it.bhp,'#6fdc7a');
   if(it.nv>1)lin('Nível sugerido',it.nv);
   if(it.lig)lin('Vínculo','ligado a você · não pode ser vendido','#ffb347');
-  else if(it.preco)lin('Valor de venda','💰 '+Math.max(1,Math.floor(it.preco/2)));
+  else if(it.preco)lin('Valor de venda','💰 '+vendaItem(it));
   return '<div class="th"><span class="ti">'+it.ic+'</span><div><b style="color:'+cor+'">'+it.n+'</b><small>'+tipo+' · '+nm+'</small></div></div>'+L.join('')+(it.txt?'<p class="td">'+it.txt+'</p>':'')+'<p class="tf">'+(rod||'Clique para desequipar')+'</p>';
 }
 (function(){
@@ -7993,10 +8939,18 @@ function lojaRender(){
       const l=Object.values(ITENS).filter(i=>i.tipo===tp&&!i.mag&&classeOk(i)&&(!lim||!soCid(i))).sort((a,b)=>a.nv-b.nv||a.preco-b.preco);
       if(!l.length)continue;h+='<div class="sec">'+tit+(tp==='arma'?' · ★ = proficiência da sua classe':'')+'</div>';
       for(const i of l){const trav=S.lvl<i.nv,sem=S.gold<i.preco,tem=S.equip[i.s]===i.id||S.itens.includes(i.id);
-        h+='<div class="item" data-tid="'+i.id+'" data-tf="Clique em Comprar para adquirir"><div class="ico" style="font-size:30px">'+i.ic+'</div><div class="it-t"><b>'+i.n+'</b>'+profTag(i)+'<span class="tag">nv '+i.nv+'</span><p class="mut">'+i.txt+'</p></div><div class="buy"><div class="preco">💰 '+i.preco+'</div><button data-i="'+i.id+'"'+(trav||sem?' disabled':'')+'>'+(trav?'🔒 Nv '+i.nv:tem?'Comprar outro':'Comprar')+'</button></div></div>'}
+        h+='<div class="item" data-tid="'+i.id+'" data-tf="Clique em Comprar para adquirir"><div class="ico" style="font-size:30px">'+i.ic+'</div><div class="it-t"><b>'+i.n+'</b>'+profTag(i)+'<span class="tag">nv '+i.nv+'</span><p class="mut">'+i.txt+'</p></div><div class="buy"><div class="preco">💰 '+i.preco.toLocaleString('pt-BR')+'</div><button data-i="'+i.id+'"'+(trav||sem?' disabled':'')+'>'+(trav?'🔒 Nv '+i.nv:tem?'Comprar outro':'Comprar')+'</button></div></div>'}
     }
   }else if(lojaAba==='magico'){
-    h='<div class="vazio-l mut">✨ Nenhum item mágico à venda ainda.<br><small>Em breve, assim que a lista de itens estiver definida.</small></div>';
+    if(lojaModo!=='armeiro'&&lojaModo!=='estrada')h='<div class="vazio-l mut">✨ Os itens mágicos são vendidos por <b>Dunstan, o Armeiro</b>.</div>';
+    else if(lojaModo==='estrada')h='<div class="vazio-l mut">✨ Itens mágicos só são vendidos no <b>Mercado da Cidade do Dragão</b>, com Dunstan, o Armeiro.</div>';
+    else{
+      h+='<div class="mut" style="font-size:12px;padding:0 2px">✨ Cada item mágico é a versão <b>+1</b> do equipamento comum: <b>+1 de dano</b> nas armas (só com proficiência) e <b>+1 de CA</b> em armaduras, escudos e peças.</div>';
+      for(const [tit,tp] of [['Armas +1','arma'],['Armaduras +1','armadura'],['Escudo +1','escudo'],['Capacetes, luvas, calças e calçados +1','peca']]){
+        const l=Object.values(ITENS).filter(i=>i.tipo===tp&&i.mag&&/_m1$/.test(i.id)&&classeOk(i)).sort((a,b)=>a.nv-b.nv||a.preco-b.preco);
+        if(!l.length)continue;h+='<div class="sec">'+tit+(tp==='arma'?' · ★ = proficiência da sua classe':'')+'</div>';
+        for(const i of l){const trav=S.lvl<i.nv,sem=S.gold<i.preco,tem=S.equip[i.s]===i.id||S.itens.includes(i.id);
+          h+='<div class="item" data-tid="'+i.id+'" data-tf="Clique em Comprar para adquirir"><div class="ico" style="font-size:30px">'+i.ic+'</div><div class="it-t"><b style="color:#7fc8ff">'+i.n+'</b>'+profTag(i)+'<span class="tag">nv '+i.nv+'</span><p class="mut">'+i.txt+'</p></div><div class="buy"><div class="preco">💰 '+i.preco.toLocaleString('pt-BR')+'</div><button data-i="'+i.id+'"'+(trav||sem?' disabled':'')+'>'+(trav?'🔒 Nv '+i.nv:tem?'Comprar outro':'Comprar')+'</button></div></div>'}}}
   }else{
     const mats=Object.keys(S.bag).filter(id=>S.bag[id]>0&&MATS[id]&&!MATS[id].esp);
     h+='<div class="sec">Materiais</div>';
@@ -8006,7 +8960,7 @@ function lojaRender(){
     h+='<div class="sec">Equipamentos guardados</div>';
     if(!S.itens.length)h+='<div class="mut" style="padding:6px">Nada guardado.</div>';
     S.itens.forEach((id,ix)=>{const i=ITENS[id];
-      h+='<div class="item" data-tid="'+i.id+'" data-tf="Clique em Vender para vender este item"><div class="ico" style="font-size:28px">'+i.ic+'</div><div class="it-t"><b>'+i.n+'</b><p class="mut">'+i.txt+'</p></div><div class="buy"><button data-vi="'+ix+'"'+(i.lig?' disabled':'')+'>'+(i.lig?'Não vende':'Vender<br>💰 '+Math.max(1,Math.floor(i.preco/2)))+'</button></div></div>'});
+      h+='<div class="item" data-tid="'+i.id+'" data-tf="Clique em Vender para vender este item"><div class="ico" style="font-size:28px">'+i.ic+'</div><div class="it-t"><b>'+i.n+'</b><p class="mut">'+i.txt+'</p></div><div class="buy"><button data-vi="'+ix+'"'+(i.lig?' disabled':'')+'>'+(i.lig?'Não vende':'Vender<br>💰 '+vendaItem(i))+'</button></div></div>'});
   }
   $('llista').innerHTML=h;
 }
@@ -8015,7 +8969,7 @@ $('llista').onclick=e=>{
   if(b.dataset.p){const p=POCOES.find(x=>x.id===b.dataset.p);if(S.lvl>=p.nv&&S.gold>=p.preco&&!(soCid(p)&&S.local!=='cidade')){S.gold-=p.preco;S.inv[p.id]++;log('🛒 Comprou '+p.n+'.')}}
   else if(b.dataset.i){const i=ITENS[b.dataset.i];if(S.lvl>=i.nv&&S.gold>=i.preco&&classeOk(i)&&!(soCid(i)&&S.local!=='cidade')){S.gold-=i.preco;S.itens.push(i.id);log('🛒 Comprou '+i.n+'. Equipe pela Bolsa.')}}
   else if(b.dataset.v){const id=b.dataset.v,q=S.bag[id]||0;S.gold+=q*MATS[id].v;S.bag[id]=0;log('💰 Vendeu '+q+'× '+MATS[id].n+'.')}
-  else if(b.dataset.vi!==undefined){const ix=+b.dataset.vi,i=ITENS[S.itens[ix]];if(i&&!i.lig){S.gold+=Math.max(1,Math.floor(i.preco/2));S.itens.splice(ix,1);log('💰 Vendeu '+i.n+'.')}}
+  else if(b.dataset.vi!==undefined){const ix=+b.dataset.vi,i=ITENS[S.itens[ix]];if(i&&!i.lig){S.gold+=vendaItem(i);S.itens.splice(ix,1);log('💰 Vendeu '+i.n+'.')}}
   lojaKey='';lojaRender();salvar();
 };
 $('ta1').onclick=()=>{lojaAba='normal';lojaKey='';lojaRender()};
@@ -8035,7 +8989,7 @@ $('hlista').onclick=e=>{const b=e.target.closest('button[data-h]');if(!b||b.disa
 $('hx').onclick=huntsFechar;
 
 // ----- bolsa (grade de espaços) -----
-let bolsaKey='',bolsaAba='todos',bolsaOrd='tipo',bolsaBusca='';
+let bolsaKey='',bolsaAba='todos',bolsaOrd='tipo',bolsaBusca='',bolsaMsg='';
 const BOLSA_ABAS=[['todos','Todos'],['armas','Armas'],['armaduras','Armaduras'],['pocoes','Poções'],['mats','Materiais'],['esp','Especiais']],BOLSA_MIN=25;
 function bolsaAbrir(){$('bolsa').hidden=false;bolsaKey='';bolsaRender()}
 function bolsaFechar(){$('bolsa').hidden=true}
@@ -8048,10 +9002,19 @@ function bolsaSlots(){
   for(const p of POCOES)if(S.inv[p.id]>0)L.push({k:'p:'+p.id,aba:'pocoes',n:p.n,ic:'🧪',q:S.inv[p.id],cor:p.cor,lock:S.lvl<p.nv,ord:1,tpot:p.id});
   for(const id of Object.keys(S.bag).filter(i=>S.bag[i]>0&&MATS[i])){const m=MATS[id];
     L.push({k:'m:'+id,aba:m.esp?'esp':'mats',n:m.n,ic:m.ic,q:S.bag[id],cor:RAR[m.r].cor,lock:false,ord:m.esp?3:2,tmat:id})}
+  if(S.bau)for(const id of Object.keys(S.bau).filter(k=>S.bau[k]>0&&BAUS.free[k])){const b=BAUS.free[id];
+    L.push({k:'b:'+id,aba:'esp',n:b.n,ic:b.ic,q:S.bau[id],cor:{comum:'#b9a47a',incomum:'#6fcf6f',raro:'#4aa3ff',epico:'#b36bff',lendario:'#ffd24d'}[id],lock:false,ord:4,tbau:id})}
   return L;
 }
+// abre um baú da Bolsa: ouro, poções e chance de item mágico (+1) caem na hora
+function bolsaAbrirBau(id){
+  if(!S.bau||!(S.bau[id]>0)||!BAUS.free[id])return;
+  S.bau[id]--;const L=[];recBau(id,false,L);somFx('bau');
+  bolsaMsg='<b>'+BAUS.free[id].ic+' '+BAUS.free[id].n+' aberto!</b><br>'+L.join('<br>');
+  log('📦 Abriu '+BAUS.free[id].n+': '+L.join(' · '));bolsaKey='';salvar();
+}
 function bolsaRender(){
-  const key=JSON.stringify([S.itens,S.bag,S.inv,S.equip,S.lvl,S.gold,S.vg&&S.vg.xp,bolsaAba,bolsaOrd,bolsaBusca,S.hp]);if(key===bolsaKey)return;bolsaKey=key;
+  const key=JSON.stringify([S.itens,S.bag,S.inv,S.equip,S.lvl,S.gold,S.vg&&S.vg.xp,bolsaAba,bolsaOrd,bolsaBusca,S.hp,S.bau,bolsaMsg]);if(key===bolsaKey)return;bolsaKey=key;
   $('bg').textContent='💰 '+S.gold.toLocaleString('pt-BR');
   const todos=bolsaSlots();let L=todos.filter(s=>bolsaAba==='todos'||s.aba===bolsaAba);
   const q=bolsaBusca.trim().toLowerCase();if(q)L=L.filter(s=>s.n.toLowerCase().includes(q));
@@ -8061,13 +9024,14 @@ function bolsaRender(){
   h+='<div class="bs-tabs">'+BOLSA_ABAS.map(([k,n])=>{const c=todos.filter(s=>k==='todos'||s.aba===k).length;return'<button data-ba="'+k+'" class="'+(k===bolsaAba?'on':'')+(c?'':' vz')+'">'+n+'</button>'}).join('')+'</div>';
   h+='<div class="bs-grid">';
   for(const s of L){
-    h+='<div class="bs" style="--rc:'+s.cor+'" data-bs="'+s.k+'"'+(s.tid?' data-tid="'+s.tid+'" data-tf="'+esc(s.tf)+'"':'')+(s.tpot?' data-tpot="'+s.tpot+'"':'')+(s.tmat?' data-tmat="'+s.tmat+'" data-tbag="1"':'')+'><span class="bi">'+s.ic+'</span>'+(s.q>1?'<b>'+bK(s.q)+'</b>':'')+(s.lock?'<u>🔒</u>':'')+'</div>';
+    h+='<div class="bs" style="--rc:'+s.cor+'" data-bs="'+s.k+'"'+(s.tid?' data-tid="'+s.tid+'" data-tf="'+esc(s.tf)+'"':'')+(s.tpot?' data-tpot="'+s.tpot+'"':'')+(s.tmat?' data-tmat="'+s.tmat+'" data-tbag="1"':'')+(s.tbau?' title="'+esc(s.n)+' · clique para abrir"':'')+'><span class="bi">'+s.ic+'</span>'+(s.q>1?'<b>'+bK(s.q)+'</b>':'')+(s.lock?'<u>🔒</u>':'')+'</div>';
   }
   const vazios=Math.max(0,Math.ceil(Math.max(L.length,BOLSA_MIN)/5)*5-L.length);
   for(let i=0;i<vazios;i++)h+='<div class="bs vz"></div>';
   h+='</div>';
   if(!L.length)h+='<div class="mut" style="padding:6px 2px;font-size:12px">'+(q?'Nada encontrado.':'Nenhum item nesta aba.')+'</div>';
-  h+='<div class="bs-dica">Clique num equipamento para vestir, numa poção para beber. Passe o mouse para ver a descrição.</div>';
+  if(bolsaMsg)h+='<div class="bs-vg" style="border-color:#ffe08a">'+bolsaMsg+' <button data-bmx="1" class="off" style="padding:2px 8px;font-size:11px">ok</button></div>';
+  h+='<div class="bs-dica">Clique num equipamento para vestir, numa poção para beber, num baú (aba Especiais) para abrir. Passe o mouse para ver a descrição.</div>';
   if(S.classe==='paladino'&&S.vg){const nv=vgNv(),prox=VG_XP[nv];
     h+='<div class="bs-vg"><b>🗡️ Vingadora Sagrada · '+VG_NOME[nv]+'</b><br>'+(nv<6?'XP da arma: '+S.vg.xp.toLocaleString('pt-BR')+' / '+prox.toLocaleString('pt-BR'):'XP da arma: '+S.vg.xp.toLocaleString('pt-BR')+' (nível Suprema)')+'</div>'}
   else if(S.classe==='paladino'&&S.lvl>=10&&!S.itens.includes('vingadora')&&S.equip.arma!=='vingadora')h+='<div class="bs-vg"><b>🗡️ Missão do Paladino</b><br>A Vingadora Sagrada só cai do Boss final das dungeons solo (Nv 10, 15 e 20). <button data-vgtest="1" class="off">[teste] receber a arma agora</button></div>';
@@ -8084,10 +9048,12 @@ function bolsaEquipar(id){
 }
 $('blista').onclick=e=>{
   if(e.target.dataset.vgtest&&S.classe==='paladino'&&!S.vg){S.vg={xp:0,cd:{},t:{}};S.unica='vingadora';S.itens.push('vingadora');log('🗡️ Você recebeu a <b>Vingadora Sagrada</b> (modo teste).');bolsaKey='';salvar();return}
+  if(e.target.dataset.bmx){bolsaMsg='';bolsaKey='';bolsaRender();return}
   const ab=e.target.closest('[data-ba]');if(ab){bolsaAba=ab.dataset.ba;bolsaKey='';bolsaRender();return}
   if(e.target.closest('#bord')){bolsaOrd=({tipo:'nome',nome:'qtd',qtd:'tipo'})[bolsaOrd];bolsaKey='';bolsaRender();return}
   const s=e.target.closest('[data-bs]');if(!s)return;const [t,id]=s.dataset.bs.split(':');
   if(t==='i')bolsaEquipar(id);
+  else if(t==='b')bolsaAbrirBau(id);
   else if(t==='p'){const p=POCOES.find(q=>q.id===id);if(p&&S.inv[id]>0&&S.lvl>=p.nv&&S.hp<maxhp()){somFx('pocao');S.inv[id]--;anPocao(id);msProg('pot',1);curar(rollq(p.q,4)+p.b,'Você bebe '+p.n);bolsaKey='';salvar()}}
 };
 $('blista').addEventListener('input',e=>{if(e.target.id==='bbusca'){bolsaBusca=e.target.value;bolsaKey='';bolsaRender()}});
