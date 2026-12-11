@@ -577,6 +577,18 @@ h1{text-shadow:0 1px 0 rgba(255,255,255,.4);letter-spacing:.3px}
   <div style="padding:10px 14px;border-top:1px solid var(--bd)"><button id="escok" style="width:100%;margin:0">✔ Confirmar escolhas de hoje</button></div>
  </div>
 </div>
+<div id="csov" class="ov" hidden>
+ <div class="shop" style="max-width:560px" role="dialog" aria-label="Caçada Sombria">
+  <div class="sh-top"><div><b>🌑 Caçada Sombria</b><small>Envie o personagem · materiais para o Mestre Artífice</small></div><button class="x" id="csx" aria-label="Fechar">✕</button></div>
+  <div id="csbody" class="lst" style="max-height:72vh"></div>
+ </div>
+</div>
+<div id="ofic" class="ov" hidden>
+ <div class="shop" style="max-width:600px" role="dialog" aria-label="Oficina do Artífice">
+  <div class="sh-top"><div><b id="ofh">🧙 Zafir Chapéu-Azul</b><small>Materiais das Caçadas Sombrias + ouro · itens mágicos Tier 1 a 3</small></div><div class="gold" id="ofg">💰 0</div><button class="x" id="ofx" aria-label="Fechar">✕</button></div>
+  <div id="ofbody" class="lst" style="max-height:72vh"></div>
+ </div>
+</div>
 <div id="ferr" class="ov" hidden>
  <div class="shop" style="max-width:560px" role="dialog" aria-label="Ferreiro">
   <div class="sh-top"><div><b>⚒️ Eadric Forjaferro, o Ferreiro</b><small>Peças de Chefe + ouro · 2 essências tentam item mágico</small></div><div class="gold" id="fg">💰 0</div><button class="x" id="fx" aria-label="Fechar">✕</button></div>
@@ -675,7 +687,7 @@ CLASSES.clerigo.feat[3]='Arma Espiritual (2º nível) · Guardiões Espirituais 
 // ----- Equipamento (Livro do Jogador, cap. 5). nv = nível mínimo para comprar e usar (progressão do jogo) -----
 const SLOTS=[['cabeca','Capacete','🪖'],['luvas','Luvas','🧤'],['corpo','Peitoral','🥋'],['calcas','Calças','👖'],['arma','Arma','⚔️'],['escudo','Escudo','🛡️'],['pes','Calçados','🥾'],['anel','Anel','💍'],['colar','Colar','📿']];
 // ITENS é um Proxy: variantes encantadas ('<id>_e1'..'_e3') são criadas sob demanda (ver equip2.js) para que qualquer save/peer/leilão que cite o id as encontre
-const ITENS=new Proxy({},{get(t,k){if(typeof k==='string'&&!(k in t)&&/_e[1-3]$/.test(k)&&typeof encVar==='function'){const b=t[k.slice(0,-3)];if(b){const v=encVar(b,+k.slice(-1));if(v){t[k]=v;return v}}}return t[k]},has(t,k){return k in t||(typeof k==='string'&&/_e[1-3]$/.test(k)&&!!ITENS[k])}});
+const ITENS=new Proxy({},{get(t,k){if(typeof k==='string'&&!(k in t)){if(/_e[1-3]$/.test(k)&&typeof encVar==='function'){const b=ITENS[k.slice(0,-3)];if(b){const v=encVar(b,+k.slice(-1));if(v){t[k]=v;return v}}}else if(/_f[1-3]x?$/.test(k)&&typeof ofVar==='function'){const v=ofVar(k);if(v){t[k]=v;return v}}}return t[k]},has(t,k){return k in t||(typeof k==='string'&&/_(e[1-3]|f[1-3]x?)$/.test(k)&&!!ITENS[k])}});
 function arm(id,n,cat,ca,dex,preco,nv,ic){ITENS[id]={id,n,s:'corpo',tipo:'armadura',cat,ca,dex,preco:Math.round(preco*pMult(nv)),nv,ic:ic||'🥋',txt:'CA '+ca+(dex==='full'?' + DES':dex==='max2'?' + DES (máx. +2)':'')+' · '+({leve:'leve',media:'média',pesada:'pesada'})[cat]}}
 arm('acolchoada','Armadura Acolchoada','leve',11,'full',5,1);
 arm('couro','Armadura de Couro','leve',11,'full',10,1);
@@ -945,7 +957,7 @@ function statsArma(){
   const gA=typeof gemSoma==='function'?gemSoma('atk'):0,gD=typeof gemSoma==='function'?gemSoma('dmg'):0;
   const sf=subFx();
   const b20=S.classe==='barbaro'&&S.lvl>=20?2:0,arq=w.rng&&estilo()==='arq'?2:0;
-  return{n:w.n,b:(pf?prof(S.lvl)+(w.bat||0):0)+mod(S.A[w.fin&&dx>f?'DES':'FOR'])+mbAtk()+gA+sf.atk+b20+arq,q:dado[0],f:dado[1],m:ab+duelo+ba+pd+mbDmg()+gD+sf.dmg+b20,td:w.td,duelo,pf,rng:!!w.rng};
+  return{n:w.n,b:(pf?prof(S.lvl)+(w.bat||0):0)+mod(S.A[w.fin&&dx>f?'DES':'FOR'])+mbAtk()+gA+sf.atk+b20+arq+(typeof joiaSoma==='function'?joiaSoma('ja'):0),q:dado[0],f:dado[1],m:ab+duelo+ba+pd+mbDmg()+gD+sf.dmg+b20+(typeof joiaSoma==='function'?joiaSoma('jd'):0),td:w.td,duelo,pf,rng:!!w.rng};
 }
 const nAtaques=()=>nAtCL(S.classe,S.lvl);
 const critMin=()=>20-subFx().crit-(S.classe==='ladino'&&S.lvl>=20?1:0);      // a margem de crítico vem do Caminho (Campeão, Vingança...)
@@ -3301,6 +3313,7 @@ function montarLunareMapa(M){
   for(const x of [1550,1590,1710,1744])Q(x,200,14,110,'#f4f0fa'),Q(x,200,3,110,'#c4bcd8');
   Q(1620,236,60,84,'#2a2038');Q(1624,240,52,80,'#4a3a7a');Q(1530,314,240,10,'#b8b0cc');Q(1520,322,260,8,'#a8a0bc');
   SOL.push([1530,190,240,132]);K.texto('🌙 TEMPLO DA LUA',1650,352,'#e0d8ff',12);
+  if(typeof oficinaLunare==='function')oficinaLunare(K,M,luz,rect);   // v91: Oficina do Artífice
   // árvores prateadas e cristais
   K.floresta(24,40,400,700,26,evitar.concat([[0,690,CW,90]]),'s');K.floresta(1500,360,1900,740,24,evitar,'s');K.floresta(24,860,420,1250,28,evitar,'s');K.floresta(1480,1120,1900,1250,16,evitar,'s');K.floresta(440,1060,860,1250,18,evitar,'s');K.floresta(1080,1060,1400,1250,14,evitar,'s');
   // cristais luminosos
@@ -3318,12 +3331,13 @@ function montarLunareMapa(M){
   M.luzes0=luz;
 }
 function npcsLunare(){
-  return [
+  const base=[
     npcNovo({id:'vigia',n:'Vigia da Torre',x:960,y:552,modo:'torre',cor:'#4a3a7a',ic:'🗼',dica:'Entrar na Torre do Esquecimento',fn:()=>torreAbrir()}),
     npcNovo({id:'caravaneiro',n:'Odo, o Caravaneiro',x:960,y:1100,modo:'viagem',cor:'#6b8a3c',ic:'🐉',dica:'Viagem de volta à Cidade do Dragão',fn:()=>viagemAbrir('dragao')}),
     npcNovo({id:'sacerdotisa',n:'Sacerdotisa Selene',x:1650,y:386,modo:'selene',cor:'#7a8ad0',ic:'🌙',dica:'Conversar',fn:n=>{const L=['“A lua não esquece. A Torre sim… e é por isso que ela é perigosa.”','“Quem sobe a Torre do Esquecimento deixa algo para trás a cada andar. Eu só rezo para que seja o medo.”','“A cada segunda-feira a Torre se reconstrói. Os andares que você vencer… ela os esquece. Mas o Ranking lembra.”'];gFalaI=(gFalaI||0);gFala={g:n,txt:L[gFalaI++%L.length],t:7};somFx('falar')}}),
     npcNovo({id:'sacerdotisa',n:'Astrônomo Elwin',x:250,y:372,modo:'selene',cor:'#3b5f9a',ic:'🔭',dica:'Conversar',fn:n=>{gFala={g:n,txt:'“Esta noite a Lua está cheia, como em todas as noites de Lunare. Dizem que ela é uma âncora contra o Esquecimento.”',t:7};somFx('falar')}})
   ];
+  return base.concat(typeof oficinaNpcs==='function'?oficinaNpcs():[]);
 }
 function pontosLunare(){return [QUADRO_TORRE]}
 const QUADRO_TORRE={id:'quadro',modo:'quadro',n:'Quadro da Torre',x:860,y:560,ix:860,iy:600,rect:[828,520,64,60],dica:'Ranking da semana',fn:()=>{try{torreAba='rank'}catch(e){}torreAbrir()}};
@@ -4702,6 +4716,185 @@ document.addEventListener('click',e=>{
   const f=t.closest('[data-ff]');if(f&&!f.disabled)ferrForjar(f.dataset.ff);
 });
 
+// ===================== OFÍCIOS (v91): Armeiro, Ferreiro e Joalheiro =====================
+// O Mestre Artífice (mago de chapéu azul, em Lunare) e as 3 forjas negras criam equipamento mágico de +3 a +6
+// usando os materiais das Caçadas Sombrias (Montanha de Gelo, Cavernas de Magma e Ermo das Sombras).
+// Cada Caçada Sombria é um "tier" (1 a 3). Cada ofício sobe de nível com o uso: o nível do ofício libera os tiers e aumenta a chance de Obra-prima (+1 em tudo).
+//   Armeiro  → armas da classe (id '<arma>_f<tier>')          Ferreiro → armaduras, peças e escudo (id '<item>_f<tier>')
+//   Joalheiro → anéis e colares (ids próprios 'of_j_<tipo>_<tier>')       'x' no fim do id = Obra-prima
+const OF_T=[
+ {n:'Tier 1',ic:'❄️',zona:'Montanha de Gelo',min:10},
+ {n:'Tier 2',ic:'🌋',zona:'Cavernas de Magma',min:20},
+ {n:'Tier 3',ic:'🌑',zona:'Ermo das Sombras',min:30}];
+// materiais de cada tier: [metal, couro, gema]
+const OF_MAT=[
+ [['of_m1','Minério Gélido','⛏️'],['of_c1','Pele de Yeti','🧥'],['of_g1','Cristal de Gelo Eterno','💠']],
+ [['of_m2','Aço Vulcânico','🔥'],['of_c2','Couro de Salamandra','🦎'],['of_g2','Rubi de Magma','♦️']],
+ [['of_m3','Prata Sombria','🌫️'],['of_c3','Seda de Aranha-Fantasma','🕸️'],['of_g3','Ametista da Noite','🔮']]];
+OF_MAT.forEach((l,t)=>l.forEach(([id,n,ic])=>{MATS[id]={n,ic,r:t<1?'incomum':'raro',v:0,esp:true,of:true,tier:t+1}}));
+
+// ----- bônus por tier (índice 0..3) -----
+const OF_W={ba:[3,4,5],bat:[1,2,3]};                                  // arma: +dano / +ataque
+const OF_A={corpo:[2,3,4],hpC:[20,35,50],peca:[1,1,2],hpP:[10,20,30],esc:[2,3,4]};   // armadura, peças e escudo
+const OF_PRECO=[1500,5000,14000];
+const OF_ALVO=['arma','armadura','peca','escudo'];
+function ofVar(k){
+  const m=/^(.+)_f([1-3])(x?)$/.exec(k);if(!m)return null;
+  const b=ITENS[m[1]],t=+m[2],x=m[3]?1:0,i=t-1;
+  if(!b||b.mag||b.lig||b.enc||!OF_ALVO.includes(b.tipo))return null;
+  const T=OF_T[i],r=Object.assign({},b,{id:k,base:b.base||b.id,oBase:b.id,of:t,mag:true,rar:3,nv:Math.max((b.nv||0)+1,T.min),preco:Math.round((b.preco||0)+OF_PRECO[i]*(1+x*.4))});
+  const sel=x?' ★ Obra-prima':'';
+  if(b.tipo==='arma'){
+    r.ba=OF_W.ba[i]+x;r.bat=(b.bat||0)+OF_W.bat[i]+x;r.n=b.n+' '+T.n+' +'+r.ba;
+    r.txt=b.txt+' · '+T.ic+' '+T.n+' ('+T.zona+')'+sel+': +'+r.ba+' de dano, +'+(r.bat-(b.bat||0))+' de ataque (só com proficiência)';
+  }else if(b.tipo==='armadura'){
+    r.ca=b.ca+OF_A.corpo[i]+x;r.bhp=(b.bhp||0)+OF_A.hpC[i]+x*10;r.n=b.n+' '+T.n+(x?' ★':'');
+    r.txt=String(b.txt||'').replace('CA '+b.ca,'CA '+r.ca)+' · '+T.ic+' '+T.n+' ('+T.zona+')'+sel+': +'+(OF_A.hpC[i]+x*10)+' PV máximos';
+  }else if(b.tipo==='peca'){
+    r.bca=(b.bca||0)+OF_A.peca[i]+x;r.bhp=(b.bhp||0)+OF_A.hpP[i]+x*5;r.n=b.n+' '+T.n+(x?' ★':'');
+    r.txt=String(b.txt||'').replace(/ · (\+1 de CA|sem bônus de CA)/,'')+' · +'+r.bca+' de CA, +'+(OF_A.hpP[i]+x*5)+' PV máximos · '+T.ic+' '+T.n+sel;
+  }else{
+    r.bca=(b.bca||0)+OF_A.esc[i]+x;r.bhp=(b.bhp||0)+OF_A.hpP[i]+x*5;r.n=b.n+' '+T.n+(x?' ★':'');
+    r.txt='+'+(2+r.bca)+' de CA, +'+(OF_A.hpP[i]+x*5)+' PV máximos · '+T.ic+' '+T.n+sel;
+  }
+  return r;
+}
+
+// ----- joias (Joalheiro): anéis e colares com bônus próprios -----
+const OF_J=[
+ ['guarda','Anel da Guarda','anel','💍',i=>({bca:[1,1,2][i],bhp:[10,20,30][i]})],
+ ['golpe','Anel do Golpe','anel','💍',i=>({ja:[0,1,1][i],jd:[1,1,2][i]})],
+ ['vida','Colar da Vitalidade','colar','📿',i=>({bhp:[40,70,100][i]})],
+ ['bastiao','Colar do Bastião','colar','📿',i=>({bca:[1,2,2][i],bhp:[15,25,40][i]})]];
+const OF_JN={bca:'de CA',bhp:'PV máximos',ja:'de ataque',jd:'de dano'};
+function ofJoiaTxt(f){return Object.keys(f).filter(k=>f[k]>0).map(k=>'+'+f[k]+' '+OF_JN[k]).join(', ')}
+for(const [suf,nome,slot,ic,fn] of OF_J)for(let i=0;i<3;i++)for(const x of [0,1]){
+  const T=OF_T[i],f=fn(i);if(x)for(const k in f)if(f[k]>0)f[k]+=(k==='bhp'?10:1);
+  const id='of_j_'+suf+'_'+(i+1)+(x?'x':'');
+  ITENS[id]=Object.assign({id,n:nome+' '+T.n+(x?' ★':''),s:slot,tipo:'joia',ic,mag:true,rar:3,of:i+1,nv:T.min,preco:Math.round(OF_PRECO[i]*(1.1+x*.4)),
+    txt:ofJoiaTxt(f)+(suf==='golpe'?' (só para quem usa arma)':'')+' · '+T.ic+' '+T.n+(x?' · ★ Obra-prima':'')},f);
+}
+function joiaSoma(c){let n=0;if(typeof S==='undefined'||!S||!S.equip)return 0;for(const s of ['anel','colar']){const it=ITENS[S.equip[s]];if(it&&it[c])n+=it[c]}return n}
+
+// ----- custos e níveis dos ofícios -----
+const OF_MULT=[1,1.4,1.9],OF_OURO=[1,2.5,6];
+const OF_BASE={arma:{m:20,c:6,g:4,o:900,xp:12},corpo:{m:22,c:16,g:2,o:1100,xp:12},peca:{m:10,c:8,g:1,o:450,xp:6},escudo:{m:14,c:6,g:1,o:600,xp:8},joia:{m:6,c:0,g:12,o:1200,xp:10}};
+const OF_LVXP=[0,24,80];                           // XP do ofício para os níveis 1 a 3
+const OF_OFS={arm:{n:'Armeiro',ic:'⚔️',forja:'Forja das Armas',d:'cria armas mágicas +3 a +6'},fer:{n:'Ferreiro',ic:'🛡️',forja:'Forja das Armaduras',d:'cria armaduras, peças e escudos mágicos'},joa:{n:'Joalheiro',ic:'💍',forja:'Forja das Joias',d:'cria anéis e colares mágicos'}};
+let ofAba='arm',ofTier=1,ofMsg='';
+const ofXp=a=>{S.of=S.of||{};return S.of[a]||0};
+const ofNivel=a=>{const x=ofXp(a);let n=1;OF_LVXP.forEach((v,i)=>{if(x>=v)n=i+1});return n};
+const ofObra=(a,t)=>Math.min(40,5+10*(ofNivel(a)-t));          // % de chance de Obra-prima
+function ofCusto(tipo,t){const b=OF_BASE[tipo],i=t-1,k=OF_MULT[i];return{m:Math.round(b.m*k),c:Math.round(b.c*k),g:Math.round(b.g*k),o:Math.round(b.o*OF_OURO[i]/10)*10,xp:b.xp*t}}
+const ofTem=(t,j)=>(S.bag[OF_MAT[t-1][j][0]]||0);
+function ofLista(){
+  const l=[],t=ofTier;
+  if(ofAba==='arm'){for(const id of cls().fav){const b=ITENS[id];if(b&&b.tipo==='arma'&&!b.mag)l.push({b,tipo:'arma',id:id+'_f'+t})}}
+  else if(ofAba==='fer'){for(const k of Object.keys(ITENS)){const b=ITENS[k];if(!b||b.mag||b.of||b.enc||!['armadura','peca','escudo'].includes(b.tipo)||!classeOk(b))continue;l.push({b,tipo:b.tipo==='armadura'?'corpo':b.tipo,id:k+'_f'+t})}}
+  else{for(const [suf,,,,] of OF_J)l.push({b:ITENS['of_j_'+suf+'_'+t],tipo:'joia',id:'of_j_'+suf+'_'+t,joia:1})}
+  return l.sort((a,b)=>(a.tipo==='peca')-(b.tipo==='peca')||(a.b.nv-b.b.nv)||((a.b.preco||0)-(b.b.preco||0)));
+}
+function ofAbrir(aba){if(aba)ofAba=aba;ofMsg='';if(!ofNivel(ofAba)||ofTier>ofNivel(ofAba))ofTier=1;$('ofic').hidden=false;ofRender()}
+function ofRender(){
+  if($('ofic').hidden)return;
+  const O=OF_OFS[ofAba],nv=ofNivel(ofAba),xp=ofXp(ofAba),prox=OF_LVXP[nv]; // undefined no nível máximo
+  $('ofg').textContent='💰 '+S.gold;$('ofh').textContent='🧙 Zafir Chapéu-Azul · '+O.forja;
+  let h='<div class="tabs2" style="padding:0">'+Object.keys(OF_OFS).map(k=>'<button data-oa="'+k+'" class="'+(ofAba===k?'on':'')+'">'+OF_OFS[k].ic+' '+OF_OFS[k].n+' <small>nv '+ofNivel(k)+'</small></button>').join('')+'</div>';
+  h+='<div class="mut" style="font-size:12px"><b>'+O.ic+' '+O.n+'</b> nível <b>'+nv+'</b> '+(prox!==undefined?'('+xp+'/'+prox+' de experiência)':'(máximo)')+' · '+O.d+'. Cada item criado dá experiência. O nível libera os tiers e aumenta a chance de <b>★ Obra-prima</b> (+1 em todos os bônus).</div>';
+  h+='<div class="tabs2" style="padding:0">'+OF_T.map((T,i)=>{const t=i+1,trav=t>nv;return '<button data-ot="'+t+'" class="'+(ofTier===t?'on':'')+'"'+(trav?' disabled':'')+'>'+(trav?'🔒':T.ic)+' '+T.n+'</button>'}).join('')+'</div>';
+  const T=OF_T[ofTier-1];
+  h+='<div style="display:flex;gap:6px;flex-wrap:wrap">'+OF_MAT[ofTier-1].map(([id,n,ic],j)=>'<span class="pill">'+ic+' '+n+' <b>'+(S.bag[id]||0)+'</b></span>').join('')+'</div>';
+  h+='<div class="mut" style="font-size:12px">Materiais do tier <b>'+T.n+'</b> vêm das Caçadas Sombrias à <b>'+T.zona+'</b> (nível '+T.min+'+). Chance de Obra-prima neste tier: <b>'+Math.max(0,ofObra(ofAba,ofTier))+'%</b>.</div>';
+  if(typeof csRestam==='function')h+='<div class="mut" style="font-size:12px">🌑 Caçadas Sombrias hoje: <b>'+(5-csRestam())+'/5</b>'+(S.cs?' · em andamento, volta em <b id="cstime2">'+csFmt(S.cs.fim-Date.now())+'</b>':'')+'. Envie o personagem pela tela de Masmorras.</div>';
+  if(ofMsg)h+='<div class="mut" style="font-size:13px;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg)">'+ofMsg+'</div>';
+  const L=ofLista();
+  if(!L.length)h+='<div class="vazio-l mut">'+(ofAba==='fer'?'Sua classe não usa armadura.':'Nada para criar.')+'</div>';
+  for(const e of L){
+    const it=e.b,cu=ofCusto(e.tipo,ofTier),trav=S.lvl<Math.max((it.nv||0)+(e.joia?0:1),T.min);
+    const falta=ofTem(ofTier,0)<cu.m||ofTem(ofTier,1)<cu.c||ofTem(ofTier,2)<cu.g||S.gold<cu.o;
+    const prev=e.joia?it:ITENS[e.id],ic=it.ic;
+    const custo=[cu.m?cu.m+'× '+OF_MAT[ofTier-1][0][1]:'',cu.c?cu.c+'× '+OF_MAT[ofTier-1][1][1]:'',cu.g?cu.g+'× '+OF_MAT[ofTier-1][2][1]:'','💰 '+cu.o].filter(Boolean).join(' · ');
+    h+='<div class="item" data-tid="'+e.id+'" data-tf="Clique em Criar para fazer este item" style="margin:0"><div class="ico" style="font-size:28px">'+ic+'</div><div class="it-t"><b>'+(prev?prev.n:it.n)+'</b><span class="tag">nv '+(prev?prev.nv:it.nv)+'</span><p class="mut">'+(prev?prev.txt:'')+'</p><p class="mut" style="font-size:11px">Custo: '+custo+'</p></div><div class="buy"><button data-of="'+e.id+'|'+e.tipo+'"'+(trav||falta?' disabled':'')+'>'+(trav?'🔒 Nv '+Math.max((prev?prev.nv:0),T.min):'Criar<br><small>+'+cu.xp+' exp</small>')+'</button></div></div>';
+  }
+  $('ofbody').innerHTML=h;
+}
+function ofCriar(ref){
+  const [id,tipo]=ref.split('|'),t=ofTier,cu=ofCusto(tipo,t),a=ofAba;
+  if(!tipo||ofNivel(a)<t)return;
+  const base=tipo==='joia'?ITENS[id]:ITENS[id];if(!base)return;
+  if(S.lvl<base.nv){ofMsg='Seu nível ainda não permite usar este item.';ofRender();return}
+  const M=OF_MAT[t-1];
+  if(ofTem(t,0)<cu.m||ofTem(t,1)<cu.c||ofTem(t,2)<cu.g){ofMsg='Faltam materiais.';ofRender();return}
+  if(S.gold<cu.o){ofMsg='Faltam moedas: custa 💰 '+cu.o+'.';ofRender();return}
+  S.bag[M[0][0]]-=cu.m;S.bag[M[1][0]]-=cu.c;S.bag[M[2][0]]-=cu.g;S.gold-=cu.o;
+  const obra=Math.random()*100<ofObra(a,t);
+  const out=obra?id+'x':id;                       // arma/armadura: '<base>_f<t>' → '<base>_f<t>x' ; joia: 'of_j_x_<t>' → 'of_j_x_<t>x'
+  const it=ITENS[out];if(!it){S.gold+=cu.o;ofMsg='Não foi possível criar este item.';ofRender();return}
+  S.itens.push(out);
+  const antes=ofNivel(a);S.of=S.of||{};S.of[a]=ofXp(a)+cu.xp;const dep=ofNivel(a);
+  if(S.est){S.est.ofic=(S.est.ofic||0)+1}
+  ofMsg=(obra?'✨ A forja explode em faíscas! Obra-prima: ':'🔨 Zafir entrega: ')+'<b>'+it.n+'</b>. Está na sua Bolsa.'+(dep>antes?' <b>Seu ofício de '+OF_OFS[a].n+' subiu para o nível '+dep+'!</b>':'');
+  log((obra?'✨':'🔨')+' Você criou <b>'+it.n+'</b> ('+OF_OFS[a].n+' nv '+dep+').'+(dep>antes?' O ofício subiu de nível!':''));
+  salvar();ofRender();
+}
+document.addEventListener('click',e=>{
+  const t=e.target;if(!t.closest||$('ofic').hidden)return;
+  if(t.closest('#ofx')){$('ofic').hidden=true;return}
+  const a=t.closest('[data-oa]');if(a){ofAba=a.dataset.oa;ofMsg='';if(ofTier>ofNivel(ofAba))ofTier=1;ofRender();return}
+  const q=t.closest('[data-ot]');if(q&&!q.disabled){ofTier=+q.dataset.ot;ofMsg='';ofRender();return}
+  const f=t.closest('[data-of]');if(f&&!f.disabled)ofCriar(f.dataset.of);
+});
+
+// ===================== OFICINA DO ARTÍFICE (Lunare) =====================
+// Mestre Artífice (mago de chapéu azul) + 3 forjas negras: Armas, Armaduras e Joias. Cada forja abre o ofício correspondente.
+const OF_FORJAS=[
+ {id:'forja_arm',a:'arm',x:500,y:962,cor:'255,140,50',n:'Forja das Armas',ic:'⚔️',f:['#ff7a1a','#ffd27a']},
+ {id:'forja_fer',a:'fer',x:640,y:962,cor:'255,80,40',n:'Forja das Armaduras',ic:'🛡️',f:['#e8402a','#ffb04a']},
+ {id:'forja_joa',a:'joa',x:780,y:962,cor:'150,120,255',n:'Forja das Joias',ic:'💍',f:['#8a6aff','#9ae8ff']}];
+function oficinaNpcs(){
+  const L=[npcNovo({id:'artifice',n:'Zafir Chapéu-Azul, o Artífice',x:570,y:1032,modo:'artifice',cor:'#2f4fa8',ic:'🧙',dica:'Armeiro, Ferreiro e Joalheiro: crie itens mágicos',fn:()=>ofAbrir('arm')})];
+  for(const F of OF_FORJAS)L.push(npcNovo({id:F.id,n:F.n,x:F.x,y:F.y,modo:'forja',cor:'#2c2c3a',ic:F.ic,dica:'Criar itens mágicos',fn:()=>ofAbrir(F.a)}));
+  return L;
+}
+function oficinaLunare(K,M,luz,rect){
+  const {Q,E}=K;rect(420,880,440,215);
+  Q(430,890,420,170,'#2f3347');
+  for(let x=430;x<850;x+=20)for(let y=890;y<1060;y+=20)if(((x+y)/20)%2===0)Q(x,y,20,20,'#363b52');
+  Q(430,890,420,3,'#5a6288');Q(430,1057,420,3,'#1f2233');Q(430,890,3,170,'#5a6288');Q(847,890,3,170,'#1f2233');
+  E(640,1022,150,28,'rgba(110,130,255,.16)');E(640,1022,110,18,'rgba(160,180,255,.14)');
+  for(let i=0;i<10;i++){const a=i/10*6.283;Q(640+Math.cos(a)*132-2,1022+Math.sin(a)*24-2,4,4,'rgba(190,200,255,.55)')}
+  for(const F of OF_FORJAS){SOL.push([F.x-34,F.y-52,68,58]);M.glows.push([F.x,F.y-16,48,F.cor]);luz.push([F.x,F.y-16,90])}
+  K.texto('🧙 OFICINA DO ARTÍFICE',640,1080,'#cfe0ff',12);
+}
+function ofForjaSprite(n,t){
+  const F=OF_FORJAS.find(f=>f.id===n.id);if(!F)return;const x=n.x,y=n.y;
+  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,y+8,44,7,0,0,7);g.fill();
+  P(x-9,y-74,18,24,'#15151c');P(x-11,y-76,22,4,'#2c2c3a');                                  // chaminé
+  P(x-34,y-52,68,56,'#14141a');P(x-34,y-52,68,4,'#33333f');P(x-34,y-52,4,56,'#26262f');P(x+30,y-52,4,56,'#0a0a0e');   // corpo negro
+  for(let i=0;i<4;i++)P(x-30+i*16,y-46,1,46,'rgba(255,255,255,.05)');
+  P(x-38,y+2,76,6,'#26262f');P(x-38,y+2,76,2,'#3a3a48');
+  P(x-14,y-44,28,13,'#26262f');P(x-13,y-43,26,11,'#1b1b24');                               // placa do emblema
+  g.font='11px sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(F.ic,x,y-34);
+  P(x-19,y-28,38,26,'#050507');P(x-17,y-26,34,22,'#1a0a06');                                // boca da forja
+  for(let i=0;i<5;i++){const h=8+(Math.sin(t/90+i*1.7+x)+1)*5;P(x-15+i*7,y-4-h,6,h,F.f[0]);P(x-14+i*7,y-4-h/2,4,h/2,F.f[1])}
+  P(x-19,y-28,38,3,'#33333f');
+  if(Math.sin(t/200+x)>.5)P(x-12+((t/60|0)%24),y-34-((t/40|0)%14),2,2,F.f[1]);           // faísca
+}
+function ofMagoSprite(n,t){
+  const x=n.x,y=n.y+Math.sin(t/500+n.cx)*.8,bl='#2f4fa8',bl2='#4a73d6';
+  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x,y+14,11,3,0,0,7);g.fill();
+  P(x-6,y+4,5,9,'#2a1f3a');P(x+1,y+4,5,9,'#2a1f3a');                                       // pés
+  P(x-8,y-9,16,17,bl);P(x-8,y-9,16,3,bl2);P(x-1,y-9,2,17,'rgba(0,0,0,.25)');P(x-8,y+5,16,3,'#d4af37');   // manto
+  P(x-6,y-19,12,11,'#e8c39e');P(x+(Math.sin(t/900+n.cx)>0?1:-2),y-14,3,2,'#1a1a1a');       // rosto
+  P(x-6,y-11,12,7,'#ececf4');P(x-4,y-5,8,5,'#ececf4');                                     // barba branca
+  P(x-13,y-22,26,4,bl);P(x-13,y-22,26,1,bl2);P(x-8,y-26,16,5,bl);P(x-8,y-26,16,2,'#d4af37');   // aba e base do chapéu
+  P(x-6,y-32,13,7,bl);P(x-4,y-38,10,7,bl);P(x-2,y-44,8,7,bl);P(x+1,y-49,7,6,bl);P(x+6,y-51,5,3,bl2);   // chapéu grande e dobrado
+  P(x-4,y-30,2,2,'#ffd23d');P(x+2,y-36,2,2,'#ffd23d');P(x,y-42,2,2,'#ffd23d');
+  P(x+10,y-20,2,34,'#6b4a2b');g.fillStyle='rgba(120,200,255,'+(.65+.3*Math.sin(t/230))+')';g.beginPath();g.arc(x+11,y-23,4,0,7);g.fill();   // cajado
+  g.strokeStyle='#1c1612';g.lineWidth=1;g.strokeRect(x-6.5,y-19.5,13,12);
+}
+(function(){const _b=npcSprite;npcSprite=function(n,t){if(n.id==='artifice')return ofMagoSprite(n,t);if(n.id&&n.id.slice(0,6)==='forja_')return ofForjaSprite(n,t);return _b(n,t)}})();
+
 // ----- Análise da caçada: XP/h, ouro, saque, poções -----
 const anNovo=h=>({h,s:0,xp:0,ouro:0,kills:0,chefes:0,loot:{},mon:{},poc:{}});
 function anGaranta(){if(!S.an||typeof S.an!=='object'||!S.an.loot)S.an=anNovo(S.hunt);return S.an}
@@ -6073,6 +6266,85 @@ $('dgl').onclick=e=>{
   }
 };
 
+// ===================== CAÇADAS SOMBRIAS (v91) =====================
+// O jogador ENVIA o personagem para uma caçada de 12 a 15 minutos (tempo real, sem precisar ficar na tela nem conectado).
+// No fim, o personagem volta com materiais para o Mestre Artífice (escolhidos pelo FOCO: armas, armaduras ou joias),
+// um pouco de ouro e itens comuns. Máximo de 5 caçadas por dia (dia de Brasília). O personagem continua caçando normalmente enquanto isso.
+//   Tier 1 = Montanha de Gelo (nv 10+) · Tier 2 = Cavernas de Magma (nv 20+) · Tier 3 = Ermo das Sombras (nv 30+)
+const CS_MAX=5,CS_MIN=12,CS_MAX_M=15;
+const CS_Z=[
+ {t:1,n:'Montanha de Gelo',ic:'❄️',min:10,boss:'Skarn, o Gigante de Gelo',ouro:[300,600],pot:{cura:2,maior:1},mons:['dire-wolf_c','mammoth_c']},
+ {t:2,n:'Cavernas de Magma',ic:'🌋',min:20,boss:'Magmaroth, o Dragão de Magma',ouro:[900,1700],pot:{maior:2,superior:1},mons:['fire-giant_c','horned-devil_c']},
+ {t:3,n:'Ermo das Sombras',ic:'🌑',min:30,boss:'Nehrazul, o Lich do Ermo',ouro:[2200,4000],pot:{superior:2,suprema:1},mons:['mummy-lord_c','lich_c']}];
+// foco: material principal garantido (índice em OF_MAT: 0 metal, 1 couro, 2 gema) + chances dos demais
+const CS_F={
+ arma:{n:'Armas',ic:'⚔️',d:'Minério (principal), um pouco de couro e gemas',rolls:[[0,1,4,8],[1,.45,2,4],[2,.3,1,2]]},
+ armadura:{n:'Armaduras',ic:'🛡️',d:'Couro (principal) e minério, algumas gemas',rolls:[[1,1,3,6],[0,.7,3,6],[2,.25,1,2]]},
+ joia:{n:'Joias',ic:'💍',d:'Gemas (principal) e um pouco de minério',rolls:[[2,1,2,4],[0,.45,2,4],[1,.15,1,2]]}};
+const csDia=()=>{S.csd=S.csd&&S.csd.d===diaHoje()?S.csd:{d:diaHoje(),n:0};return S.csd};
+const csRestam=()=>CS_MAX-csDia().n;
+const csFmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function csIniciar(z,foco){
+  const Z=CS_Z[z-1];if(!S||!Z||!CS_F[foco]||S.cs||S.lvl<Z.min||csRestam()<=0)return;
+  csDia().n++;const dur=Math.round((CS_MIN+Math.random()*(CS_MAX_M-CS_MIN))*60);
+  S.cs={z,f:foco,ini:Date.now(),fim:Date.now()+dur*1000};
+  log('🌑 Seu personagem partiu em uma <b>Caçada Sombria</b> ('+Z.n+', foco em '+CS_F[foco].n.toLowerCase()+'). Volta em cerca de '+Math.round(dur/60)+' minutos; não precisa ficar na tela.');
+  salvar();csRenderTudo();
+}
+function csFim(){
+  const c=S.cs,Z=c&&CS_Z[c.z-1];S.cs=null;if(!Z)return;
+  const F=CS_F[c.f]||CS_F.arma,k=OF_MULT[Z.t-1],M=OF_MAT[Z.t-1],ganhou=[],linhas=[];
+  let algum=false;
+  for(const [j,ch,a,b] of F.rolls){if(Math.random()<ch){const q=Math.max(1,Math.round((a+Math.floor(Math.random()*(b-a+1)))*k));S.bag[M[j][0]]=(S.bag[M[j][0]]||0)+q;linhas.push(q+'× '+M[j][1]);algum=true}}
+  if(!algum){const j=F.rolls[0][0];S.bag[M[j][0]]=(S.bag[M[j][0]]||0)+1;linhas.push('1× '+M[j][1])}
+  const ouro=Z.ouro[0]+Math.floor(Math.random()*(Z.ouro[1]-Z.ouro[0]+1));S.gold+=ouro;linhas.push('💰 '+ouro.toLocaleString('pt-BR'));
+  for(const p in Z.pot){const q=Math.random()<.5?Z.pot[p]:Math.max(0,Z.pot[p]-1);if(q){S.inv[p]=(S.inv[p]||0)+q;const pc=POCOES.find(x=>x.id===p);linhas.push('🧪 '+q+'× '+(pc?pc.n:p))}}
+  if(Math.random()<.4){const id=Z.mons[Math.floor(Math.random()*Z.mons.length)];if(MATS[id]){const q=2+Math.floor(Math.random()*4);S.bag[id]=(S.bag[id]||0)+q;linhas.push(q+'× '+MATS[id].n)}}
+  if(Math.random()<.1){S.bag.essencia=(S.bag.essencia||0)+1;linhas.push('1× Essência da Magia 🔴')}
+  if(S.est)S.est.cacada=(S.est.cacada||0)+1;
+  log('🌑 <b>Caçada Sombria concluída</b> ('+Z.n+'): '+Z.boss+' foi derrotado! Trouxe: '+linhas.join(' · ')+'.');
+  try{somFx('moeda')}catch(e){}
+  salvar();csRenderTudo();
+}
+function csTick(){
+  if(typeof S==='undefined'||!S||!S.cs)return;
+  const r=S.cs.fim-Date.now();
+  if(r<=0){csFim();return}
+  const e=document.getElementById('cstime');if(e)e.textContent=csFmt(r);
+  const e2=document.getElementById('cstime2');if(e2)e2.textContent=csFmt(r);
+}
+setInterval(csTick,1000);
+function csHtml(semTitulo){
+  if(!S)return '';
+  let h=(semTitulo?'':'<div class="sec" style="margin-top:12px">🌑 Caçadas Sombrias</div>')+'<div class="mut" style="font-size:12px">Envie o personagem para uma caçada de <b>'+CS_MIN+' a '+CS_MAX_M+' minutos</b>. Você <b>não precisa ficar na tela</b>: ele volta sozinho com materiais para o <b>Mestre Artífice</b> (em Lunare), um pouco de ouro e itens comuns. Escolha o <b>foco</b> do que quer trazer. Limite: <b>'+CS_MAX+' por dia</b> (hoje restam <b>'+csRestam()+'</b>; a saída conta ao enviar). Enquanto ele está fora, a caça normal continua.</div>';
+  if(S.cs){const Z=CS_Z[S.cs.z-1];h+='<div class="item"><div class="ico" style="font-size:30px">'+Z.ic+'</div><div class="it-t"><b>Em caçada: '+Z.n+'</b><p class="mut">Foco: '+CS_F[S.cs.f].n+' · volta em <b id="cstime">'+csFmt(S.cs.fim-Date.now())+'</b></p></div></div>'}
+  for(const Z of CS_Z){
+    const trav=S.lvl<Z.min,off=trav||!!S.cs||csRestam()<=0;
+    h+='<div class="item"><div class="ico" style="font-size:30px">'+Z.ic+'</div><div class="it-t"><b>'+Z.n+'</b> <span class="pill">Tier '+Z.t+' · Nível '+Z.min+'+</span><p class="mut">Boss: '+Z.boss+'. Traz materiais de Tier '+Z.t+', 💰 '+Z.ouro[0].toLocaleString('pt-BR')+' a '+Z.ouro[1].toLocaleString('pt-BR')+' e poções.</p></div><div class="buy" style="display:flex;flex-direction:column;gap:4px">'
+      +Object.keys(CS_F).map(f=>'<button data-cs="'+Z.t+'|'+f+'"'+(off?' disabled':'')+' title="'+CS_F[f].d+'">'+(trav?'🔒 Nv '+Z.min:CS_F[f].ic+' '+CS_F[f].n)+'</button>').join('')+'</div></div>';
+  }
+  return h;
+}
+function csRenderTudo(){try{if(!$('dgov').hidden&&!dgLobbyD)dgRenderLobby()}catch(e){}try{csRender()}catch(e){}csBadge();try{if(!$('ofic').hidden)ofRender()}catch(e){}}
+const _dgRL=dgRenderLobby;
+dgRenderLobby=function(){_dgRL();if(!S||$('dgov').hidden||dgLobbyD)return;$('dgbody').insertAdjacentHTML('beforeend',csHtml())};
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-cs]');if(!b||b.disabled||!S)return;
+  const [t,f]=b.dataset.cs.split('|');csIniciar(+t,f);
+});
+
+// ----- botão no menu e tela própria -----
+function csAbrir(){$('csov').hidden=false;csRender()}
+function csRender(){if(!$('csov')||$('csov').hidden||!S)return;$('csbody').innerHTML=csHtml(true)}
+function csBadge(){
+  const b=document.getElementById('cacadaBtn');if(!b||!S)return;const em=b.querySelector('em');if(!em)return;
+  const r=S.cs?Math.max(0,S.cs.fim-Date.now()):0;
+  em.textContent=S.cs?(r>=60000?Math.ceil(r/60000)+' min':Math.ceil(r/1000)+' s'):(S.lvl>=CS_Z[0].min?csRestam()+'/'+CS_MAX:'');
+  b.classList.toggle('on',!$('csov').hidden);
+}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#csx'))$('csov').hidden=true});
+setInterval(csBadge,1000);
+
 // ===================== DUNGEON: MAPA E CENA DE LUTA (canvas) =====================
 // O grupo entra no mapa da dungeon (3 salas: horda 1, horda 2 e o Boss) e luta à vista, animado a partir dos eventos do motor.
 const DGW=640,DGH=360,SALA=640;
@@ -6821,6 +7093,12 @@ setInterval(()=>{if(!S)return;pfGaranta();pfSubscrever();pfDmLigar();const b=$('
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v91',data:'11/12/2026',titulo:'Caçadas Sombrias e Ofícios (Armeiro, Ferreiro, Joalheiro)',itens:[
+  {ic:'🌑',t:'Caçadas Sombrias',antes:'',agora:'No novo botão <b>Caçada</b> do menu (e também na tela de Masmorras) você envia o personagem para uma caçada de <b>12 a 15 minutos</b>, sem precisar ficar na tela. Ele volta sozinho com materiais, um pouco de ouro e poções. Você escolhe o <b>foco</b>: armas, armaduras ou joias. Limite de <b>5 por dia</b>. Três locais: Montanha de Gelo (Tier 1, nv 10), Cavernas de Magma (Tier 2, nv 20) e Ermo das Sombras (Tier 3, nv 30).'},
+  {ic:'🧙',t:'Oficina do Artífice em Lunare',antes:'',agora:'O mago <b>Zafir Chapéu-Azul</b> e três forjas negras (<b>armas, armaduras e joias</b>) ficam no sul de Lunare. Com os materiais das caçadas você cria equipamento mágico <b>Tier 1, 2 e 3</b>: armas de +3 a +5, armaduras, peças e escudos com CA e PV extras, e anéis e colares.'},
+  {ic:'✍️',t:'Nome obrigatório na criação do personagem',antes:'Dava para criar um personagem sem escrever o nome.',agora:'Agora é preciso digitar um nome (mínimo 3 letras ou números) para começar a aventura.'},
+  {ic:'⚒️',t:'Três ofícios com nível',antes:'',agora:'<b>Armeiro</b>, <b>Ferreiro</b> e <b>Joalheiro</b> sobem de nível a cada item criado. O nível libera os tiers e aumenta a chance de <b>★ Obra-prima</b> (+1 em todos os bônus).'}
+ ]},
  {id:'v90',data:'11/12/2026',titulo:'Salvamento mais seguro (versão do site)',itens:[
   {ic:'🛡️',t:'O servidor confere o progresso',antes:'O servidor aceitava qualquer nível, XP ou ouro enviado pelo navegador.',agora:'Agora ele confere se o <b>nível bate com o XP</b> e se o ganho de XP e ouro é compatível com o <b>tempo jogado</b>. Saves impossíveis são recusados e o jogador suspeito some do ranking.'},
   {ic:'💾',t:'Cópias de segurança do personagem',antes:'Se algo desse errado, não havia como voltar o personagem.',agora:'O servidor guarda cópias automáticas do seu personagem (a cada 3 horas nas últimas 36 h e 1 por dia nos últimos 7 dias), para restaurar em caso de erro.'},
@@ -8628,7 +8906,10 @@ function criarEntra(rn){
 }
 function criarFim(nm,rn){criarMonta(nm);criarEntra(rn)}
 $('cok').onclick=async()=>{
-  const nm=(CR.nome||'').trim().slice(0,16)||'Herói';
+  const nm=(CR.nome||'').trim().slice(0,16);
+  if(nm.length<3||nomeChave(nm).length<3){   // v91: não deixa criar sem nome (mínimo 3 letras ou números)
+    const m=$('cnerro');if(m){m.textContent='⚠️ Digite o nome do seu herói (mínimo 3 letras ou números) para continuar.';m.hidden=false}
+    $('cnome').style.borderColor='#e0584a';$('cnome').focus();return}
   if(NUVEM){await nuvemCriar(nm);return}   // conta na nuvem: nome único e personagem criados pelo servidor
   if(typeof claude==='undefined'||!claude||!claude.use){criarFim(nm,{ok:true,off:true});return}   // modo solo: sem registro de nomes
   $('cok').disabled=true;if(socialP)await Promise.race([socialP,new Promise(r=>setTimeout(r,2500))]);
@@ -8646,6 +8927,7 @@ function montar(){
   const bc=mk(cid,'🏰','Cidade',cid?'Cidade do Dragão · você está aqui':'Cidade do Dragão · veja outros jogadores',()=>{if(S.local!=='cidade'){entrarCidade();salvar()}});
   const lj=mk(false,'🛒','Mercado',cid?'Visite as barracas da praça':'Itens básicos · avançados só na cidade',()=>{if(S.local==='cidade')log('🏰 No mercado, aproxime-se de uma barraca e tecle <b>E</b> (ou clique nela): Armeiro, Alquimista ou Mercador.');else lojaAbrir()});
   const bd=mk(false,'🕳️','Dungeon','Grupo de 5+ · Nv 10 e Nv 20',dgAbrir);
+  const bcs=mk(false,'🌑','Caçada','Caçada Sombria: envie o personagem e traga materiais para forjar',()=>{if(typeof csAbrir==='function')csAbrir()});bcs.id='cacadaBtn';bcs.querySelector('span').insertAdjacentHTML('afterend','<em></em>');
   const ba=mk(false,'📊','Análise','Quanto esta caçada rende: XP/h, ouro e saque',anAbrir);
   const br=mk(false,'🎁','Recompensa','Recompensa diária',()=>{});br.id='recBtn';br.querySelector('span').insertAdjacentHTML('afterend','<em></em>');
   const bp=mk(false,'🏆','Passe','Passe de batalha da temporada',()=>{});bp.id='passeBtn';bp.querySelector('span').insertAdjacentHTML('afterend','<em></em>');
@@ -8655,7 +8937,7 @@ function montar(){
   const bg=mk(false,'🏯','Guilda','Sua guilda: chat, cofre e missões semanais',()=>{});bg.id='guildaBtn';
   const bde=mk(false,'⚔️','Desafios','Torre do Esquecimento, Torneio e Campanha',()=>{});bde.id='desafiosBtn';
   const bk=mk(false,'📚','Catálogo','Missões e bestiário',()=>{});bk.id='catalogoBtn';bk.querySelector('span').insertAdjacentHTML('afterend','<em></em>');
-  $('menu').append(bk,sep(),bb,sep(),bh,sep(),bc,lj,sep(),bd,bde,bg,ba,bo,sep(),br,bp,fill,sep(),bf);if(typeof somMenuBtn==='function')somMenuBtn();
+  $('menu').append(bk,sep(),bb,sep(),bh,sep(),bc,lj,sep(),bd,bcs,bde,bg,ba,bo,sep(),br,bp,fill,sep(),bf);if(typeof somMenuBtn==='function')somMenuBtn();
   if(cid){$('hinfo').innerHTML=S.mapa==='lunare'?'🌙 <b>Lunare, a Cidade da Lua</b>: zona segura, sempre noite. Caminhe com as <b>setas</b> ou <b>WASD</b> (ou clique no chão). No centro fica a <b>Torre do Esquecimento</b> (fale com o <b>Vigia da Torre</b> e veja o <b>Quadro da Torre</b>); o <b>Templo da Lua</b> fica a nordeste, o <b>Observatório</b> a noroeste. Para voltar à Cidade do Dragão, fale com <b>Odo, o Caravaneiro</b>, no portão sul. Tecle <b>E</b> perto dos NPCs.':'🏰 <b>Cidade do Dragão</b>: zona segura. Caminhe com as <b>setas</b> ou <b>WASD</b> (ou clique no chão). Dentro das muralhas: <b>magia</b> (noroeste, poções), <b>Guarda de Ferro</b> (nordeste, armas e Ferreiro), <b>Estalagem</b> (sudoeste: Taverna, Leilão e Capela) e as <b>casas</b> (sudeste, Mercador e Ladino). Fora dos portões: <b>Jardins Reais</b> (norte, Arauto), <b>Arena dos Campeões</b> (leste, Mestre da Arena), bairro dos artesãos (oeste), fazendas, lago e bosque, e ao sul o <b>Portão de Lunare</b> (Caravaneiro Odo). Tecle <b>E</b> perto dos NPCs. Aqui, e só aqui, você vê os outros jogadores.';return}
   $('hinfo').innerHTML='<b>Bônus de XP do seu nível: ×'+String(xpMult(S.lvl)).replace('.',',')+'</b> · Monstros: '+h.mons.map(m=>m.n+' (ND '+crTxt(m.cr)+', '+Math.max(1,Math.round(m.xp*h.fx*xpMult(S.lvl)))+' XP)').join(', ')+(S.lvl>=h.max?' <span class="warn">⚠️ Nível máximo desta hunt: sem XP nem loot. Escolha outra hunt.</span>':'')+(S.hunt===0?' <span class="mut">· Na Campina, se você ia cair, fica com 1 PV e corre para o refúgio.</span>':'');
 }
@@ -8790,7 +9072,7 @@ function tipHtml(slot,it,rod,eqCmp){
       if(ei){const k2='e'+ei.id;if(tp2.dataset.k!==k2){tp2.innerHTML='<div class="eqh">🎽 Equipado agora</div>'+tipHtml(ei.s,ei,'Item que você está usando');tp2.dataset.k=k2}tp2.hidden=false}else tp2.hidden=true}
     else if(t.dataset.tcons){const c=CONSUM.find(q=>q.id===t.dataset.tcons);if(!c){tp.hidden=true;return}k='c'+c.id+invN(c.id);html=()=>consumTip(c)}
     else if(t.dataset.tpot){const p=POCOES.find(q=>q.id===t.dataset.tpot);if(!p){tp.hidden=true;return}k='p'+p.id+S.inv[p.id];html=()=>'<div class="th"><span class="ti">🧪</span><div><b style="color:'+p.cor+'">'+p.n+'</b><small>Poção · nível '+p.nv+'</small></div></div><div class="tl"><span>Cura</span><b>'+p.q+'d4+'+p.b+' PV (média '+p.med+')</b></div><div class="tl"><span>Você tem</span><b>'+S.inv[p.id]+'</b></div><p class="tf">Clique para beber agora</p>'}
-    else{const m=MATS[t.dataset.tmat];if(!m){tp.hidden=true;return}k='m'+t.dataset.tmat+(t.dataset.tbag||'');html=()=>'<div class="th"><span class="ti">'+m.ic+'</span><div><b style="color:'+RAR[m.r].cor+'">'+m.n+'</b><small>Material de monstro · '+RAR[m.r].n+'</small></div></div><div class="tl"><span>Valor de venda</span><b>💰 '+m.v+' cada</b></div><div class="tl"><span>Você tem</span><b>'+(S.bag[t.dataset.tmat]||0)+'</b></div><p class="td">'+(m.esp?'Material de Chefe. Entregue ao Ferreiro da cidade para forjar equipamentos.':'Sem uso em combate: só serve para vender.')+'</p>'+(t.dataset.tbag?'':'<p class="tf">Clique em Vender tudo para vender todos</p>')}
+    else{const m=MATS[t.dataset.tmat];if(!m){tp.hidden=true;return}k='m'+t.dataset.tmat+(t.dataset.tbag||'');html=()=>'<div class="th"><span class="ti">'+m.ic+'</span><div><b style="color:'+RAR[m.r].cor+'">'+m.n+'</b><small>Material de monstro · '+RAR[m.r].n+'</small></div></div><div class="tl"><span>Valor de venda</span><b>💰 '+m.v+' cada</b></div><div class="tl"><span>Você tem</span><b>'+(S.bag[t.dataset.tmat]||0)+'</b></div><p class="td">'+(m.of?'Material de Caçada Sombria. Leve ao Mestre Artífice, em Lunare, para criar itens mágicos Tier '+m.tier+'.':m.esp?'Material de Chefe. Entregue ao Ferreiro da cidade para forjar equipamentos.':'Sem uso em combate: só serve para vender.')+'</p>'+(t.dataset.tbag?'':'<p class="tf">Clique em Vender tudo para vender todos</p>')}
     if(tp.dataset.k!==k){tp.innerHTML=html();tp.dataset.k=k}tp.hidden=false;pos(e)});
 })();
 $('eq').onclick=e=>{const s=e.target.closest('[data-s]');if(!s)return;if(typeof DG!=='undefined'&&DG){log('🕳️ Dentro da dungeon não é possível trocar de equipamento.');return}const id=S.equip[s.dataset.s];delete S.equip[s.dataset.s];S.itens.push(id);eqKey='';salvar()};
