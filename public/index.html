@@ -5612,11 +5612,12 @@ const SKILLS_VG=[
  {id:'vg_asc',n:'Ascensão do Vingador',ic:'👼',tipo:'buff',cd:120,min:5,txt:'1 minuto: +2d8 radiante nos ataques, 5 PV ao matar, resistência necrótica.'},
  {id:'vg_ver',n:'Veredito de Eldoria',ic:'☄️',tipo:'dano',cd:45,min:6,txt:'Golpe devastador: 8d10 radiante (10d10 contra demônios e mortos-vivos).'}];
 const skillsDe=(c,vs)=>c==='paladino'&&vs>0?SKILLS.paladino.concat(SKILLS_VG.filter(k=>vs>=k.min)):SKILLS[c];
-const POT_DG={cura:{q:2,b:2},maior:{q:4,b:4},superior:{q:8,b:8},suprema:{q:10,b:20}};
+const POT_DG={cura:{q:2,b:2},maior:{q:4,b:4},superior:{q:8,b:8},suprema:{q:10,b:20},lendaria:{q:20,b:60},divina:{q:30,b:120},celestial:{q:40,b:200}};
+const POT_KS=['cura','maior','superior','suprema','lendaria','divina','celestial']; // v88: todas as poções valem nas dungeons
 class DungeonSim{
   constructor(def,herois){
     this.uid=0;this.evs=[];this.evSeq=0;this.def=def;this.dif=herois.some(s=>s.vs>0)?1.095:1;this.dmgf=def.dano||1;this.t=0;this.fase='intro';this.fT=3;this.onda=0;this.lgSeq=0;this.lg=[];this.pb={};
-    this.h=herois.map((s,i)=>({i,s,id:s.id,n:s.n,c:s.c,l:s.l,hp:s.hp,hpMax:s.hpMax,ca:s.ca,rg:s.rg||0,vivo:s.hp>0,act:rand(.2,1.2),thr:0,cd:{},b:{},pot:0,potM:0,pots:Object.assign({},s.pots),usou:{cura:0,maior:0,superior:0,suprema:0},forca:null,dano:0,cura:0}));
+    this.h=herois.map((s,i)=>({i,s,id:s.id,n:s.n,c:s.c,l:s.l,hp:s.hp,hpMax:s.hpMax,ca:s.ca,rg:s.rg||0,vivo:s.hp>0,act:rand(.2,1.2),thr:0,cd:{},b:{},pot:0,potM:0,pots:Object.assign({},s.pots),usou:{cura:0,maior:0,superior:0,suprema:0,lendaria:0,divina:0,celestial:0},forca:null,dano:0,cura:0}));
     this.e=[];this.fim=null;this.nPocoesBoss=0;
     this.log('📜 O grupo entra: '+def.nome+'.');if(this.dif>1)this.log('⚠️ A Vingadora Sagrada atrai o mal: dificuldade +20% (vida e dano dos inimigos).');
   }
@@ -5723,7 +5724,7 @@ class DungeonSim{
   }
   poção(h){
     if(h.pot>0||h.s.ap===false||h.hp/h.hpMax>.6)return;const falta=h.hpMax-h.hp;
-    const ord=['suprema','superior','maior','cura'].filter(k=>h.pots[k]>0);if(!ord.length)return;
+    const ord=POT_KS.slice().reverse().filter(k=>h.pots[k]>0);if(!ord.length)return;
     // escolhe a menor poção que cobre bem o que falta; senão a maior
     let esc=ord[ord.length-1];for(const k of ord.slice().reverse()){if(POT_DG[k].q*2.5+POT_DG[k].b>=falta*.7){esc=k;break}esc=ord[0]}
     h.pots[esc]--;h.usou[esc]++;const v=dgDados(POT_DG[esc].q,4)+POT_DG[esc].b;h.hp=Math.min(h.hpMax,h.hp+v);h.pot=8;this.log('🧪 '+h.n+' bebe poção ('+esc+'): +'+v);
@@ -5794,29 +5795,51 @@ function rand(a,b){return a+Math.random()*(b-a)}
 function dgInim(id,mult){const m=MON[id];mult=mult||{};return{mid:id,mal:/undead|fiend/.test(m.tc||''),n:m.n,ic:mult.ic||'👹',hp:Math.round(m.hp*(mult.hp||1)),ca:m.ca+(mult.ca||0),sv:(m.sv&&m.sv.DES)||0,
   at:(m.ataques||m.alt).map(a=>({b:a.b+(mult.b||0),q:a.d[0].q,f:a.d[0].f,m:a.d[0].m+(mult.m||0)+Math.round(a.d.slice(1).reduce((s,x)=>s+x.q*(x.f+1)/2+x.m,0))}))}}
 const DUNGEONS={
- 10:{id:10,nome:'Catacumbas do Rei Morto',ic:'⚰️',min:10,rar:[1,2],xp:15000,ouro:{5:6000,6:8000},
+ 10:{id:10,nome:'Catacumbas do Rei Morto',ic:'⚰️',min:10,rar:[1,2],pot:{superior:4,maior:3},chRaro:.35,xp:15000,ouro:{5:6000,6:8000},
   ondas:[[{t:dgInim('ghoul',{ic:'🧟',hp:2.6,m:2}),q:6}],[{t:dgInim('mummy',{ic:'🧻',hp:2.6,m:2}),q:3},{t:dgInim('ghoul',{ic:'🧟',hp:2.6,m:2}),q:3}]],
   boss:{mid:'mummy',esc:1.9,cor:'#d9c47a',n:'Anhotep, o Rei Múmia',ic:'👑',mal:true,hp:8000,ca:17,vel:1,at:[{b:8,q:2,f:8,m:2},{b:8,q:2,f:8,m:2}],
    esp:[{id:'cinzas',n:'Maldição de Cinzas',tipo:'aoe',cd:16,q:4,f:8,m:0,dc:16}],
    inv:[{em:.66,q:2,t:dgInim('ghoul',{ic:'🧟',hp:2.6,m:2})},{em:.33,q:2,t:dgInim('ghoul',{ic:'🧟',hp:2.6,m:2})}]}},
- 20:{id:20,nome:'Abismo do Dragão Rubro',ic:'🐉',min:20,rar:[2,3],xp:0,ouro:{5:20000,6:25000},
+ 20:{id:20,nome:'Abismo do Dragão Rubro',ic:'🐉',min:20,rar:[2,3],pot:{suprema:5,superior:3},chRaro:.40,xp:0,ouro:{5:20000,6:25000},
   ondas:[[{t:dgInim('erinyes',{ic:'😈',hp:.8,m:-1,b:-2}),q:5}],[{t:dgInim('horned-devil',{ic:'👿',hp:.8,m:0,b:-2}),q:3},{t:dgInim('erinyes',{ic:'😈',hp:.8,m:-1,b:-2}),q:3}]],
   boss:{mid:'young-red-dragon',esc:2.5,cor:'#a82a20',n:"Zhar'Kuun, Dragão Rubro Ancião",ic:'🐲',hp:14500,ca:21,vel:1,at:[{b:10,q:2,f:10,m:4},{b:10,q:2,f:6,m:4},{b:10,q:2,f:6,m:4}],
    esp:[{id:'sopro',n:'Sopro de Fogo',tipo:'aoe',cd:20,q:7,f:6,m:0,dc:18},{id:'cauda',n:'Golpe de Cauda',tipo:'multi',alvos:2,cd:12,q:3,f:8,m:4,dc:17}],
-   inv:[{em:.5,q:2,t:dgInim('horned-devil',{ic:'👿',hp:.8,m:0,b:-2})}]}}
+   inv:[{em:.5,q:2,t:dgInim('horned-devil',{ic:'👿',hp:.8,m:0,b:-2})}]}},
+ 30:{id:30,nome:'Cidadela do Lich Sem Nome',ic:'🪦',min:30,rar:[3,3],pot:{lendaria:5,suprema:3},chRaro:.40,xp:60000,ouro:{5:36000,6:44000},
+  ondas:[[{t:dgInim('mummy-lord',{ic:'🏺',hp:.6,m:-2,b:-2}),q:4}],[{t:dgInim('androsphinx',{ic:'🦁',hp:.5,m:-1,b:-2}),q:2},{t:dgInim('mummy-lord',{ic:'🏺',hp:.6,m:-2,b:-2}),q:3}]],
+  boss:{mid:'lich',esc:1.9,cor:'#7d6ad0',n:'Morvath, o Lich Sem Nome',ic:'💀',mal:true,hp:62000,ca:19,vel:1,at:[{b:13,q:3,f:6,m:6},{b:13,q:3,f:6,m:6}],
+   esp:[{id:'dor',n:'Palavra de Poder: Dor',tipo:'aoe',cd:15,q:9,f:6,m:0,dc:20},{id:'toque',n:'Toque Paralisante',tipo:'multi',alvos:2,cd:11,q:4,f:8,m:6,dc:19}],
+   inv:[{em:.66,q:2,t:dgInim('mummy-lord',{ic:'🏺',hp:.6,m:-2,b:-2})},{em:.33,q:2,t:dgInim('mummy-lord',{ic:'🏺',hp:.6,m:-2,b:-2})}]}},
+ 40:{id:40,nome:'Trono do Dragão Dourado',ic:'🏆',min:40,dano:2,rec:'Dificuldade extrema: só para grupos de personagens muito fortes, com armas e equipamentos mágicos de bônus +5 ou mais.',rar:[3,3],pot:{divina:5,lendaria:3},chRaro:.40,xp:100000,ouro:{5:60000,6:72000},
+  ondas:[[{t:dgInim('adult-red-dragon',{ic:'🐲',hp:.55,m:-3,b:-3}),q:4}],[{t:dgInim('adult-blue-dragon',{ic:'🐉',hp:.55,m:-3,b:-3}),q:3},{t:dgInim('planetar',{ic:'👼',hp:.55,m:-3,b:-3}),q:3}]],
+  boss:{mid:'ancient-gold-dragon',esc:2.6,cor:'#e0b020',n:'Solvaryn, o Dragão Dourado Ancestral',ic:'🐲',hp:105000,ca:22,vel:1,at:[{b:17,q:2,f:10,m:10},{b:17,q:2,f:6,m:10},{b:17,q:2,f:6,m:10}],
+   esp:[{id:'sopro',n:'Sopro de Fogo Dourado',tipo:'aoe',cd:19,q:24,f:10,m:0,dc:24},{id:'cauda',n:'Golpe de Cauda',tipo:'multi',alvos:3,cd:11,q:4,f:8,m:10,dc:23}],
+   inv:[{em:.5,q:2,t:dgInim('adult-red-dragon',{ic:'🐲',hp:.55,m:-3,b:-3})}]}}
 };
 // ===== dungeons SOLO (1 personagem): nível 10, 15 e 20; 1 vitória por dia em cada =====
 // drop: chance do boss final soltar a arma única da classe (só se o personagem ainda não tiver uma)
 const SOLO={
- 10:{id:'s10',nv:10,nome:'Cripta do Capitão Ossos',ic:'💀',min:10,xp:4000,ouro:1000,drop:.15,dano:.75,danoC:{mago:.5,paladino:1.1},
+ 10:{id:'s10',nv:10,pot:{superior:3,maior:2},nome:'Cripta do Capitão Ossos',ic:'💀',min:10,xp:4000,ouro:1000,drop:.15,dano:.75,danoC:{mago:.5,paladino:1.1},
   ondas:[[{t:dgInim('skeleton',{ic:'💀',hp:1.4,m:0}),q:3}],[{t:dgInim('ghoul',{ic:'🧟',hp:1,m:0}),q:2},{t:dgInim('mummy',{ic:'🧻',hp:.5,m:-3,b:-1}),q:1}]],
   boss:{mid:'skeleton',esc:1.8,cor:'#b9b4a0',n:'Vorak, o Cavaleiro Esquelético',ic:'☠️',mal:true,hp:550,ca:16,at:[{b:6,q:1,f:8,m:2},{b:6,q:1,f:8,m:2}],esp:[{id:'sombrio',n:'Golpe Sombrio',tipo:'aoe',cd:16,q:2,f:6,m:0,dc:14}],inv:[]}},
- 15:{id:'s15',nv:15,nome:'Covil do Rei dos Gigantes',ic:'🏔️',min:15,xp:9000,ouro:2500,drop:.20,dano:.3,danoC:{mago:.3,paladino:1.3,clerigo:1.4,guerreiro:.9},
+ 15:{id:'s15',nv:15,pot:{superior:4,suprema:1},nome:'Covil do Rei dos Gigantes',ic:'🏔️',min:15,xp:9000,ouro:2500,drop:.20,dano:.3,danoC:{mago:.3,paladino:1.3,clerigo:1.4,guerreiro:.9},
   ondas:[[{t:dgInim('minotaur',{ic:'🐂',hp:1.2,m:1}),q:2}],[{t:dgInim('troll',{ic:'👹',hp:1,m:0}),q:2}]],
   boss:{mid:'ettin',esc:1.9,n:'Brogrim, o Gigante de Duas Cabeças',ic:'🗿',hp:1100,ca:17,at:[{b:9,q:2,f:10,m:4},{b:9,q:2,f:10,m:4}],esp:[{id:'pisao',n:'Pisão Sísmico',tipo:'aoe',cd:15,q:5,f:8,m:0,dc:17}],inv:[]}},
- 20:{id:'s20',nv:20,nome:'Fosso do Dragão Rubro',ic:'🌋',min:20,xp:18000,ouro:4500,drop:.25,dano:.3,danoC:{mago:.3,paladino:1.15,clerigo:1.35,guerreiro:.9},
+ 20:{id:'s20',nv:20,pot:{suprema:4,superior:2},nome:'Fosso do Dragão Rubro',ic:'🌋',min:20,xp:18000,ouro:4500,drop:.25,dano:.3,danoC:{mago:.3,paladino:1.15,clerigo:1.35,guerreiro:.9},
   ondas:[[{t:dgInim('erinyes',{ic:'😈',hp:.6,m:-1,b:-2}),q:2}],[{t:dgInim('horned-devil',{ic:'👿',hp:.6,m:0,b:-2}),q:2}]],
-  boss:{mid:'young-red-dragon',esc:2.3,n:'Ignarax, o Dragão Rubro',ic:'🐉',hp:1800,ca:19,at:[{b:11,q:2,f:8,m:5},{b:11,q:2,f:8,m:5},{b:11,q:2,f:8,m:5}],esp:[{id:'sopro',n:'Sopro de Fogo',tipo:'aoe',cd:18,q:8,f:6,m:0,dc:18}],inv:[]}}
+  boss:{mid:'young-red-dragon',esc:2.3,n:'Ignarax, o Dragão Rubro',ic:'🐉',hp:1800,ca:19,at:[{b:11,q:2,f:8,m:5},{b:11,q:2,f:8,m:5},{b:11,q:2,f:8,m:5}],esp:[{id:'sopro',n:'Sopro de Fogo',tipo:'aoe',cd:18,q:8,f:6,m:0,dc:18}],inv:[]}},
+ 25:{id:'s25',nv:25,nome:'Sepulcro do Faraó Eterno',ic:'🏺',min:25,xp:25000,ouro:8000,drop:.30,dano:.8,danoC:{mago:.3,paladino:1.15,clerigo:1.35,guerreiro:.9},pot:{suprema:5,lendaria:2},
+  ondas:[[{t:dgInim('mummy-lord',{ic:'🏺',hp:.35,m:-3,b:-3}),q:2}],[{t:dgInim('androsphinx',{ic:'🦁',hp:.35,m:-3,b:-3}),q:1},{t:dgInim('mummy-lord',{ic:'🏺',hp:.35,m:-3,b:-3}),q:1}]],
+  boss:{mid:'mummy-lord',esc:1.9,cor:'#d9c47a',n:'Ankh-Ra, o Faraó Eterno',ic:'👑',mal:true,hp:3000,ca:18,at:[{b:11,q:3,f:6,m:5},{b:11,q:3,f:6,m:5}],esp:[{id:'poeira',n:'Sopro de Poeira Maldita',tipo:'aoe',cd:15,q:7,f:6,m:0,dc:18}],inv:[]}},
+ 30:{id:'s30',nv:30,nome:'Fornalha do Senhor do Abismo',ic:'🌋',min:30,xp:35000,ouro:12000,drop:.35,dano:.4,danoC:{mago:.3,paladino:1.15,clerigo:1.35,guerreiro:.9},pot:{lendaria:5,divina:1},
+  ondas:[[{t:dgInim('erinyes',{ic:'😈',hp:.45,m:-2,b:-3}),q:3}],[{t:dgInim('balor',{ic:'👹',hp:.35,m:-3,b:-3}),q:1},{t:dgInim('erinyes',{ic:'😈',hp:.45,m:-2,b:-3}),q:2}]],
+  boss:{mid:'pit-fiend',esc:2.1,cor:'#a82a20',n:"Mal'Vathor, Senhor do Abismo",ic:'😈',mal:true,hp:5000,ca:20,at:[{b:14,q:2,f:6,m:8},{b:14,q:4,f:6,m:8},{b:14,q:2,f:8,m:8}],esp:[{id:'muralha',n:'Muralha de Fogo',tipo:'aoe',cd:16,q:9,f:6,m:0,dc:20}],inv:[]}},
+ 35:{id:'s35',nv:35,nome:'Santuário do Solar Caído',ic:'🌟',min:35,rec:'Dificuldade extrema: só para personagens muito fortes, com armas e equipamentos mágicos de bônus +5 ou mais.',xp:42000,ouro:18000,drop:.40,dano:1.7,danoC:{mago:.3,paladino:1.15,clerigo:1.35,guerreiro:.9},pot:{lendaria:5,divina:3},
+  ondas:[[{t:dgInim('planetar',{ic:'👼',hp:.4,m:-3,b:-3}),q:2}],[{t:dgInim('planetar',{ic:'👼',hp:.4,m:-3,b:-3}),q:2},{t:dgInim('adult-silver-dragon',{ic:'🐉',hp:.35,m:-3,b:-3}),q:1}]],
+  boss:{mid:'solar',esc:2,cor:'#f0e08a',n:'Seraphiel, o Solar Caído',ic:'🗡️',mal:true,hp:9000,ca:21,at:[{b:16,q:3,f:8,m:8},{b:16,q:3,f:8,m:8}],esp:[{id:'lamina',n:'Lâmina de Luz Corrompida',tipo:'aoe',cd:15,q:11,f:6,m:0,dc:22}],inv:[]}},
+ 40:{id:'s40',nv:40,nome:'Covil do Dragão Ancestral',ic:'🔥',min:40,rec:'Dificuldade extrema: só para personagens muito fortes, com armas e equipamentos mágicos de bônus +5 ou mais.',xp:50000,ouro:26000,drop:.50,dano:2.0,danoC:{mago:.3,paladino:1.15,clerigo:1.35,guerreiro:.9},pot:{divina:5,celestial:2},
+  ondas:[[{t:dgInim('adult-red-dragon',{ic:'🐲',hp:.3,m:-4,b:-4}),q:2}],[{t:dgInim('adult-red-dragon',{ic:'🐲',hp:.3,m:-4,b:-4}),q:1},{t:dgInim('adult-blue-dragon',{ic:'🐉',hp:.3,m:-4,b:-4}),q:1}]],
+  boss:{mid:'ancient-red-dragon',esc:2.5,cor:'#8c1c14',n:'Vyrakor, o Dragão Rubro Ancestral',ic:'🐲',hp:12750,ca:22,at:[{b:17,q:2,f:10,m:10},{b:17,q:2,f:6,m:10},{b:17,q:2,f:6,m:10}],esp:[{id:'sopro',n:'Sopro de Fogo Ancestral',tipo:'aoe',cd:18,q:18,f:6,m:0,dc:24}],inv:[]}}
 };
 // economia v80: ouro das dungeons reduzido (as poções do prêmio ficam por conta do dng-ui)
 for(const k in DUNGEONS){const o=DUNGEONS[k].ouro;for(const n in o)o[n]=Math.round(o[n]*OURO_K/10)*10}
@@ -5837,7 +5860,7 @@ function dgAliado(c,l,i){
   const P=prof(l),T={guerreiro:[8.4,20,6,5,0],paladino:[7.4,20,5,4,3],clerigo:[7.2,20,2,1,4],mago:[6.1,15,5,0,4],barbaro:[9.6,17,6,5,0],ladino:[6.4,17,6,4,0],druida:[6.6,17,2,1,4],patrulheiro:[7.6,18,6,4,2]}[c];
   const alto=l>=18;
   return{id:'sim'+i,n:'Aliado '+CLASSES[c].n,c,l,hp:Math.round(T[0]*l),hpMax:Math.round(T[0]*l),ca:T[1],atk:P+T[2],w:{q:1,f:8,m:T[3]+Math.floor(P/2)},rd:ROUND,svd:2,cast:T[4]?T[4]+(alto?1:0):0,prof:P,
-    crit:c==='guerreiro'?(l>=15?18:19):20,nAt:nAtCL(c,l),pots:alto?{cura:0,maior:0,superior:4,suprema:2}:{cura:4,maior:3,superior:0,suprema:0},sim:true};
+    crit:c==='guerreiro'?(l>=15?18:19):20,nAt:nAtCL(c,l),pots:alto?{cura:0,maior:0,superior:4,suprema:2,lendaria:l>=25?4:0,divina:l>=33?3:0,celestial:l>=39?2:0}:{cura:4,maior:3,superior:0,suprema:0},sim:true};
 }
 function dgEq(e){const o={};if(e&&typeof e==='object')for(const k of ['cabeca','corpo','luvas','calcas','pes','arma','escudo']){const v=e[k];if(typeof v==='string'&&ITENS[v])o[k]=v}return o}
 function dgSane(s){ // valida o snapshot de outro jogador (cliente não confiável)
@@ -5845,7 +5868,7 @@ function dgSane(s){ // valida o snapshot de outro jogador (cliente não confiáv
   const l=n(s.l,1,MAXLVL);
   return{id:String(s.id).slice(0,40),n:String(s.n||'Herói').slice(0,16),c:s.c,l,hp:n(s.hpMax,10,2500),hpMax:n(s.hpMax,10,2500),ca:n(s.ca,8,50),rg:n(s.rg,0,2),atk:n(s.atk,0,45),
     w:{q:n(s.w&&s.w.q,0,4),f:n(s.w&&s.w.f,0,12),m:n(s.w&&s.w.m,0,90)},rd:Math.max(1,Math.min(2,+s.rd||1.2)),svd:n(s.svd,-3,30),cast:n(s.cast,0,16),prof:n(s.prof,2,14),crit:n(s.crit,18,20),nAt:n(s.nAt,1,8),vs:s.c==='paladino'?n(s.vs,0,6):0,
-    pots:{cura:n(s.pots&&s.pots.cura,0,99),maior:n(s.pots&&s.pots.maior,0,99),superior:n(s.pots&&s.pots.superior,0,99),suprema:n(s.pots&&s.pots.suprema,0,99)},
+    pots:{cura:n(s.pots&&s.pots.cura,0,99),maior:n(s.pots&&s.pots.maior,0,99),superior:n(s.pots&&s.pots.superior,0,99),suprema:n(s.pots&&s.pots.suprema,0,99),lendaria:n(s.pots&&s.pots.lendaria,0,99),divina:n(s.pots&&s.pots.divina,0,99),celestial:n(s.pots&&s.pots.celestial,0,99)},
     r:RACAS[s.r]?s.r:'',eq:dgEq(s.eq)};
 }
 // ---------- saguão ----------
@@ -5854,6 +5877,7 @@ function dgPeersLobby(){
   try{for(const p of R.peers()){const q=p.presence&&p.presence.dg;if(q&&q.d===d&&!q.g&&(p.kind||'viewer')==='viewer')r.push({id:String(p.peer),n:String(p.presence.n||'?').slice(0,16),c:p.presence.c,l:p.presence.l,eu:!!p.isMe})}}catch(e){}
   return r;
 }
+function dgPotTxt(pp){return Object.keys(pp||{}).map(k=>{const p=POCOES.find(q=>q.id===k);return pp[k]+' '+(p?p.n.replace('Poção de Cura ','').replace('Poção de ',''):k)}).join(' + ')}
 function dgAbrir(){$('dgov').hidden=false;dgRenderLobby()}
 function dgFechar(){$('dgov').hidden=true;if(dgLobbyD&&!DG){dgLobbyD=null;dgPres=null}}
 function dgEntrarSaguao(d){dgLobbyD=d;dgPres={d};dgRenderLobby()}
@@ -5862,10 +5886,10 @@ function dgRenderLobby(){
   if(!dgLobbyD){
     h+='<div class="mut" style="font-size:12px">Dungeon compartilhada: <b>'+DGMIN+' a '+DGMAX+' jogadores</b>. Duas hordas e depois o Boss. Leve poções! Clérigos e paladinos curam o grupo. Só é possível entrar com a quantidade mínima de jogadores no saguão.</div>';
     for(const k of Object.keys(DUNGEONS)){const d=DUNGEONS[k],trav=S.lvl<d.min,lock=S.dg&&S.dg[k]===dgHoje();
-      h+='<div class="item"><div class="ico" style="font-size:30px">'+d.ic+'</div><div class="it-t"><b>'+d.nome+'</b> <span class="pill">Nível '+d.min+'+</span><p class="mut">Boss: '+d.boss.n+'. Recompensa: '+'total dividido entre o grupo: '+(d.xp?d.xp.toLocaleString('pt-BR')+' XP, ':'')+d.ouro[5].toLocaleString('pt-BR')+' ouro (grupo de 5) ou '+d.ouro[6].toLocaleString('pt-BR')+' (grupo de 6), poções para cada um (4 Superiores + 3 Maiores no Nv10; 5 Supremas + 3 Superiores no Nv20), e para cada um '+(k==10?'item +1 garantido (35% de item +2)':'item +2 garantido (40% de item raro de raridade 3)')+'. '+(lock?'<span class="warn">Recompensa de hoje já recebida.</span>':'Uma recompensa por dia.')+'</p></div><div class="buy"><button data-dg="'+k+'"'+(trav?' disabled':'')+'>'+(trav?'🔒 Nv '+d.min:'Entrar no saguão')+'</button></div></div>'}
+      h+='<div class="item"><div class="ico" style="font-size:30px">'+d.ic+'</div><div class="it-t"><b>'+d.nome+'</b> <span class="pill">Nível '+d.min+'+</span><p class="mut">Boss: '+d.boss.n+'. '+(d.rec?'<span class="warn">⚠️ '+d.rec+'</span> ':'')+'Recompensa: '+'total dividido entre o grupo: '+(d.xp?d.xp.toLocaleString('pt-BR')+' XP, ':'')+d.ouro[5].toLocaleString('pt-BR')+' ouro (grupo de 5) ou '+d.ouro[6].toLocaleString('pt-BR')+' (grupo de 6), poções para cada um ('+dgPotTxt(d.pot)+'), e para cada um '+(d.rar[0]===1?'item +1 garantido (35% de item +2)':d.rar[0]===2?'item +2 garantido (40% de item raro de raridade 3)':'item raro de raridade 3 garantido (40% de chance de um segundo)')+'. '+(lock?'<span class="warn">Recompensa de hoje já recebida.</span>':'Uma recompensa por dia.')+'</p></div><div class="buy"><button data-dg="'+k+'"'+(trav?' disabled':'')+'>'+(trav?'🔒 Nv '+d.min:'Entrar no saguão')+'</button></div></div>'}
     h+='<div class="sec" style="margin-top:12px">Dungeons solo</div><div class="mut" style="font-size:12px">Para 1 personagem, sem grupo. Dificuldade reduzida, 1 vitória por dia em cada. O Boss final pode soltar a <b>arma única</b> da sua classe (só se você ainda não tiver uma). Sem XP quando o personagem está 3 níveis acima da dungeon.</div>';
     for(const k of Object.keys(SOLO)){const d=SOLO[k],trav=S.lvl<d.min,lock=S.dg&&S.dg[d.id]===dgHoje(),semXp=S.lvl>=d.min+3;
-      h+='<div class="item"><div class="ico" style="font-size:30px">'+d.ic+'</div><div class="it-t"><b>'+d.nome+'</b> <span class="pill">Solo · Nível '+d.min+'</span><p class="mut">Boss: '+d.boss.n+'. Recompensa: '+(semXp?'<s>'+d.xp.toLocaleString('pt-BR')+' XP</s> (nível alto demais), ':d.xp.toLocaleString('pt-BR')+' XP, ')+d.ouro.toLocaleString('pt-BR')+' ouro, poções (Superiores/Supremas) e '+Math.round(d.drop*100)+'% de chance da arma única. '+(lock?'<span class="warn">Vitória de hoje já registrada.</span>':'')+'</p></div><div class="buy"><button data-solo="'+k+'"'+(trav||lock?' disabled':'')+'>'+(trav?'🔒 Nv '+d.min:lock?'Feita hoje':'Entrar')+'</button></div></div>'}
+      h+='<div class="item"><div class="ico" style="font-size:30px">'+d.ic+'</div><div class="it-t"><b>'+d.nome+'</b> <span class="pill">Solo · Nível '+d.min+'</span><p class="mut">Boss: '+d.boss.n+'. '+(d.rec?'<span class="warn">⚠️ '+d.rec+'</span> ':'')+'Recompensa: '+(semXp?'<s>'+d.xp.toLocaleString('pt-BR')+' XP</s> (nível alto demais), ':d.xp.toLocaleString('pt-BR')+' XP, ')+d.ouro.toLocaleString('pt-BR')+' ouro, poções ('+dgPotTxt(d.pot)+') e '+Math.round(d.drop*100)+'% de chance da arma única. '+(lock?'<span class="warn">Vitória de hoje já registrada.</span>':'')+'</p></div><div class="buy"><button data-solo="'+k+'"'+(trav||lock?' disabled':'')+'>'+(trav?'🔒 Nv '+d.min:lock?'Feita hoje':'Entrar')+'</button></div></div>'}
     h+='<div class="mut" style="font-size:11px;margin-top:8px">Se houver um paladino com a <b>Vingadora Sagrada</b> equipada, a dungeon fica 20% mais difícil. Dentro da dungeon ninguém pode trocar de equipamento, só usar poções e habilidades. Habilidades usadas automaticamente pelo bot; durante a luta você pode forçar qualquer uma pelos botões.</div>';
   }else{
     const d=DUNGEONS[dgLobbyD],m=dgPeersLobby();if(!m.some(x=>x.eu))m.unshift({id:dgMeuId(),n:S.nome,c:S.classe,l:S.lvl,eu:true});
@@ -5955,13 +5979,13 @@ function dgIniciarRede(){
 // ---------- poções: o que o herói gasta na dungeon sai do inventário NA HORA (não só no fim) ----------
 function dgPotsSync(sn){
   if(!DG||!sn||!S)return;const me=sn.h.find(x=>x.id===DG.eu);if(!me)return;
-  if(!DG.pu)DG.pu={cura:0,maior:0,superior:0,suprema:0};
+  if(!DG.pu)DG.pu={cura:0,maior:0,superior:0,suprema:0,lendaria:0,divina:0,celestial:0};
   let mudou=false;
-  for(const k of ['cura','maior','superior','suprema']){
+  for(const k of POT_KS){
     let gasto;
-    if(me.us&&typeof me.us[k]==='number')gasto=me.us[k]-DG.pu[k];          // contagem exata de poções bebidas
-    else{if(DG.p0==null)DG.p0={...me.pots};gasto=(DG.p0[k]||0)-(me.pots[k]||0)-DG.pu[k]}   // compatibilidade com líder antigo
-    if(gasto>0){S.inv[k]=Math.max(0,(S.inv[k]||0)-gasto);DG.pu[k]+=gasto;mudou=true;msProg('pot',gasto)}
+    if(me.us&&typeof me.us[k]==='number')gasto=me.us[k]-(DG.pu[k]||0);          // contagem exata de poções bebidas
+    else{if(DG.p0==null)DG.p0={...me.pots};gasto=(DG.p0[k]||0)-(me.pots[k]||0)-(DG.pu[k]||0)}   // compatibilidade com líder antigo
+    if(gasto>0){S.inv[k]=Math.max(0,(S.inv[k]||0)-gasto);DG.pu[k]=(DG.pu[k]||0)+gasto;mudou=true;msProg('pot',gasto)}
   }
   if(mudou){try{salvar()}catch(e){}if(typeof bolsaKey!=='undefined')bolsaKey=''}
 }
@@ -5977,7 +6001,7 @@ function dgPremio(sn){
     const semXp=S.lvl>=def.min+3;
     if(!semXp){recXp(def.xp);linhas.push('✨ '+def.xp.toLocaleString('pt-BR')+' XP')}else linhas.push('Nível alto demais para esta dungeon: sem XP (só ouro).');
     S.gold+=def.ouro;linhas.push('💰 '+def.ouro.toLocaleString('pt-BR')+' moedas de ouro');
-    {const pp=({s10:{superior:3,maior:2},s15:{superior:4,suprema:1},s20:{suprema:4,superior:2}})[def.id]||{};for(const k in pp){S.inv[k]=(S.inv[k]||0)+pp[k];linhas.push('🧪 '+pp[k]+' × '+POCOES.find(p=>p.id===k).n)}}
+    {const pp=def.pot||{};for(const k in pp){S.inv[k]=(S.inv[k]||0)+pp[k];linhas.push('🧪 '+pp[k]+' × '+POCOES.find(p=>p.id===k).n)}}
     if(!temUnica()){
       if(Math.random()<def.drop){const id=UNICAS[S.classe];S.unica=id;S.itens.push(id);if(id==='vingadora')S.vg={xp:0,cd:{},t:{}};
         linhas.push('🌟 DROP ÚNICO: <b>'+ITENS[id].n+'</b>! (vai para a Bolsa)')}
@@ -5991,8 +6015,8 @@ function dgPremio(sn){
       const n=sn.h.length,tot=def.ouro[Math.min(DGMAX,Math.max(DGMIN,n))],gp=Math.floor(tot/n),xp=Math.floor(def.xp/n);
       if(xp){recXp(xp);linhas.push('✨ '+xp.toLocaleString('pt-BR')+' XP (sua parte de '+def.xp.toLocaleString('pt-BR')+')')}
       S.gold+=gp;linhas.push('💰 '+gp.toLocaleString('pt-BR')+' moedas de ouro (sua parte de '+tot.toLocaleString('pt-BR')+')');
-      {const pp=DG.d===10?{superior:4,maior:3}:{suprema:5,superior:3};for(const k in pp){S.inv[k]=(S.inv[k]||0)+pp[k];linhas.push('🧪 '+pp[k]+' × '+POCOES.find(p=>p.id===k).n)}}
-      const itens=[dgItem(def.rar[0])];if(Math.random()<(DG.d===10?.35:.40))itens.push(dgItem(def.rar[1]===undefined?1:def.rar[1]));
+      {const pp=def.pot||{};for(const k in pp){S.inv[k]=(S.inv[k]||0)+pp[k];linhas.push('🧪 '+pp[k]+' × '+POCOES.find(p=>p.id===k).n)}}
+      const itens=[dgItem(def.rar[0])];if(Math.random()<(def.chRaro||.40))itens.push(dgItem(def.rar[1]===undefined?1:def.rar[1]));
       // Nv10: +1 garantido, +2 (35%); Nv20: +2 garantido, rar.3 (40%) — rar = [garantido, chance]
       for(const it of itens){S.itens.push(it);linhas.push('⚔️ '+ITENS[it].n+' ('+['','comum','incomum','raro'][ITENS[it].rar]+')')}
     }
@@ -6021,7 +6045,7 @@ function dgDesenha(msg){
     h+='<div class="sec" style="margin:8px 0 2px">'+(conj?'🔮 Magias e habilidades':'⚔️ Habilidades')+'</div><div class="dgsk">'+sk.map(k=>{const cd=meu.cd&&meu.cd[k.id]>0?meu.cd[k.id]:0;return'<button data-sk="'+k.id+'"'+(cd>0||!meu.v?' disabled':'')+' title="'+esc(k.txt)+'">'+k.ic+' '+k.n+(cd>0?' <small>'+Math.ceil(cd)+'s</small>':' <small class="ok">pronta</small>')+'</button>'}).join('')+'</div>';
     h+='<div class="dgsp">'+sk.map(k=>{const cd=meu.cd&&meu.cd[k.id]>0?meu.cd[k.id]:0;return'<div><b>'+k.ic+' '+k.n+'</b> <small class="mut">· recarga '+k.cd+' s</small><br><small class="mut">'+esc(k.txt)+'</small></div>'}).join('')+'</div>';
     h+='<div class="mut" style="font-size:11px;margin-bottom:4px">Na dungeon as magias usam <b>tempo de recarga</b> (não gastam os espaços de magia da caça). O bot usa as habilidades sozinho; clique numa para usá-la já.</div>';
-    h+='<div class="sec" style="margin:8px 0 2px">🧪 Poções no seu inventário</div><div class="dgpots">'+['cura','maior','superior','suprema'].map(k=>{const p=POCOES.find(q=>q.id===k),n=meu.pots[k]||0,pd=!meu.v||n<=0||meu.hp>=meu.hpMax||(meu.pm>0);return'<button data-pot="'+k+'"'+(pd?' disabled':'')+' title="'+esc(p.n+' — beber agora ('+p.q+'d4+'+p.b+' PV)')+'">🧪 '+p.n.replace('Poção de ','')+' <b>×'+n+'</b></button>'}).join('')+'</div>';
+    h+='<div class="sec" style="margin:8px 0 2px">🧪 Poções no seu inventário</div><div class="dgpots">'+POT_KS.filter(k=>['cura','maior','superior','suprema'].includes(k)||(meu.pots[k]||0)>0).map(k=>{const p=POCOES.find(q=>q.id===k),n=meu.pots[k]||0,pd=!meu.v||n<=0||meu.hp>=meu.hpMax||(meu.pm>0);return'<button data-pot="'+k+'"'+(pd?' disabled':'')+' title="'+esc(p.n+' — beber agora ('+p.q+'d4+'+p.b+' PV)')+'">🧪 '+p.n.replace('Poção de ','')+' <b>×'+n+'</b></button>'}).join('')+'</div>';
     h+='<div class="mut" style="font-size:11px">As poções bebidas saem do inventário na hora. Com o bot de poção ligado (menu Bot), ele bebe sozinho quando seu PV cai a 60% ou menos.</div>';
   }
   h+='<div class="dgpt">'+sn.h.map(x=>'<div class="dgh'+(x.v?'':' morto')+(x.id===DG.eu?' eu':'')+'"><div>'+(CLASSES[x.c]?CLASSES[x.c].ic:'')+' <b>'+esc(x.n)+'</b> <small class="mut">Nv'+x.l+'</small>'+(x.b&&x.b.prov>0?' 📣':'')+(x.b&&x.b.escudo>0?' 🔮':'')+'</div>'+PBAR(x.hp,x.hpMax,x.v?'#3fae5a':'#555')+'<small class="mut">'+x.hp+'/'+x.hpMax+(x.v?'':' · caído')+'</small>'+(x.id!==DG.eu||true?'<div class="dgmi">'+(skillsDe(x.c,x.vs)||[]).map(k=>{const cd=x.cd&&x.cd[k.id]>0?x.cd[k.id]:0;return'<span class="'+(cd>0?'cd':'ok')+'" title="'+esc(k.n+(cd>0?' · '+Math.ceil(cd)+' s':' · pronta'))+'">'+k.ic+(cd>0?'<i>'+Math.ceil(cd)+'</i>':'')+'</span>'}).join('')+'</div>':'')+'</div>').join('')+'</div>';
@@ -6793,6 +6817,17 @@ setInterval(()=>{if(!S)return;pfGaranta();pfSubscrever();pfDmLigar();const b=$('
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v89',data:'11/12/2026',titulo:'Masmorras 35 e 40: só para quem tem equipamento forte',itens:[
+  {ic:'⚠️',t:'Santuário do Solar Caído (35), Covil do Dragão Ancestral (40) e Trono do Dragão Dourado (40, grupo)',antes:'Dava para vencer com equipamento comum.',agora:'Agora são <b>dificuldade extrema</b>: sem armas e equipamentos mágicos de <b>bônus +5</b> ou mais, é praticamente impossível vencer. Um aviso aparece na descrição da masmorra. Esses itens ainda serão adicionados ao jogo.'}
+ ]},
+ {id:'v88',data:'11/12/2026',titulo:'Masmorras de nível 25 a 40',itens:[
+  {ic:'🏺',t:'Sepulcro do Faraó Eterno (solo, nível 25)',antes:'',agora:'Múmias e esfinges guardam o <b>Faraó Ankh-Ra</b>. 1 vitória por dia, com XP, ouro, poções e chance da arma única.'},
+  {ic:'🌋',t:'Fornalha do Senhor do Abismo (solo, nível 30)',antes:'',agora:'Diabos e um balor protegem <b>Mal\'Vathor, Senhor do Abismo</b>, o chefe final.'},
+  {ic:'🌟',t:'Santuário do Solar Caído (solo, nível 35)',antes:'',agora:'Planetares e um dragão de prata cercam <b>Seraphiel, o Solar Caído</b>.'},
+  {ic:'🔥',t:'Covil do Dragão Ancestral (solo, nível 40)',antes:'',agora:'Dragões adultos guardam <b>Vyrakor, o Dragão Rubro Ancestral</b>, o desafio final.'},
+  {ic:'🪦',t:'Dungeons de grupo: nível 30 e nível 40',antes:'Só existiam as de nível 10 e 20.',agora:'<b>Cidadela do Lich Sem Nome</b> (nível 30, chefe Morvath) e <b>Trono do Dragão Dourado</b> (nível 40, chefe Solvaryn). Recompensas maiores e item de raridade 3 garantido.'},
+  {ic:'🧪',t:'Poções novas valem nas dungeons',antes:'Dentro das dungeons só funcionavam as 4 poções antigas (até Cura Superior).',agora:'<b>Lendária, Divina e Suprema</b> agora também podem ser usadas nas dungeons, pelo bot e pelos botões. As masmorras novas dão essas poções de prêmio.'}
+ ]},
  {id:'v87',data:'11/12/2026',titulo:'Dunara, a Alquimista',itens:[
   {ic:'🧪',t:'Dunara, a Alquimista',antes:'A alquimista tinha o nome Grunilda (que na verdade é a dona da Estalagem da Meia Caneca).',agora:'A alquimista agora se chama <b>Dunara</b>, uma orc de <b>pele cinza</b>. Continua vendendo poções, pergaminhos de experiência e a Poção do Esquecimento. <b>Grunilda</b> segue sendo a dona da Estalagem.'}
  ]},
