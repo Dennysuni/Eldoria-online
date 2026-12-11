@@ -2283,7 +2283,7 @@ function ganhar(m){
   faiscas(m.x,m.y,14,'#c9c9c9');if(S.lvl<H_().max)somFx('moeda');
   if(S.lvl>=H_().max){log('💀 '+m.n+' derrotado, mas você já superou esta hunt: sem XP nem loot.');return}
   const H=H_();const K=m.chefe?3:1;let xp=Math.max(1,Math.round(m.xp*K*(H.fx||1)*xpMult(S.lvl)*estMultXp())),ouro=Math.max(1,Math.round(ouroMedio(m.cr)*K*rnd(.5,1.5)*(H.fg||1)*estMultOuro()));try{estKill(m)}catch(e){}let roubo=0;if(vgAtiva()){roubo=Math.max(1,Math.round(xp*.1));xp-=roubo}
-  S.xp+=xp;S.gold+=ouro;anGanho(m,xp,ouro);passeKill(!!m.chefe);
+  S.xp+=xp;S.gold+=ouro;anGanho(m,xp,ouro);passeKill(!!m.chefe);stKill(m,xp,ouro);
   log('💀 '+m.n+' derrotado! +'+xp+' XP'+(roubo?' (+'+roubo+' para a Vingadora)':'')+', +'+ouro+' ouro.');
   for(let rr=0;rr<K;rr++)for(const id of DROPS[m.id]||[])if(Math.random()<RAR[MATS[id].r].ch){
     S.bag[id]=(S.bag[id]||0)+1;anLoot(id);
@@ -2313,7 +2313,7 @@ function melhorPocao(){
 function beber(){
   if(S.hp>=maxhp())return;
   const p=melhorPocao();if(!p)return;
-  somFx('pocao');S.inv[p.id]--;anPocao(p.id);curar(rollq(p.q,4)+p.b,'Você bebe '+p.n);msProg('pot',1);
+  stAdd('pot',1);somFx('pocao');S.inv[p.id]--;anPocao(p.id);curar(rollq(p.q,4)+p.b,'Você bebe '+p.n);msProg('pot',1);
 }
 
 // ----- espaços de magia -----
@@ -2486,7 +2486,7 @@ function rodadaMonstro(m){
   for(const a of lista){if(S.hp<=0)break;ataqueMonstro(m,a)}
 }
 function cair(){
-  somFx('queda');
+  stAdd('mortes',1);somFx('queda');
   const perda=Math.floor(S.gold*.1);S.gold-=perda;S.hp=Math.max(1,Math.ceil(maxhp()/2));
   hero.x=camp.x;hero.y=camp.y;mons.forEach(m=>{m.x=m.hx;m.y=m.hy;m.hpa=m.hp;m.dest=null;m.morto=false});hero.alvo=null;hero.desc=true;S.buf.sg=0;S.buf.sw=0;
   log('☠️ Você caiu! Acorda na fogueira com metade dos PV e perde '+perda+' de ouro.');
@@ -2497,7 +2497,7 @@ const refuIlim=()=>S.hunt===0;
 const refuRest=()=>refuIlim()?Infinity:Math.max(0,REFU_MAX-(S.refu||0));
 const refugioOk=()=>refuRest()>0;
 function restaurarNoRefugio(){
-  restaurar();hero.desc=false;hero.rt=0;
+  stAdd('ref',1);restaurar();hero.desc=false;hero.rt=0;
   log('🏕️ Descanso completo: PV'+(cls().cast?', magias':'')+' e habilidades restaurados.');
   if(!refuIlim()){S.refu=(S.refu||0)+1;const r=refuRest();
     if(r>0)log('🏕️ Refúgio usado: '+S.refu+'/'+REFU_MAX+(r<=3?' — restam só '+r+'!':'.'));
@@ -2909,6 +2909,7 @@ function auraHeroi(t,x,y){
 function heroi(t){
   const x=hero.x,y=hero.y;
   if(S.aura&&S.auraOn!==false)auraHeroi(t,x,y);
+  if(typeof hpBaixo==='function'&&hpBaixo())contornoPerigo(t,x,y);
   if(S.buf.sg>0){g.strokeStyle='rgba(255,240,150,'+(.35+.2*Math.sin(t/120))+')';g.beginPath();g.arc(x,y,60+Math.sin(t/200)*3,0,7);g.stroke()}
   figura(t,{x,y,face:hero.face,mov:hero.mov,c:S.classe,r:S.raca,eq:S.equip,cd:hero.cd,rd:hero.rd,cast:hero.cast});
   if(S.buf.sw>0){const a=t/300,sx=x+Math.cos(a)*26,sy=y-22+Math.sin(a*1.3)*6;P(sx-1,sy-6,3,12,'#cfe8ff');P(sx-3,sy+2,7,2,'#e8d27a')}
@@ -3310,9 +3311,10 @@ const SFX={
   chefe(t,d){const o=tomBip(t,98,92,.9,.2,'sawtooth',d,.25);tomBip(t,147,140,.9,.1,'sawtooth',d,.25)},
   queda(t,d){tomBip(t,420,70,.7,.18,'sine',d,.01)},
   dado(t,d){for(let i=0;i<7;i++){const tt=t+i*.065+i*i*.004;ruidoBurst(tt,.035,'bandpass',1400+Math.random()*1800,3,.12*(1-i*.08),d,.001);tomBip(tt,300+Math.random()*180,180,.04,.06,'square',d,.001)}},
+  coracao(t,d){tomBip(t,62,40,.14,.55,'sine',d,.004);tomBip(t+.2,56,36,.13,.42,'sine',d,.004)},
   falar(t,d){tomBip(t,520,520,.06,.06,'sine',d,.003);tomBip(t+.07,680,680,.09,.06,'sine',d,.003)}
 };
-const SFX_MIN={bau:400,dado:300,passo:140,golpe:50,critico:90,moeda:90,dano:90,conjurar:80,espada:90,morte:120,clique:40,cura:150,fogo:80,gelo:80,raio:70,luz:90,sombra:90,magia:80,nova:100};
+const SFX_MIN={coracao:380,bau:400,dado:300,passo:140,golpe:50,critico:90,moeda:90,dano:90,conjurar:80,espada:90,morte:120,clique:40,cura:150,fogo:80,gelo:80,raio:70,luz:90,sombra:90,magia:80,nova:100};
 function somFx(nome,o){
   try{
     const c=SOM.ctx;if(!c||c.state!=='running'||SOM.vol.mudo||!SFX[nome])return;
@@ -6308,7 +6310,7 @@ function dgPremio(sn){
   const me=sn.h.find(x=>x.id===DG.eu),def=dgDef(DG.d),linhas=[];
   dgPotsSync(sn);
   S.dg=S.dg||{};
-  if(sn.fim==='vitoria'){const g=DG.solo?passePP('ds',150):passePP('dg',250);msProg('dg',1);if(g)linhas.push('🏆 +'+g+' PP do Passe de Batalha')}
+  if(sn.fim==='vitoria'){const g=DG.solo?passePP('ds',150):passePP('dg',250);msProg('dg',1);stAdd('dg',1);if(g)linhas.push('🏆 +'+g+' PP do Passe de Batalha')}
   if(sn.fim==='vitoria'&&DG.solo){
     S.dg[def.id]=dgHoje();
     const semXp=S.lvl>=def.min+3;
@@ -7124,6 +7126,11 @@ setInterval(()=>{if(!S)return;pfGaranta();pfSubscrever();pfDmLigar();const b=$('
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v76',data:'10/12/2026',titulo:'Atalho de poção, alerta de PV baixo, conquistas e tutorial',itens:[
+  {ic:'🧪',t:'Atalho de poção na tela',antes:'Para beber uma poção você precisava abrir o menu Bot.',agora:'Há um botão <b>🧪</b> no canto da tela da hunt, com a quantidade de poções, e a tecla <b>Q</b> bebe uma poção na hora.'},
+  {ic:'❤️',t:'Alerta de PV baixo',antes:'Não havia aviso quando o PV chegava perto de zero.',agora:'Com 30% de PV ou menos, aparece um <b>contorno vermelho pulsante</b> em volta do personagem e um <b>coração batendo</b>. Quanto menos PV, mais rápido ele pulsa e bate.'},
+  {ic:'🏅',t:'Estatísticas e conquistas',antes:'Não havia como ver seus números nem medalhas.',agora:'No Catálogo, a aba <b>Conquistas</b> mostra abates, chefes, ouro, poções, quedas, dungeons e tempo jogado, e 21 conquistas com recompensa em ouro.'},
+  {ic:'❔',t:'Tutorial para jogadores novos',antes:'Quem chegava ao jogo ficava sem guia.',agora:'Personagens novos veem um guia rápido de 6 passos. Dá para <b>fechar a qualquer momento</b> (botão ✕ ou tecla Esc) e reabrir em Catálogo → Tutorial.'}]},
  {id:'v75',data:'10/12/2026',titulo:'Caixa de informação do item só no item',itens:[
   {ic:'🖱️',t:'Descrição do item só quando o mouse está sobre ele',antes:'No Mercado (e em outras telas com listas de itens), a caixa de informação aparecia em qualquer ponto da linha do item, e às vezes ficava presa na tela.',agora:'A caixa só aparece quando o mouse está exatamente sobre o <b>ícone ou o nome</b> do item. Sai ao tirar o mouse, rolar, clicar ou fechar a tela. Vale para Mercado, Ferreiro, Leilão, Bolsa, Equipamentos e cartas do Perfil.'}]},
  {id:'v74',data:'10/12/2026',titulo:'Log de atualizações',itens:[
@@ -7163,6 +7170,98 @@ function logHtml(){
     h+='</div>'}
   return h+'</div>';
 }
+
+// ===== Extras: estatísticas e conquistas, atalho de poção, alerta de PV baixo, tutorial =====
+// ---- estatísticas ----
+function stGaranta(){if(!S)return null;if(!S.st)S.st={k:0,ch:0,ouro:0,pot:0,mortes:0,dg:0,ref:0,t:0};if(!S.conq)S.conq={};return S.st}
+function stAdd(k,n){const s=stGaranta();if(s)s[k]=(s[k]||0)+(n||1)}
+function stKill(m,xp,ouro){const s=stGaranta();if(!s)return;s.k++;if(m&&m.chefe)s.ch++;s.ouro+=ouro||0}
+const cqN=n=>Math.floor(n).toLocaleString('pt-BR');
+const cqT=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+' h '+m+' min':m+' min'};
+// ---- conquistas ----  v: valor atual, max: meta, rw: ouro de recompensa
+const ACH=[
+ {id:'k1',ic:'⚔️',n:'Primeiro Sangue',d:'Derrote 1 monstro',max:1,v:s=>s.k,rw:50},
+ {id:'k2',ic:'⚔️',n:'Caçador',d:'Derrote 100 monstros',max:100,v:s=>s.k,rw:300},
+ {id:'k3',ic:'⚔️',n:'Exterminador',d:'Derrote 1.000 monstros',max:1000,v:s=>s.k,rw:2000},
+ {id:'k4',ic:'⚔️',n:'Flagelo de Eldória',d:'Derrote 10.000 monstros',max:10000,v:s=>s.k,rw:15000},
+ {id:'c1',ic:'👑',n:'Matador de Reis',d:'Derrote 1 chefe',max:1,v:s=>s.ch,rw:200},
+ {id:'c2',ic:'👑',n:'Caça-Chefes',d:'Derrote 25 chefes',max:25,v:s=>s.ch,rw:1500},
+ {id:'c3',ic:'👑',n:'Rei dos Reis',d:'Derrote 100 chefes',max:100,v:s=>s.ch,rw:8000},
+ {id:'o1',ic:'💰',n:'Bolso Cheio',d:'Ganhe 5.000 de ouro em combate',max:5000,v:s=>s.ouro,rw:300},
+ {id:'o2',ic:'💰',n:'Tesouro de Dragão',d:'Ganhe 250.000 de ouro em combate',max:250000,v:s=>s.ouro,rw:5000},
+ {id:'p1',ic:'🧪',n:'Alquimista',d:'Beba 25 poções',max:25,v:s=>s.pot,rw:200},
+ {id:'p2',ic:'🧪',n:'Sobrevivente',d:'Beba 250 poções',max:250,v:s=>s.pot,rw:2500},
+ {id:'m1',ic:'☠️',n:'Aprendiz da Queda',d:'Caia em combate 1 vez',max:1,v:s=>s.mortes,rw:50},
+ {id:'m2',ic:'☠️',n:'Teimoso',d:'Caia em combate 25 vezes',max:25,v:s=>s.mortes,rw:500},
+ {id:'r1',ic:'🏕️',n:'Acampado',d:'Descanse 25 vezes no refúgio',max:25,v:s=>s.ref,rw:300},
+ {id:'g1',ic:'🕳️',n:'Explorador de Masmorras',d:'Vença 1 dungeon',max:1,v:s=>s.dg,rw:500},
+ {id:'g2',ic:'🕳️',n:'Senhor das Profundezas',d:'Vença 25 dungeons',max:25,v:s=>s.dg,rw:6000},
+ {id:'n1',ic:'⭐',n:'Aventureiro',d:'Chegue ao nível 5',max:5,v:()=>S.lvl,rw:200},
+ {id:'n2',ic:'⭐',n:'Veterano',d:'Chegue ao nível 10',max:10,v:()=>S.lvl,rw:1000},
+ {id:'n3',ic:'🌟',n:'Lenda Viva',d:'Chegue ao nível 20',max:20,v:()=>S.lvl,rw:10000},
+ {id:'t1',ic:'⏳',n:'Dedicado',d:'Jogue por 1 hora',max:3600,v:s=>s.t,fm:cqT,rw:300},
+ {id:'t2',ic:'⏳',n:'Viciado em Eldória',d:'Jogue por 24 horas',max:86400,v:s=>s.t,fm:cqT,rw:5000}
+];
+function conqChecar(){const s=stGaranta();if(!s)return;let novo=0;
+  for(const a of ACH){if(S.conq[a.id])continue;if(a.v(s)>=a.max){S.conq[a.id]=Date.now();novo++;S.gold+=a.rw;
+    log('🏅 <b>Conquista: '+a.n+'</b> — '+a.d+'. +'+cqN(a.rw)+' ouro.');try{somFx('nivel');popup(hero.x,hero.y-50,'🏅 '+a.n,'#ffd24d')}catch(e){}}}
+  if(novo)try{salvar()}catch(e){}}
+function conqHtml(){const s=stGaranta(),feitas=ACH.filter(a=>S.conq[a.id]).length;
+  const cel=(ic,t,v)=>'<div class="cq-s"><span>'+ic+'</span><b>'+v+'</b><small>'+t+'</small></div>';
+  let h='<div class="cat-bt"><b>Estatísticas</b><span>'+feitas+' / '+ACH.length+' conquistas</span></div><div class="cq-g">'
+   +cel('⚔️','Monstros',cqN(s.k))+cel('👑','Chefes',cqN(s.ch))+cel('💰','Ouro ganho',cqN(s.ouro))+cel('🧪','Poções',cqN(s.pot))+cel('☠️','Quedas',cqN(s.mortes))+cel('🕳️','Dungeons',cqN(s.dg))+cel('🏕️','Refúgio',cqN(s.ref))+cel('⏳','Tempo',cqT(s.t))+'</div>'
+   +'<div class="cat-bt" style="margin-top:12px"><b>Conquistas</b><span>recompensa em ouro</span></div>';
+  for(const a of ACH){const ok=!!S.conq[a.id],v=Math.min(a.max,a.v(s)),f=a.fm||cqN;
+    h+='<div class="cat-q'+(ok?' ok':'')+'"><span class="qi">'+(ok?a.ic:'🔒')+'</span><div class="qm"><b>'+a.n+'</b><small>'+a.d+'</small><div class="qb"><i style="width:'+(v/a.max*100)+'%"></i></div><span class="qp">'+f(v)+' / '+f(a.max)+'</span></div><div class="qr"><span>💰 '+cqN(a.rw)+'</span></div>'+(ok?'<em class="qd">✓</em>':'')+'</div>'}
+  return h}
+// ---- tempo jogado e verificações periódicas ----
+setInterval(()=>{if(!S)return;const s=stGaranta();if(!s)return;if(document.visibilityState==='visible')s.t++;if(s.t%3===0)conqChecar()},1000);
+// ---- atalho de poção ----
+let potqK='';
+function potqUI(){
+  const gw=document.querySelector('.gw');if(!gw||document.getElementById('potq'))return;
+  const st=document.createElement('style');
+  st.textContent='#potq{position:absolute;left:10px;bottom:10px;z-index:4;margin:0;padding:8px 12px;border-radius:12px;border:2px solid #b8893a;background:linear-gradient(180deg,rgba(74,52,32,.92),rgba(40,28,18,.92));color:#ffe9b0;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.5)}#potq small{display:block;font-size:9px;font-weight:600;opacity:.7;letter-spacing:.4px}#potq:disabled{opacity:.5}#potq[hidden]{display:none}'
+   +'#tut{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:55;width:min(440px,92vw);padding:14px 16px;border-radius:14px;border:2px solid #b8893a;background:linear-gradient(180deg,#2a1d13,#1a120b);color:#f1e2c0;box-shadow:0 0 0 2px #3b2a1a,0 14px 40px rgba(0,0,0,.6)}#tut[hidden]{display:none}'
+   +'#tut h4{margin:0 0 6px;color:#ffe08a;font-size:15px;display:flex;justify-content:space-between;align-items:center}#tut h4 span{font-size:11px;color:#a8946b;font-weight:600}#tut p{margin:0 0 10px;font-size:13px;line-height:1.5}#tut p b{color:#ffe08a}'
+   +'#tut .tb{display:flex;gap:6px;align-items:center}#tut .tb button{margin:0;padding:6px 12px;border-radius:8px;border:1px solid #8c6a30;background:rgba(0,0,0,.35);color:#f1e2c0;font-size:12px;font-weight:700;cursor:pointer}#tut .tb .go{background:linear-gradient(180deg,#ffe49a,#c98f27);color:#2a1a08;border-color:#ffe08a}#tut .tb .sp{flex:1}'
+   +'#cq-x{}.cq-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:4px}.cq-s{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border:1px solid #5a4125;border-radius:10px;background:rgba(0,0,0,.25);text-align:center}.cq-s span{font-size:18px}.cq-s b{color:#ffe9b0;font-size:13px}.cq-s small{font-size:10px;color:#a8946b}';
+  document.head.appendChild(st);
+  const b=document.createElement('button');b.id='potq';b.type='button';b.hidden=true;b.title='Beber poção (tecla Q)';gw.appendChild(b);
+  b.onclick=()=>{if(S&&S.local==='hunt')beber()};
+  document.addEventListener('keydown',e=>{if((e.key==='q'||e.key==='Q')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(S&&S.local==='hunt')beber()}});
+}
+function potqTick(){const b=document.getElementById('potq');if(!b||!S)return;const n=S.inv.cura+S.inv.maior+S.inv.superior+S.inv.suprema,h=S.local==='hunt';
+  const k=h+'|'+n;if(k===potqK)return;potqK=k;b.hidden=!h;b.disabled=!n;b.innerHTML='🧪 '+n+'<small>beber · tecla Q</small>'}
+// ---- alerta de PV baixo: contorno vermelho (draw.js) + coração batendo ----
+const hpBaixo=()=>S&&S.local==='hunt'&&S.hp>0&&S.hp<=maxhp()*.3;
+let cbT=0;
+setInterval(()=>{if(!S)return;potqUI();potqTick();
+  if(hpBaixo()){const f=S.hp/maxhp(),per=f<.12?520:f<.2?700:900;if(performance.now()-cbT>per){cbT=performance.now();try{somFx('coracao')}catch(e){}}}},120);
+function contornoPerigo(t,x,y){const f=Math.max(0,S.hp/maxhp()),vel=f<.12?150:f<.2?210:290,pu=.5+.5*Math.sin(t/vel*1.0);
+  g.save();
+  g.globalAlpha=.14+.2*pu;g.fillStyle='#e00000';g.beginPath();g.ellipse(x,y+2,26+pu*4,34+pu*4,0,0,7);g.fill();
+  g.globalAlpha=.7+.3*pu;g.strokeStyle='#e50914';g.lineWidth=2.5;g.beginPath();g.ellipse(x,y+2,24+pu*3,32+pu*3,0,0,7);g.stroke();
+  g.restore()}
+// ---- tutorial ----
+const TUT=[
+ ['👋 Bem-vindo a Eldória!','Você é um aventureiro de <b>D&amp;D 5e</b>. Cace monstros, suba até o <b>nível 20</b>, equipe-se e enfrente dungeons. Este guia rápido leva 1 minuto — e você pode <b>fechar quando quiser</b>.'],
+ ['⚔️ Caçar com o Bot','Abra o menu <b>🤖 Bot</b> e ligue o <b>bot de ataque</b>: ele escolhe os alvos e ataca sozinho. Com o bot desligado, clique num monstro para atacá-lo.'],
+ ['🧪 Poções','O <b>bot de poção</b> bebe sozinho quando seu PV chega a <b>60%</b>. Você também pode beber na hora com o botão 🧪 no canto da tela ou a tecla <b>Q</b>. Compre poções no <b>Mercado</b> (na cidade).'],
+ ['🏕️ Refúgio','Com cerca de <b>30%</b> de PV o bot volta ao refúgio para se curar. Mas ele só funciona <b>10 vezes</b> por ida à hunt: depois disso, volte à cidade, compre poções e entre de novo.'],
+ ['🎲 Dado de vida','A cada nível, aparece o botão <b>Rolar dado de vida</b> na tela. Clique, veja o dado rolar e conte com a sorte: o resultado é somado ao seu PV!'],
+ ['📚 Catálogo e extras','No <b>Catálogo</b> você vê <b>Missões</b>, Bestiário, Rank, <b>Conquistas</b> e o <b>Log</b> de atualizações. Não esqueça a <b>Recompensa</b> diária e o <b>Passe de Batalha</b> no menu. Boa jornada!']
+];
+let tutI=0;
+function tutRender(){let el=document.getElementById('tut');if(!el){el=document.createElement('div');el.id='tut';document.body.appendChild(el);
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-tt]');if(!b)return;const k=b.dataset.tt;if(k==='n'){if(tutI<TUT.length-1){tutI++;tutRender()}else tutFechar()}else if(k==='p'){tutI=Math.max(0,tutI-1);tutRender()}else tutFechar()})}
+  const [t,p]=TUT[tutI],u=tutI===TUT.length-1;
+  el.innerHTML='<h4>'+t+'<span>'+(tutI+1)+' / '+TUT.length+'</span></h4><p>'+p+'</p><div class="tb"><button data-tt="x">✕ Fechar tutorial</button><span class="sp"></span>'+(tutI?'<button data-tt="p">‹ Voltar</button>':'')+'<button class="go" data-tt="n">'+(u?'Entendi!':'Próximo ›')+'</button></div>';el.hidden=false}
+function tutAbrir(){tutI=0;tutRender()}
+function tutFechar(){const el=document.getElementById('tut');if(el)el.hidden=true;if(S)S.tut='visto';try{salvar()}catch(e){}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const el=document.getElementById('tut');if(el&&!el.hidden)tutFechar()}});
+// abre sozinho uma vez para personagem novo (e só se ainda não foi fechado)
+setTimeout(function chk(){if(!S||!S.nome){setTimeout(chk,1500);return}if(!S.tut&&S.lvl===1&&S.xp<60){S.tut='aberto';tutAbrir()}},2500);
 
 // ===================== CATÁLOGO: Missões · Bestiário =====================
 let catTela='menu',catKey='',catFiltro='todas';
@@ -7211,10 +7310,11 @@ function catRender(force){
   let h='';
   if(catTela==='menu'){
     const ms=catMissoes(),feitas=ms.filter(q=>S.cat.ok[q.id]).length,pend=catPend(),L=catMonLista(),desc=L.filter(x=>catAbates(x.id)>0).length;
-    h+='<div class="cat-menu"><button data-ct="missoes"><i>📜</i><b>Missões</b><small>'+feitas+' / '+ms.length+' concluídas</small>'+(pend?'<em>'+pend+'</em>':'')+'</button><button data-ct="besti"><i>📖</i><b>Bestiário</b><small>'+desc+' / '+L.length+' monstros descobertos</small></button><button data-ct="rank"><i>🏆</i><b>Rank</b><small>quem lidera em nível</small></button><button data-ct="log"><i>📰</i><b>Log</b><small>o que mudou no jogo</small>'+(logNovos()?'<em>'+logNovos()+'</em>':'')+'</button></div><div class="cat-dica">Escolha uma seção do catálogo.</div>';
+    h+='<div class="cat-menu"><button data-ct="missoes"><i>📜</i><b>Missões</b><small>'+feitas+' / '+ms.length+' concluídas</small>'+(pend?'<em>'+pend+'</em>':'')+'</button><button data-ct="besti"><i>📖</i><b>Bestiário</b><small>'+desc+' / '+L.length+' monstros descobertos</small></button><button data-ct="rank"><i>🏆</i><b>Rank</b><small>quem lidera em nível</small></button><button data-ct="conq"><i>🏅</i><b>Conquistas</b><small>'+ACH.filter(a=>S.conq&&S.conq[a.id]).length+' / '+ACH.length+' · estatísticas</small></button><button data-ct="tut"><i>❔</i><b>Tutorial</b><small>guia rápido do jogo</small></button><button data-ct="log"><i>📰</i><b>Log</b><small>o que mudou no jogo</small>'+(logNovos()?'<em>'+logNovos()+'</em>':'')+'</button></div><div class="cat-dica">Escolha uma seção do catálogo.</div>';
   }else{
     h+='<button class="cat-voltar" data-ct="menu">‹ Catálogo</button>';
     if(catTela==='log'){h+=logHtml();logVisto()}
+    else if(catTela==='conq')h+=conqHtml();
     else if(catTela==='rank')h+=rankHtml();
     else if(catTela==='missoes'){
       const F=[['todas','Todas'],['caca','Caça'],['chefe','Chefes'],['prog','Progressão']];
@@ -7236,7 +7336,8 @@ function catAbrir(){catTela='menu';catKey='';$('catalogo').hidden=false;catRende
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   if(t.closest('#catalogoBtn')){catAbrir();return}
   if(t.closest('#catx')){$('catalogo').hidden=true;return}
-  const a=t.closest('[data-ct]');if(a){catTela=a.dataset.ct;catKey='';catRender(true);return}
+  const a=t.closest('[data-ct]');if(a&&a.dataset.ct==='tut'){$('catalogo').hidden=true;tutAbrir();return}
+  if(a){catTela=a.dataset.ct;catKey='';catRender(true);return}
   const f=t.closest('[data-cf]');if(f){catFiltro=f.dataset.cf;catKey='';catRender(true);return}
   const r=t.closest('[data-cr]');if(r){catReceber(r.dataset.cr);catRender(true)}
 });
