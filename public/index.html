@@ -2242,7 +2242,13 @@ let mons=[],fx=[],parts=[],beams=[],efx=[],logs=[],amb=[],abalo=0;
 const bg=document.createElement('canvas');bg.width=W;bg.height=H;
 const H_=()=>HUNTS[S.hunt];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-function log(t){logs.unshift(t);logs.length=8;$('log').innerHTML=logs.map(l=>'<div>'+l+'</div>').join('')}
+const LOG_MAX=150;
+(function(){const st=document.createElement('style');st.textContent='#log{max-height:280px;overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8c6a30 transparent;padding-right:4px}#log div{padding:2px 0}';document.head.appendChild(st)})();
+// Diário: mais recente no topo; caixa de altura fixa com rolagem própria. Se o jogador rolou para ler, a leitura NÃO se mexe quando entram linhas novas.
+function log(t){logs.unshift(t);if(logs.length>LOG_MAX)logs.length=LOG_MAX;const b=$('log');if(!b)return;
+  const d=document.createElement('div');d.innerHTML=t;const lendo=b.scrollTop>4;b.insertBefore(d,b.firstChild);
+  while(b.children.length>LOG_MAX)b.removeChild(b.lastChild);
+  if(lendo)b.scrollTop+=d.offsetHeight}
 function popup(x,y,txt,cor){fx.push({x,y,txt,cor,t:1})}
 function faiscas(x,y,n,cor){for(let i=0;i<n;i++)parts.push({x,y,vx:rnd(-70,70),vy:rnd(-90,-10),t:rnd(.3,.6),c:cor})}
 function raio(x1,y1,x2,y2,cor){beams.push({x1,y1,x2,y2,cor,t:.3,d:.3})}
@@ -7818,6 +7824,11 @@ setInterval(()=>{if(!S)return;pfGaranta();pfSubscrever();pfDmLigar();const b=$('
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v81',data:'10/12/2026',titulo:'Torneio dos Campeões, Campanha (Crônicas de Eldória) e diário de batalha fixo',itens:[
+  {ic:'📜',t:'Diário de batalha não rola mais sozinho',antes:'O diário mostrava só 8 linhas e a tela se mexia a cada nova mensagem, impedindo a leitura com o bot ligado.',agora:'Agora é uma caixa de altura fixa com rolagem própria e guarda as últimas <b>150 linhas</b>. Se você rolar para ler, a posição fica parada enquanto chegam mensagens novas.'},
+  {ic:'🏟️',t:'Torneio dos Campeões (semanal)',antes:'',agora:'Inscreva-se até <b>domingo 18:00</b> (horário de Brasília) com o <b>equipamento do momento</b>, falando com <b>Brakka, Mestre da Arena</b>. Duas categorias: <b>Iniciantes</b> (nível 5 a 10) e <b>Veteranos</b> (11 a 20). A chave sai em mata-mata com duelos automáticos, rodadas reveladas de 30 em 30 minutos; vagas vazias são preenchidas por gladiadores. Prêmio por colocação (baú + poções), e o campeão ganha <b>título</b>. Precisa do modo online.'},
+  {ic:'📖',t:'Campanha: As Crônicas de Eldória',antes:'',agora:'História em <b>10 capítulos</b> (nível 1 ao 18), contada pelos NPCs das duas cidades: Arauto Valdemar, Eadric, Berta, Selene, Elwin, Vigia da Torre e Brakka. Cada capítulo tem objetivos (abates, chefes, Lunare, Torre, Torneio) e uma <b>escolha</b> que dá recompensa diferente e muda falas seguintes. O final tem <b>3 desfechos</b> com títulos exclusivos. Abra pelo Arauto nos Jardins Reais ou em Desafios → Campanha. Funciona offline.'}
+ ]},
  {id:'v80',data:'10/12/2026',titulo:'Cidade dobrada, Lunare e a Torre do Esquecimento, Guildas, clima e nova economia',itens:[
   {ic:'🗺️',t:'Cidade do Dragão quatro vezes maior',antes:'A cidade era só a área murada, pequena para tantos jogadores.',agora:'O centro murado continua igual, mas agora há <b>bairros fora das muralhas</b>: Jardins Reais (norte, com o Arauto), Lago do Dragão, Bosque Antigo, Bairro dos Artesãos, <b>Arena dos Campeões</b> (leste, com o Mestre da Arena), Quartel, Fazendas, Campo de Arqueiros e o <b>Portão de Lunare</b> ao sul. O mundo tem 1920×1280 (o dobro em cada lado).'},
   {ic:'🌙',t:'Lunare, a Cidade da Lua',antes:'',agora:'Nova cidade, sempre noite, do mesmo tamanho. Chegue pela <b>caravana de Odo</b> (portão sul da Cidade do Dragão, e vice-versa). Tem o Observatório, o Templo da Lua com a Sacerdotisa Selene, o Lago da Lua, casas élficas e, no centro, a <b>Torre do Esquecimento</b>.'},
@@ -8523,6 +8534,372 @@ document.addEventListener('click',e=>{
   else if(t.closest('[data-tsem]'))torreReceberSemana();
   else if(t.dataset&&t.dataset.tauto){torreG().auto=t.checked;salvar()}
 });
+
+// ===================== TORNEIO PvP SEMANAL (Arena dos Campeões) =====================
+// Inscrição até domingo 18:00 (Brasília), com o snapshot do seu personagem naquele momento. A chave é uma eliminatória
+// calculada de forma determinística (todos os clientes chegam ao mesmo resultado): sorteio e duelos usam uma semente da semana.
+// Vagas que faltam são preenchidas por gladiadores da Arena (NPCs). As rodadas vão sendo reveladas de 30 em 30 minutos após o prazo.
+const TORN_NV=5,TORN_REVELA=30*60*1000,TORN_MAX=32;
+const TORN_CATS=[{id:'ini',n:'Iniciantes',ic:'🥉',min:5,max:10,t:'Campeão do Torneio (Iniciantes)'},{id:'vet',n:'Veteranos',ic:'🥇',min:11,max:20,t:'Campeão do Torneio (Veteranos)'}];
+const TORN_PREMIOS={campeao:{bau:'lendario',pot:3,n:'Campeão'},final:{bau:'epico',pot:2,n:'Finalista'},semi:{bau:'raro',pot:2,n:'Semifinalista'},quartas:{bau:'incomum',pot:1,n:'Quartas de final'},part:{bau:'comum',pot:1,n:'Participação'}};
+const TORN_NPCS=['Kael, o Gladiador','Brutus Ferrolongo','Sylva Lâmina-Vento','Marrok, o Implacável','Lady Ravena','Tormund Punho-de-Pedra','Zeya, a Duelista','Cassian Sombra-Rubra','Orsk Quebra-Ossos','Isolde da Arena','Dagan Ferro-Velho','Mira Olho-de-Falcão','Thorgal Barba-Ruiva','Nyx, a Sombra','Borin Martelo-Fundo','Elara Lança-Prata','Vex, o Sem-Nome','Gorrak Dente-Longo','Selene Aço-Lunar','Ulric, o Veterano','Anya Duas-Lâminas','Fenris Garra-Negra','Odalys, a Implacável','Rurik Escudo-Férreo','Tamsin Chama-Viva','Hakon Peito-de-Ferro','Ilyra Canto-Ferido','Grom, o Esmagador','Lyra Estrela-Cadente','Doran Sem-Medo','Katya Gelo-Eterno','Baldur Ferro-Santo'];
+let tornReg=[],tornSub='',tornAba='chave',tornCat='',tornMsg='',tornVer=null;
+function tornPrazo(w){return Date.parse(diaMais(w,6)+'T21:00:00Z')}                 // domingo 18:00 de Brasília
+const tornCatDe=l=>l<=10?'ini':'vet';
+const tornG=()=>{if(!S)return null;const w=semanaKey();if(!S.torn||typeof S.torn!=='object')S.torn={cl:{}};if(!S.torn.cl)S.torn.cl={};return S.torn};
+const tornRod=(w,k)=>Date.now()>=tornPrazo(w)+k*TORN_REVELA;                // rodada k (0 = primeira) já foi revelada?
+function tornSubs(){
+  if(tornSub||!gldOn())return;tornSub='1';
+  const ass=(q)=>{try{q.onSnapshot(s=>{const cur=semanaKey(),L=s.docs.map(d=>gldSan(d.data())).filter(x=>typeof x.u==='string'&&typeof x.w==='string'&&x.s).map(x=>{const sn=dgSane(Object.assign({},x.s,{id:x.u}));if(!sn)return null;sn.n=String(x.n||sn.n).slice(0,16);
+        return{u:x.u,w:x.w,n:sn.n,c:sn.c,l:sn.l,s:sn,cat:tornCatDe(sn.l),ts:+x.ts||0}}).filter(Boolean);
+      tornReg=tornReg.filter(r=>!L.some(y=>y.w===r.w&&y.u===r.u)).concat(L);tornRender()},()=>{})}catch(e){}};
+  const cur=semanaKey();
+  try{ass(DB.collection('torneio').where('w','==',cur).limit(400));ass(DB.collection('torneio').where('w','==',semanaAnt(cur)).limit(400))}catch(e){ass(DB.collection('torneio').limit(500))}
+}
+// ---------- duelo ----------
+function tornLutador(s,r){
+  const l=s.l,mg=s.c==='mago',w=mg?{q:1+(l>=5)+(l>=11)+(l>=17),f:10,m:0}:s.w;
+  const pots=[];const p=s.pots||{};for(const k of ['suprema','superior','maior','cura'])for(let i=0;i<Math.min(2,p[k]||0);i++)pots.push(k);
+  return{hp:s.hpMax,max:s.hpMax,ca:s.ca,atk:s.atk,w,nAt:mg?1:Math.max(1,s.nAt||1),crit:s.crit||20,rd:Math.max(.8,s.rd||1.2),t:r()*.6,pots:pots.slice(0,3),usou:0,n:s.n};
+}
+const TORN_POC={cura:[2,4,2],maior:[4,4,4],superior:[8,4,8],suprema:[10,4,20]};
+function tornDuelo(A,B,r){
+  const a=tornLutador(A.s,r),b=tornLutador(B.s,r),D=f=>1+Math.floor(r()*f),dado=(q,f)=>{let t=0;for(let i=0;i<q;i++)t+=D(f);return t};
+  let t=0,guard=0;
+  while(a.hp>0&&b.hp>0&&t<300&&guard++<4000){
+    const x=a.t<=b.t?a:b,y=x===a?b:a;t=x.t;
+    if(x.hp<x.max*.4&&x.pots.length){const k=x.pots.shift(),[q,f,m]=TORN_POC[k];x.hp=Math.min(x.max,x.hp+dado(q,f)+m);x.usou++;x.t+=x.rd;continue}
+    for(let i=0;i<x.nAt&&y.hp>0;i++){const d=D(20),crit=d>=x.crit;if(d===1||(!crit&&d+x.atk<y.ca))continue;y.hp-=dado(x.w.q*(crit?2:1),x.w.f)+x.w.m}
+    x.t+=x.rd;
+  }
+  const pa=Math.max(0,a.hp)/a.max,pb=Math.max(0,b.hp)/b.max;
+  return{v:(a.hp>0&&b.hp<=0)?0:(b.hp>0&&a.hp<=0)?1:(pa>=pb?0:1),t:Math.round(t),pa:Math.round(pa*100),pb:Math.round(pb*100),ua:a.usou,ub:b.usou};
+}
+// ---------- chave ----------
+const tornCache={};
+function tornChave(w,cat){
+  const insc=tornReg.filter(x=>x.w===w&&x.cat===cat).sort((a,b)=>a.u<b.u?-1:1);
+  const key=w+cat+insc.map(x=>x.u+x.ts).join(',');if(tornCache[w+cat]&&tornCache[w+cat].k===key)return tornCache[w+cat].v;
+  const r=rng('torn'+w+cat),C=TORN_CATS.find(c=>c.id===cat);
+  let P=insc.slice();for(let i=P.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[P[i],P[j]]=[P[j],P[i]]}
+  P=P.slice(0,TORN_MAX);let N=4;while(N<P.length)N*=2;
+  const part=P.map(x=>({id:x.u,n:x.n,c:x.c,l:x.l,s:x.s,npc:false}));
+  const usados=new Set();let ni=0;const cl=['guerreiro','paladino','clerigo','mago'];
+  while(part.length<N){
+    let nome;do{nome=TORN_NPCS[Math.floor(r()*TORN_NPCS.length)]}while(usados.has(nome)&&usados.size<TORN_NPCS.length);usados.add(nome);
+    const c=cl[Math.floor(r()*4)],l=C.min+Math.floor(r()*(C.max-C.min+1)),s=dgAliado(c,l,ni++);s.n=nome;s.id='npc'+ni;
+    // gladiadores usam a armadura/arma típicas do nível (um pouco acima do Aliado padrão) para não serem presa fácil
+    s.ca+=Math.floor(l/6);s.atk+=Math.floor(l/8);s.w.m+=Math.floor(l/5);
+    part.push({id:s.id,n:nome,c,l,s,npc:true});
+  }
+  // reembaralha para misturar os NPCs na chave
+  for(let i=part.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[part[i],part[j]]=[part[j],part[i]]}
+  const rodadas=[];let cur=part;let k=0;
+  while(cur.length>1){const ms=[],nx=[];
+    for(let i=0;i<cur.length;i+=2){const A=cur[i],B=cur[i+1],res=tornDuelo(A,B,rng('torn'+w+cat+'r'+k+'m'+(i/2)));ms.push({a:A,b:B,v:res.v,r:res});nx.push(res.v===0?A:B)}
+    rodadas.push(ms);cur=nx;k++}
+  const v={cat,n:part.length,reais:P.length,rodadas,campeao:cur[0]};tornCache[w+cat]={k:key,v};return v;
+}
+const tornNomeRod=(k,tot)=>tot-k===1?'Final':tot-k===2?'Semifinal':tot-k===3?'Quartas de final':'Rodada '+(k+1);
+// colocação do jogador numa semana: {cat,fase,rod} ou null
+function tornColoc(w,uid){
+  const eu=tornReg.find(x=>x.w===w&&x.u===uid);if(!eu)return null;const ch=tornChave(w,eu.cat),R=ch.rodadas;
+  let ultima=-1,ganhou=false;
+  for(let k=0;k<R.length;k++){const m=R[k].find(x=>x.a.id===uid||x.b.id===uid);if(!m)break;ultima=k;const venceu=(m.v===0?m.a:m.b).id===uid;if(!venceu)break;if(k===R.length-1)ganhou=true}
+  const tot=R.length;let fase='part';
+  if(ganhou)fase='campeao';else if(ultima===tot-1)fase='final';else if(ultima===tot-2)fase='semi';else if(ultima===tot-3)fase='quartas';
+  return{cat:eu.cat,fase,ultima,tot,revelada:tornRod(w,tot-1)};     // só vale depois que a final foi revelada
+}
+function tornPremioDe(w){const t=tornG(),uid=UID||'eu';if(!t||!gldOn()||t.cl[w])return null;const c=tornColoc(w,uid);return c&&c.revelada?c:null}
+function tornPend(){const cur=semanaKey();return (tornPremioDe(cur)?1:0)+(tornPremioDe(semanaAnt(cur))?1:0)}
+function tornInfo(){
+  if(!S)return '';if(S.lvl<TORN_NV)return 'Libera no nível '+TORN_NV;if(!gldOn())return 'Só online';
+  const w=semanaKey(),eu=tornReg.find(x=>x.w===w&&x.u===UID),pz=tornPrazo(w);
+  if(tornPremioDe(w)||tornPremioDe(semanaAnt(w)))return 'Prêmio para receber!';
+  if(Date.now()<pz)return (eu?'Inscrito · ':'')+'inscrições por '+faltaTxt(pz-Date.now());
+  return eu?'Em andamento':'Inscrições encerradas';
+}
+function tornReceber(w){
+  const c=tornPremioDe(w);if(!c)return;const t=tornG(),P=TORN_PREMIOS[c.fase],C=TORN_CATS.find(x=>x.id===c.cat),l=[];
+  t.cl[w]=1;rcGuardar({t:'bau',id:P.bau},l);
+  const us=POCOES.filter(p=>S.lvl>=p.nv),pm=us[us.length-1];if(pm){S.inv[pm.id]=(S.inv[pm.id]||0)+P.pot;l.push('🧪 '+P.pot+' × '+pm.n)}
+  if(c.fase==='campeao')rcAplicar({t:'titulo',id:C.t},false,l);
+  log('🏟️ Torneio ('+C.n+'): '+P.n+'! '+l.join(' · '));tornMsg='Prêmio recebido ('+P.n+'): '+l.join(' · ');salvar();tornRender();
+}
+// ---------- interface ----------
+function tornAbrir(){
+  if(!S)return;
+  if(S.lvl<TORN_NV){log('🏟️ O Torneio é para personagens a partir do nível '+TORN_NV+'.');return}
+  mdlCria('torneio','🏟️ Torneio dos Campeões','Duelos automáticos · inscrição até domingo 18:00 · zera toda segunda',760).hidden=false;
+  tornMsg='';tornAba='chave';tornCat=tornCatDe(S.lvl);tornSubs();tornRender();
+}
+function snapResumo(s){return 'PV '+s.hpMax+' · CA '+s.ca+' · ataque +'+s.atk+' · dano '+s.w.q+'d'+s.w.f+'+'+s.w.m+(s.nAt>1?' ×'+s.nAt:'')}
+function tornRender(){
+  const el=document.getElementById('torneio');if(!el||el.hidden)return;const b=mdlCorpo('torneio');
+  if(!gldOn()){b.innerHTML='<div class="g-card"><h4>Torneio online</h4><p class="mut" style="margin:0">O Torneio precisa do modo online (com outros jogadores). Abra o jogo pelo Claude para participar.</p></div>';return}
+  const w=semanaKey(),uid=UID,pz=tornPrazo(w),aberto=Date.now()<pz,eu=tornReg.find(x=>x.w===w&&x.u===uid);
+  let h=(tornMsg?'<div class="g-msg">'+esc(tornMsg)+'</div>':'');
+  // prêmios pendentes
+  for(const ww of [semanaAnt(w),w]){const c=tornPremioDe(ww);if(c){const P=TORN_PREMIOS[c.fase],C=TORN_CATS.find(x=>x.id===c.cat);
+    h+='<div class="g-card" style="border-color:#ffe08a"><h4>🏆 Prêmio'+(ww===w?'':' da semana passada')+': '+P.n+' ('+C.n+')</h4><p class="mut" style="margin:0 0 6px;font-size:12px">'+(BAUS.free[P.bau].ic+' '+BAUS.free[P.bau].n)+' + '+P.pot+' poção(ões)'+(c.fase==='campeao'?' + título <b>'+esc(C.t)+'</b>':'')+'</p><button class="g-btn" data-tprem="'+ww+'">Receber prêmio</button></div>'}}
+  h+='<div class="g-tabs"><button data-tab="chave" class="'+(tornAba==='chave'?'on':'')+'">⚔️ Chave da semana</button><button data-tab="ant" class="'+(tornAba==='ant'?'on':'')+'">📜 Semana passada</button></div>';
+  if(tornAba==='ant')h+=tornHtmlSemana(semanaAnt(w),false);
+  else{
+    // inscrição
+    h+='<div class="g-card"><h4>Semana de '+w.split('-').reverse().join('/')+'</h4>';
+    if(aberto){
+      const N=tornReg.filter(x=>x.w===w&&x.cat===tornCatDe(S.lvl)).length;
+      h+='<p class="mut" style="margin:0 0 6px;font-size:12px">Inscrições abertas por mais <b>'+faltaTxt(pz-Date.now())+'</b> (até domingo 18:00, horário de Brasília). Seu personagem entra com o <b>equipamento e atributos do momento da inscrição</b>. Quem se inscreve na categoria <b>'+TORN_CATS.find(c=>c.id===tornCatDe(S.lvl)).n+'</b> ('+(S.lvl<=10?'nível 5 a 10':'nível 11 a 20')+'): <b>'+N+'</b> inscrito(s). Vagas vazias são preenchidas por gladiadores da Arena.</p>';
+      if(eu)h+='<div class="g-msg">✅ Inscrito como <b>'+esc(eu.n)+'</b> ('+CLASSES[eu.c].n+' nv '+eu.l+'): '+snapResumo(eu.s)+'</div>';
+      h+='<button class="g-btn" id="tornIns">'+(eu?'Atualizar inscrição (usa seu equipamento atual)':'Inscrever-se')+'</button>';
+    }else h+='<p class="mut" style="margin:0;font-size:12px">Inscrições encerradas. '+(eu?'Você está na chave!':'Você não se inscreveu nesta semana: acompanhe os duelos abaixo.')+'</p>';
+    h+='</div>';
+    if(!aberto)h+=tornHtmlSemana(w,true);
+  }
+  b.innerHTML=h;
+}
+function tornHtmlSemana(w,atual){
+  let h='';const uid=UID;
+  if(!tornReg.some(x=>x.w===w))return '<div class="g-card"><p class="mut" style="margin:0">Sem inscritos '+(atual?'nesta semana':'nessa semana')+'.</p></div>';
+  h+='<div class="g-tabs">'+TORN_CATS.map(c=>'<button data-tcat="'+c.id+'" class="'+(tornCat===c.id?'on':'')+'">'+c.ic+' '+c.n+'</button>').join('')+'</div>';
+  const ch=tornChave(w,tornCat),pz=tornPrazo(w),tot=ch.rodadas.length;
+  if(!ch.reais)return h+'<div class="g-card"><p class="mut" style="margin:0">Nenhum jogador inscrito nesta categoria.</p></div>';
+  h+='<div class="g-sub">'+ch.n+' lutadores ('+ch.reais+' jogador(es) + '+(ch.n-ch.reais)+' gladiador(es)). Rodadas reveladas de 30 em 30 minutos após o prazo.</div>';
+  for(let k=0;k<tot;k++){
+    h+='<div class="g-sec">'+tornNomeRod(k,tot)+(tornRod(w,k)?'':' · revela em '+faltaTxt(pz+k*TORN_REVELA-Date.now()))+'</div>';
+    if(!tornRod(w,k)){
+      // antes da revelação mostra só os confrontos que já se conhecem (1ª rodada) ou "a definir"
+      h+='<div class="g-sub">Confrontos revelados no horário indicado.</div>';continue}
+    ch.rodadas[k].forEach((m,i)=>{
+      const sou=m.a.id===uid||m.b.id===uid,id=w+'|'+tornCat+'|'+k+'|'+i,ab=tornVer===id;
+      const nm=(x,ven)=>'<b style="'+(ven?'color:#7be08a':'color:#d6c9a8;opacity:.75')+'">'+(x.npc?'🛡️ ':'')+esc(x.n)+'</b> <small>'+CLASSES[x.c].n+' '+x.l+'</small>';
+      h+='<div class="g-row'+(sou?' eu':'')+'" data-tver="'+id+'" style="cursor:pointer"><div class="gn">'+nm(m.a,m.v===0)+'<small style="color:#8c7a58">contra</small>'+nm(m.b,m.v===1)+'</div><div class="gv">🏆 '+esc((m.v===0?m.a:m.b).n.split(',')[0])+'</div></div>';
+      if(ab)h+='<div class="g-sub" style="margin:-2px 0 8px 8px">Duelo de '+m.r.t+'s · PV restante: '+esc(m.a.n.split(',')[0])+' '+m.r.pa+'% · '+esc(m.b.n.split(',')[0])+' '+m.r.pb+'%'+(m.r.ua||m.r.ub?' · poções usadas: '+m.r.ua+' e '+m.r.ub:'')+'</div>';
+    });
+  }
+  if(tornRod(w,tot-1)){const c=ch.campeao,C=TORN_CATS.find(x=>x.id===tornCat);h+='<div class="g-card" style="margin-top:10px;border-color:#ffe08a"><h4>👑 Campeão '+C.n+': '+esc(c.n)+'</h4><small class="mut">'+CLASSES[c.c].n+' nível '+c.l+(c.npc?' · gladiador da Arena':'')+'</small></div>'}
+  return h;
+}
+document.addEventListener('click',e=>{
+  const x=e.target;if(!x.closest||!S)return;const m=x.closest('#torneio');if(!m)return;
+  if(x.id==='tornIns'){
+    const w=semanaKey();if(Date.now()>=tornPrazo(w)||!gldOn())return;
+    const s=snapHeroi();s.id=UID;
+    DB.doc('torneio/'+w+'_'+UID).set({u:UID,w,n:S.nome,c:S.classe,l:S.lvl,s,ts:Date.now()}).then(()=>{tornMsg='Inscrição feita! Boa sorte na Arena.';
+      const i=tornReg.findIndex(r=>r.w===w&&r.u===UID);const sn=dgSane(s);if(sn){sn.n=S.nome;const rec={u:UID,w,n:S.nome,c:sn.c,l:sn.l,s:sn,cat:tornCatDe(sn.l),ts:Date.now()};if(i>=0)tornReg[i]=rec;else tornReg.push(rec)}
+      try{log('🏟️ Você se inscreveu no Torneio dos Campeões desta semana.')}catch(er){}tornRender()}).catch(()=>{tornMsg='Não foi possível inscrever agora. Tente de novo.';tornRender()});
+    return}
+  const t=x.closest('[data-tab]');if(t){tornAba=t.dataset.tab;tornRender();return}
+  const c=x.closest('[data-tcat]');if(c){tornCat=c.dataset.tcat;tornRender();return}
+  const v=x.closest('[data-tver]');if(v){tornVer=tornVer===v.dataset.tver?null:v.dataset.tver;tornRender();return}
+  const p=x.closest('[data-tprem]');if(p){tornReceber(p.dataset.tprem);return}
+});
+setInterval(()=>{try{const el=document.getElementById('torneio');if(el&&!el.hidden)tornRender()}catch(e){}},15000);
+
+// ===================== CAMPANHA: AS CRÔNICAS DE ELDÓRIA =====================
+// Diário de história em capítulos. Cada capítulo tem um narrador (NPC das cidades), objetivos que contam a partir do início do capítulo,
+// e, ao concluir, uma ESCOLHA que dá recompensa diferente e guarda uma marca (S.camp.f) que muda falas dos capítulos seguintes.
+// Funciona offline (não precisa do modo online). Estado em S.camp.
+const CAMP_NPC={
+  arauto:{n:'Arauto Valdemar',ic:'📜',onde:'Jardins Reais · Cidade do Dragão'},
+  eadric:{n:'Eadric Forjaferro',ic:'⚒️',onde:'Ferreiro · Cidade do Dragão'},
+  estal:{n:'Estalajadeira Berta',ic:'🍺',onde:'Taverna do Troll Caolho'},
+  selene:{n:'Sacerdotisa Selene',ic:'🌙',onde:'Templo da Lua · Lunare'},
+  elwin:{n:'Astrônomo Elwin',ic:'🔭',onde:'Observatório · Lunare'},
+  vigia:{n:'Vigia da Torre',ic:'🗼',onde:'Praça rúnica · Lunare'},
+  brakka:{n:'Brakka, Mestre da Arena',ic:'🏟️',onde:'Arena dos Campeões · Cidade do Dragão'}};
+const _co=v=>({t:'ouro',v}),_cp=(id,v)=>({t:'pot',id,v}),_cx=v=>({t:'xpn',v}),_cb=id=>({t:'bau',id}),_ct=id=>({t:'titulo',id});
+const CAMP=[
+ {id:'c0',nv:1,npc:'arauto',t:'A Carta do Arauto',
+  tx:f=>'“Aventureiro, aproxime-se. Há algo errado em Eldória. Nomes somem dos livros, estradas que percorri a vida toda parecem estranhas, e ontem uma mãe esqueceu o rosto do próprio filho. Os velhos chamam isso de <b>o Esquecimento</b>. Ninguém sabe de onde vem, mas sabemos que monstros se juntam onde a memória falha. Mostre que não está sozinho: abata alguns deles nos arredores e volte a falar comigo.”',
+  ob:[{t:'kills',n:12}],
+  rw:[_co(120),_cp('cura',2)],
+  pg:'O Arauto quer saber o que move você. Por que luta?',
+  es:[{k:'honra',l:'Pela honra de Eldória',r:'“Palavras de um verdadeiro defensor. Que a coragem lhe renda mais do que ouro.”',rw:[_cx(12)]},
+      {k:'ouro',l:'Por uma boa recompensa',r:'“Honesto, ao menos! O reino paga bem a quem é útil.”',rw:[_co(260)]},
+      {k:'saber',l:'Pela verdade sobre o Esquecimento',r:'“Curiosidade é uma arma. Leve estas poções: você vai precisar de fôlego para investigar.”',rw:[_cp('maior',2)]}]},
+ {id:'c1',nv:3,npc:'eadric',t:'O Ferro Lembra',
+  tx:f=>'Eadric martela uma espada e para no meio do golpe. “Esqueci a receita da liga que meu pai me ensinou. <b>Esqueci</b>, entende? Os esqueletos da Cripta carregam as velhas armaduras de guerra; o ferro delas ainda ‘lembra’ a técnica. '+(f.motiv==='ouro'?'Ouvi dizer que você gosta de ser pago: pago bem. ':f.motiv==='saber'?'Você que investiga o Esquecimento vai gostar de ver isso. ':'Ajude um ferreiro da cidade que defende. ')+'Destrua os esqueletos e traga a memória do metal de volta.”',
+  ob:[{t:'kill',id:'skeleton',n:12}],
+  rw:[_co(220),_cp('cura',3)],
+  pg:'Eadric lhe oferece um agradecimento. O que você aceita?',
+  es:[{k:'pago',l:'Aceitar o pagamento',r:'“Justo. Ferro bem trabalhado vale ouro.”',rw:[_co(380)]},
+      {k:'conselho',l:'Pedir uma lição de forja',r:'“Bata quente, bata firme, nunca esqueça o primeiro golpe.” Você aprende mais do que esperava.',rw:[_cx(14)]},
+      {k:'generoso',l:'Recusar: o ferro já é recompensa',r:'“Você tem honra, rapaz. Vou me lembrar disso quando precisar de um amigo.”',rw:[_cp('maior',2),_cp('cura',2)]}]},
+ {id:'c2',nv:5,npc:'estal',t:'Vozes na Estalagem',
+  tx:f=>'Berta serve cerveja sem olhar o copo. “Viajantes chegam aqui sem saber de onde vieram. Um deles jura que lobos o seguiram até a porta, <b>e que os lobos choravam</b>. Vá à Floresta Sombria e veja o que há nessa mata. Se encontrar o chefe da matilha, acabe com ele antes que mais gente perca o caminho de casa.”'+(f.eade==='generoso'?' Ela sorri: “Eadric falou bem de você.”':''),
+  ob:[{t:'kill',id:'dire-wolf',n:15},{t:'chefes',n:1}],
+  rw:[_co(350),_cp('maior',2)],
+  pg:'Um dos viajantes esquecidos pede ajuda. O que você faz?',
+  es:[{k:'guiar',l:'Acompanhá-lo até a estrada',r:'Você o leva até a luz da estrada. Ele não lembra o seu nome, mas segura a sua mão e agradece.',rw:[_cx(14),_cp('maior',1)]},
+      {k:'pagar',l:'Pagar a estadia dele',r:'Berta guarda a moeda sem dizer nada. O viajante dorme em paz.',rw:[_co(200)]},
+      {k:'ignorar',l:'Seguir seu caminho',r:'Cada um carrega o próprio fardo. Você sai da taverna com a mente já na próxima batalha.',rw:[_cp('superior',1)]}]},
+ {id:'c3',nv:5,npc:'selene',t:'A Cidade da Lua',
+  tx:f=>'Um recado chega pela caravana: “Se quer entender o Esquecimento, vá a <b>Lunare</b>, onde a noite nunca acaba e a lua guarda o que o sol esquece. Odo, o Caravaneiro, espera no portão sul da Cidade do Dragão.” Chegue a Lunare e conheça a Sacerdotisa Selene no Templo da Lua.',
+  ob:[{t:'mapa',v:'lunare'}],
+  rw:[_co(300),_cp('maior',2)],
+  pg:'Selene oferece uma bênção diante do altar da lua.',
+  es:[{k:'bencao',l:'Receber a bênção da lua',r:'A luz prateada toca sua testa. Você sente a mente clara, como se todas as lembranças estivessem no lugar.',rw:[_cx(15)]},
+      {k:'oferenda',l:'Fazer uma oferenda',r:'Você deixa moedas no altar. Selene sorri: “A lua devolve, de formas que o ouro não entende.”',rw:[_cb('incomum')]},
+      {k:'perguntar',l:'Perguntar sobre a Torre',r:'“A Torre do Esquecimento é a ferida. Quem sobe lá retira um pouco do mal. Vá quando estiver pronto.”',rw:[_cp('superior',2)]}]},
+ {id:'c4',nv:7,npc:'elwin',t:'Estrelas Apagadas',
+  tx:f=>'No Observatório, Elwin desenha constelações incompletas. “Toda noite uma estrela some do mapa. <b>Esqueço onde ficava, mas sei que ficava</b>. Há um padrão: as bruxas do Pântano Nebuloso sussurram feitiços de apagamento e seus chefes guardam fragmentos de memória. Traga-os, e eu consigo reconstruir o céu.”',
+  ob:[{t:'kill',id:'green-hag',n:10},{t:'chefes',n:2}],
+  rw:[_co(500),_cp('superior',2)],
+  pg:'Elwin reconstruiu uma carta estelar. O que você faz com ela?',
+  es:[{k:'estudar',l:'Estudar a carta com ele',r:'Horas olhando o céu. Quando termina, você enxerga padrões que não via antes.',rw:[_cx(16)]},
+      {k:'arauto',l:'Levá-la ao Arauto',r:'“Valdemar vai querer ver isto.” Elwin lhe entrega a carta e um frasco para a viagem.',rw:[_cp('superior',2),_co(220)]},
+      {k:'vender',l:'Vender uma cópia a um colecionador',r:'Elwin franze a testa, mas faz a cópia. “Que o conhecimento circule.”',rw:[_co(650)]}]},
+ {id:'c5',nv:8,npc:'vigia',t:'O Primeiro Andar',
+  tx:f=>'O Vigia da Torre olha a porta rúnica com cansaço. “Eu era capitão. Hoje <b>só sei que vigio</b>, e não lembro por quê. Quem sobe a Torre do Esquecimento ouve o Esquecimento falar. Suba, alcance o <b>5º andar</b> e volte para me contar o que viu. Isso vale também para quem já subiu antes: conta o maior andar que você já alcançou.”',
+  ob:[{t:'torre',n:5}],
+  rw:[_co(600),_cp('superior',3)],
+  pg:'O Vigia pergunta o que você ouviu lá em cima.',
+  es:[{k:'coragem',l:'“Que há um fim, e eu vou chegar nele.”',r:'Ele endireita a postura pela primeira vez em muito tempo. “Eu me lembro de ter sido assim.”',rw:[_cx(16)]},
+      {k:'pena',l:'“Que a Torre se alimenta de lembranças.”',r:'“Então por isso esqueço.” O Vigia segura o elmo. “Obrigado por não mentir.”',rw:[_cb('raro')]},
+      {k:'segredo',l:'“Nada que valha a pena repetir.”',r:'Ele não insiste. Pelo menos hoje, a dúvida não o fere.',rw:[_cp('suprema',1),_co(300)]}]},
+ {id:'c6',nv:9,npc:'brakka',t:'Sangue e Areia',
+  tx:f=>'Brakka bate o punho no peito. “Na Arena, ninguém esquece quem lutou bem. Quero ver se você merece o nome. <b>Inscreva-se no Torneio dos Campeões</b> (disponível aos domingos até 18:00; abra o Mestre da Arena) e derrote os minotauros das Colinas Rochosas para provar a força.”',
+  ob:[{t:'torneio'},{t:'kill',id:'minotaur',n:10}],
+  rw:[_co(750),_cp('superior',3)],
+  pg:'Brakka oferece uma escolha de recompensa de gladiador.',
+  es:[{k:'gloria',l:'A glória da multidão',r:'“Eles vão gritar o seu nome!” Brakka levanta seu braço diante da arena.',rw:[_cx(18)]},
+      {k:'arma',l:'Uma bolsa para equipar',r:'“Ouro compra aço, e aço mantém vivo.” Ele joga a bolsa em suas mãos.',rw:[_co(900)]},
+      {k:'honra',l:'Um brinde com os gladiadores',r:'Você bebe com os campeões antigos. Um deles lhe passa um baú selado.',rw:[_cb('raro')]}]},
+ {id:'c7',nv:12,npc:'arauto',t:'O Dragão que Esqueceu',
+  tx:f=>'Valdemar abre um pergaminho velho. “Segundo a lenda, o dragão que dá nome à nossa cidade <b>também esqueceu quem era</b>: sua fúria sem memória destruiu aldeias. '+(f.motiv==='honra'?'Você que luta pela honra de Eldória entenderá: ':f.motiv==='saber'?'Você que busca a verdade entenderá: ':'')+'o Esquecimento pode ser vencido, mas só por quem consegue lembrar por todos. Fortaleça-se nas Cavernas de Cristal e derrote cinco chefes.”',
+  ob:[{t:'chefes',n:5},{t:'kills',n:60}],
+  rw:[_co(1100),_cp('superior',3),_cb('raro')],
+  pg:'Valdemar pede seu conselho: como honrar os que foram esquecidos?',
+  es:[{k:'memorial',l:'Erguer um memorial na cidade',r:'“Cada nome gravado é um pequeno farol.” O povo se junta, e você sente orgulho.',rw:[_cx(18)]},
+      {k:'cronica',l:'Escrever as crônicas',r:'“Então que seja o seu relato que as futuras gerações leiam.” Ele lhe entrega tinta, pena e um baú.',rw:[_cb('epico')]},
+      {k:'luta',l:'Vencer o Esquecimento na ponta da espada',r:'“Que sua lâmina seja a lembrança dos que não podem mais lembrar.”',rw:[_cp('suprema',2),_co(500)]}]},
+ {id:'c8',nv:15,npc:'vigia',t:'Memórias Perdidas',
+  tx:f=>'“Voltei a me lembrar do meu nome”, diz o Vigia, sem acreditar. “E você foi o motivo. Mas a Torre ainda guarda muito. Algo lá em cima <b>sabe como tudo começou</b>. Suba até o <b>12º andar</b> e derrote os Guardiões que protegem as lembranças perdidas. Leve poções: lá, o Esquecimento morde forte.”',
+  ob:[{t:'torre',n:12},{t:'chefes',n:8}],
+  rw:[_co(1500),_cp('suprema',2),_cb('epico')],
+  pg:'No alto da Torre, você encontra uma lembrança que não é sua. O que faz?',
+  es:[{k:'guardar',l:'Guardá-la consigo',r:'A lembrança se junta às suas. Você é mais do que era.',rw:[_cx(20)]},
+      {k:'devolver',l:'Devolvê-la a quem a perdeu',r:'Você a leva ao Vigia; ele chora e agradece. A Torre parece mais leve.',rw:[_cb('lendario')]},
+      {k:'queimar',l:'Destruí-la para que não machuque ninguém',r:'A chama é azul. “Esquecer também é um dom”, sussurra uma voz.',rw:[_cp('suprema',3),_co(900)]}]},
+ {id:'c9',nv:18,npc:'arauto',t:'O Último Capítulo',
+  tx:f=>'Valdemar fecha o livro das crônicas. “Chegamos ao fim. A origem do Esquecimento está no alto da Torre, um eco de uma dor antiga. Elimine os arautos do fogo nas Ruínas Vulcânicas, suba até o <b>20º andar</b> e termine o que começamos. Depois decida o que será feito do que restar.”',
+  ob:[{t:'kill',id:'fire-giant',n:12},{t:'kill',id:'young-red-dragon',n:6},{t:'torre',n:20}],
+  rw:[_co(2500),_cb('lendario'),_ct('Herói de Eldória')],
+  pg:'O Esquecimento está vencido. O que você faz com o que sobrou dele?',
+  es:[{k:'selar',l:'Selar o Esquecimento para sempre',r:'A porta se fecha, as runas se apagam. As cidades se lembrarão de você como guardião.',rw:[_ct('Guardião da Memória'),_cb('lendario')]},
+      {k:'aceitar',l:'Aceitar o Esquecimento como parte do mundo',r:'Você deixa o equilíbrio como está: lembrar e esquecer, sem fugir de nenhum. Há paz nisso.',rw:[_ct('Andarilho do Esquecimento'),_cp('suprema',4)]},
+      {k:'lembrar',l:'Tornar-se o Lembrador de Eldória',r:'Você assume a tarefa de lembrar por todos. O peso é grande, mas o reino inteiro respira aliviado.',rw:[_ct('Lembrador de Eldória'),_cx(25)]}]}
+];
+// ----- estado -----
+function campG(){
+  if(!S)return null;
+  if(!S.camp||typeof S.camp!=='object')S.camp={i:0,ok:{},f:{},b:null,tmax:0,vis:{},nt:-1};
+  const c=S.camp;if(!c.ok)c.ok={};if(!c.f)c.f={};if(!c.vis)c.vis={};if(typeof c.i!=='number'||c.i<0)c.i=0;if(typeof c.tmax!=='number')c.tmax=0;
+  return c;
+}
+function campCur(o){   // valor atual absoluto de um objetivo
+  const e=S.est||{};
+  switch(o.t){
+    case'kills':return e.kills||0;
+    case'kill':return (e.mon&&e.mon[o.id])||0;
+    case'chefes':return e.chefes||0;
+    case'forja':return e.forja||0;
+    case'ouro':return e.ouro||0;
+    case'lvl':return S.lvl;
+    case'torre':return campG().tmax;
+    case'mapa':return campG().vis[o.v]?1:0;
+    case'torneio':return campG().vis.torneio?1:0;
+  }return 0;
+}
+const campAbs=o=>o.t==='lvl'||o.t==='torre'||o.t==='mapa'||o.t==='torneio';
+const campMeta=o=>o.t==='mapa'||o.t==='torneio'?1:o.n;
+function campProg(o,i,b){const cur=campCur(o);return Math.max(0,Math.min(campMeta(o),campAbs(o)?cur:cur-((b&&b[i])||0)))}
+function campTxtObj(o){
+  switch(o.t){
+    case'kills':return 'Abater '+o.n+' monstros';
+    case'kill':return 'Abater '+o.n+' × '+(MON[o.id]?MON[o.id].n.replace('👑 ',''):o.id);
+    case'chefes':return 'Derrotar '+o.n+' chefe'+(o.n>1?'s':'')+' de hunt';
+    case'forja':return 'Forjar '+o.n+' item(ns)';
+    case'ouro':return 'Coletar '+o.n+' de ouro';
+    case'lvl':return 'Alcançar o nível '+o.n;
+    case'torre':return 'Alcançar o '+o.n+'º andar da Torre do Esquecimento';
+    case'mapa':return 'Visitar Lunare, a Cidade da Lua';
+    case'torneio':return 'Inscrever-se no Torneio dos Campeões';
+  }return ''}
+// atualiza o que não depende de combate (recorde da Torre, visitas) e fixa a linha de base dos objetivos relativos
+function campVer(){
+  const c=campG();if(!c)return;
+  const t=S.torre;if(t&&typeof t==='object'){const a=Math.max(t.a||0,t.pa||0);if(a>c.tmax)c.tmax=a}
+  if(S.local==='cidade'&&S.mapa==='lunare')c.vis.lunare=1;
+  try{if(typeof tornReg!=='undefined'&&typeof UID!=='undefined'&&UID&&tornReg.some(x=>x.u===UID))c.vis.torneio=1}catch(e){}
+  const ch=CAMP[c.i];if(!ch)return;
+  if(S.lvl>=ch.nv&&!c.b)c.b=ch.ob.map(o=>campAbs(o)?0:campCur(o));
+  if(c.b&&campFeito(ch)&&c.nt!==c.i){c.nt=c.i;
+    try{log('📖 <b>Campanha</b>: objetivos do capítulo <b>'+(c.i+1)+' · '+ch.t+'</b> concluídos! Abra Desafios → Campanha para entregar e fazer sua escolha.')}catch(e){}
+    try{salvar()}catch(e){}}
+}
+const campFeito=ch=>{const c=campG();return !!c.b&&ch.ob.every((o,i)=>campProg(o,i,c.b)>=campMeta(o))};
+function campPend(){const c=campG();if(!c)return 0;campVer();const ch=CAMP[c.i];return ch&&S.lvl>=ch.nv&&campFeito(ch)?1:0}
+function campInfo(){
+  const c=campG();if(!c)return '';campVer();const ch=CAMP[c.i];
+  if(!ch)return 'Concluída · '+CAMP.length+' capítulos';
+  if(S.lvl<ch.nv)return 'Cap. '+(c.i+1)+' · libera no nível '+ch.nv;
+  return 'Cap. '+(c.i+1)+'/'+CAMP.length+' · '+ch.t+(campFeito(ch)?' · pronto para entregar':'');
+}
+// ----- UI -----
+let campMsg='';
+function campAbrir(){
+  if(!S)return;mdlCria('campanha','📖 As Crônicas de Eldória','Campanha · capítulos, escolhas e recompensas',700).hidden=false;campMsg='';campVer();campRender();
+}
+const _cr=r=>r.t==='ouro'?'💰 '+rcOuro(r.v).toLocaleString('pt-BR'):r.t==='pot'?'🧪 '+r.v+' × '+POCOES.find(p=>p.id===r.id).n:r.t==='xpn'?'✨ '+r.v+'% de XP do nível':r.t==='bau'?BAUS.free[r.id].ic+' '+BAUS.free[r.id].n:r.t==='titulo'?'🏷️ Título: '+r.id:'';
+const campRwTxt=L=>L.map(_cr).join(' · ');
+function campRender(){
+  const el=document.getElementById('campanha');if(!el||el.hidden||!S)return;const b=mdlCorpo('campanha'),c=campG();
+  let h=campMsg?'<div class="g-msg">'+campMsg+'</div>':'';
+  const ch=CAMP[c.i];
+  h+='<div class="g-sub" style="margin-bottom:6px">Capítulos concluídos: <b>'+Math.min(c.i,CAMP.length)+' / '+CAMP.length+'</b>'+(c.i>=CAMP.length?' · História completa!':'')+'</div>';
+  if(!ch){h+='<div class="g-card"><h4>🏆 As Crônicas estão completas</h4><p class="mut" style="margin:0;font-size:12px">O Esquecimento foi vencido e o seu nome está nas crônicas de Eldória. Releia os capítulos abaixo.</p></div>'}
+  else{
+    const n=CAMP_NPC[ch.npc];
+    h+='<div class="g-card"><h4>'+n.ic+' Capítulo '+(c.i+1)+' · '+ch.t+'</h4><div class="g-sub" style="margin-bottom:6px">'+n.n+' · '+n.onde+'</div>';
+    if(S.lvl<ch.nv)h+='<p class="mut" style="margin:0;font-size:13px">🔒 Este capítulo libera no <b>nível '+ch.nv+'</b>. Continue evoluindo!</p></div>';
+    else{
+      h+='<p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#efe0bb">'+ch.tx(c.f)+'</p><div class="g-sec">Objetivos</div>';
+      ch.ob.forEach((o,i)=>{const m=campMeta(o),p=campProg(o,i,c.b),ok=p>=m,pc=Math.round(p/m*100);
+        h+='<div style="margin:4px 0"><div style="display:flex;justify-content:space-between;font-size:12px;color:'+(ok?'#9be08a':'#f1e2c0')+'"><span>'+(ok?'✅ ':'⬜ ')+campTxtObj(o)+'</span><b>'+(m>1?p.toLocaleString('pt-BR')+' / '+m.toLocaleString('pt-BR'):(ok?'feito':'pendente'))+'</b></div><div style="height:6px;border-radius:4px;background:rgba(0,0,0,.45);overflow:hidden"><div style="height:100%;width:'+pc+'%;background:'+(ok?'#6cc15a':'#c98f27')+'"></div></div></div>'});
+      h+='<div class="g-sub" style="margin-top:8px">Recompensa do capítulo: '+campRwTxt(ch.rw)+'</div></div>';
+      if(campFeito(ch)){
+        h+='<div class="g-card" style="border-color:#ffe08a"><h4>💬 '+n.n+'</h4><p style="margin:0 0 8px;font-size:13px">'+ch.pg+'</p>';
+        ch.es.forEach((e,i)=>{h+='<button class="g-btn s" data-cesc="'+i+'" style="display:block;width:100%;text-align:left;margin-bottom:6px;padding:8px 10px"><b>'+e.l+'</b><br><span style="font-weight:400;font-size:11px;color:#d9c79a">Recompensa extra: '+campRwTxt(e.rw)+'</span></button>'});
+        h+='</div>';
+      }
+    }
+  }
+  // capítulos anteriores
+  if(c.i>0){h+='<div class="g-sec">Crônicas anteriores</div>';
+    for(let i=Math.min(c.i,CAMP.length)-1;i>=0;i--){const x=CAMP[i],o=c.ok[x.id],e=o&&x.es[o.e];
+      h+='<details class="g-card" style="padding:6px 10px"><summary style="cursor:pointer;color:#ffe9b0;font-weight:700">'+CAMP_NPC[x.npc].ic+' '+(i+1)+'. '+x.t+(e?' <span style="font-weight:400;color:#b9a47c;font-size:11px">· '+e.l+'</span>':'')+'</summary><p style="margin:6px 0;font-size:12px;line-height:1.5;color:#d9c79a">'+x.tx(o&&o.f||{})+'</p>'+(e?'<p style="margin:0;font-size:12px;color:#9be08a"><i>'+e.r+'</i></p>':'')+'</details>'}}
+  b.innerHTML=h;
+}
+function campEscolher(i){
+  const c=campG(),ch=CAMP[c.i];if(!ch||S.lvl<ch.nv||!campFeito(ch))return;const e=ch.es[i];if(!e)return;
+  const l=[];ch.rw.forEach(r=>rcGuardar(r,l));e.rw.forEach(r=>rcGuardar(r,l));
+  c.ok[ch.id]={e:i,f:Object.assign({},c.f)};c.f[CAMP_FLAG[ch.id]||ch.id]=e.k;c.i++;c.b=null;c.nt=-1;
+  campVer();
+  log('📖 <b>Campanha · '+ch.t+'</b>: '+e.r+' <br>'+l.join(' · '));
+  campMsg='Capítulo concluído! '+l.join(' · ');
+  try{salvar()}catch(er){}campRender();
+  try{if(document.getElementById('desafios')&&!document.getElementById('desafios').hidden)desRender()}catch(er){}
+}
+// marcas que influenciam falas posteriores
+const CAMP_FLAG={c0:'motiv',c1:'eade',c2:'estal',c3:'lunar',c4:'elw'};
+document.addEventListener('click',e=>{
+  const x=e.target;if(!x.closest||!S)return;if(!x.closest('#campanha'))return;
+  const b=x.closest('[data-cesc]');if(b){campEscolher(+b.dataset.cesc)}
+});
+setInterval(()=>{try{if(S&&S.lvl){campPend();const el=document.getElementById('campanha');if(el&&!el.hidden)campRender();
+  if(document.getElementById('desafios')&&!document.getElementById('desafios').hidden&&typeof desRender==='function')desRender()}}catch(e){}},5000);
 
 // ===================== CLIMA E CICLO DIA/NOITE =====================
 // O relógio é o de Brasília (UTC-3), igual para todos os jogadores. O clima muda a cada 3 horas e sai de um sorteio
