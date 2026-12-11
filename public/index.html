@@ -2408,7 +2408,7 @@ const teclas={};
 let LK=1,cidadeOK=false,alvoCid=null,npcPerto=null,abrirAoChegar=null;
 // Mercado: barracas interativas. (ix,iy) é o ponto de atendimento, em frente ao balcão.
 const NPCS=[
- {id:'alquimista',n:'Mirela, a Alquimista',rx:250,ry:150,modo:'alquimista',cor:'#3c6e9a',ic:'🧪',dica:'Poções de cura'},
+ {id:'alquimista',n:'Grunilda, a Alquimista',rx:250,ry:150,modo:'alquimista',cor:'#3c6e9a',ic:'🧪',dica:'Poções de cura'},
  {id:'armeiro',n:'Dunstan, o Armeiro',rx:640,ry:176,modo:'armeiro',cor:'#8a3b2a',ic:'⚔️',dica:'Armas, armaduras e escudos'},
  {id:'ferreiro',n:'Eadric Forjaferro, o Ferreiro',rx:800,ry:196,modo:'ferreiro',cor:'#b5622a',ic:'⚒️',dica:'Forja armas e armaduras com peças de Chefe'},
  {id:'leiloeiro',n:'Mestre Martelo, o Leiloeiro',rx:350,ry:524,modo:'leiloeiro',cor:'#a8322a',ic:'🔨',dica:'Leilão dos jogadores'},
@@ -2677,7 +2677,7 @@ function montarCentro(){
   // caixotes e cerca
   [[930,420,12],[930,436,10]].forEach(([bx,by,s])=>{Q(bx,by,s,s,'#9a6a38');Q(bx,by,s,2,'#c08a50');Q(bx+s/2-1,by,2,s,'#5b3a1e')});
   for(let x=560;x<700;x+=14)Q(x,586,3,12,'#5b3a1e');Q(560,589,142,2,'#7a5230');Q(560,594,142,2,'#7a5230');
-  // barracas do mercado (Bram, Dunstan, Mirela, Eadric)
+  // barracas do mercado (Bram, Dunstan, Grunilda, Eadric)
   NPCS.forEach(n=>{
     if(n.id==='ladino'||n.id==='leiloeiro')return;
     const [rx,ry,rw,rh]=n.rect;sombra(rx+rw/2+4,ry+rh,rw/2+8,7);
@@ -2834,6 +2834,7 @@ function outroJogador(p,t){
   figura(t,{x:p.x,y:p.y,face:p.face,mov:p.mov,c:p.c,r:p.r,eq:p.eq,ph:p.ph,cd:0,cast:0});
 }
 function rotulo(nome,x,y,cor){g.font='10px sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(nome,x,y);g.fillStyle=cor||'#fff';g.fillText(nome,x,y)}
+function rotuloTit(txt,x,y){g.font='italic 9px sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText('『'+txt+'』',x,y);g.fillStyle='#ffd24d';g.fillText('『'+txt+'』',x,y)}
 const viz={};
 function outros(){
   if(!R)return[];
@@ -2846,7 +2847,7 @@ function outros(){
     const mx=q.x-v.x,my=q.y-v.y;v.mov=Math.hypot(mx,my)>1.5;
     const k=Math.min(1,dtG*10);v.x+=mx*k;v.y+=my*k;if(Math.abs(mx)>.5)v.face=mx>0?1:-1;
     const eq={};for(const [k,sl] of EQP){const id=q.e&&q.e[k];if(typeof id==='string'&&ITENS[id]&&ITENS[id].s===sl)eq[sl]=id}
-    r.push({eq,x:Math.max(0,Math.min(CW,v.x)),y:Math.max(0,Math.min(CH,v.y)),face:v.face||q.f||1,mov:v.mov,ph:v.ph,c:q.c,r:RACAS[q.r]?q.r:'',n:String(q.n||'Aventureiro').slice(0,16),l:Math.max(1,Math.min(20,+q.l||1))});
+    r.push({eq,x:Math.max(0,Math.min(CW,v.x)),y:Math.max(0,Math.min(CH,v.y)),face:v.face||q.f||1,mov:v.mov,ph:v.ph,c:q.c,r:RACAS[q.r]?q.r:'',n:String(q.n||'Aventureiro').slice(0,16),l:Math.max(1,Math.min(MAXLVL,+q.l||1)),t:String(q.t||'').replace(/[\u0000-\u001f]/g,'').slice(0,28)});
   }
   for(const k in viz)if(!vistos[k])delete viz[k];
   return r;
@@ -2866,8 +2867,8 @@ function desenharCidade(t){
     if(e.rei){reiSprite(t);continue}
     if(e.gd){guardaSprite(e.gd,t);continue}
     if(e.npc){npcSprite(e.npc,t);continue}
-    if(e.eu){heroi(t);rotulo(nomeHeroi(),hero.x,hero.y-42,'#ffe9a8')}
-    else{outroJogador(e.o,t);rotulo(e.o.n+' · '+CLASSES[e.o.c].n+' '+e.o.l,e.o.x,e.o.y-42,'#fff')}
+    if(e.eu){heroi(t);const tt=S.titulo||'';rotulo(S.nome+' · '+cls().n+' '+S.lvl,hero.x,hero.y-(tt?52:42),'#ffe9a8');if(tt)rotuloTit(tt,hero.x,hero.y-42)}
+    else{outroJogador(e.o,t);const tt=e.o.t||'';rotulo(e.o.n+' · '+CLASSES[e.o.c].n+' '+e.o.l,e.o.x,e.o.y-(tt?52:42),'#fff');if(tt)rotuloTit(tt,e.o.x,e.o.y-42)}
   }
   if(npcPerto){const n=npcPerto;g.font='bold 11px sans-serif';g.textAlign='center';const tx=n.modo==='taverna'?'[E] Entrar na Taverna do Troll Caolho':n.modo==='estalagem'?'[E] Entrar na Estalagem da Meia Caneca':n.modo==='mural'?'[E] Ler o Mural de Recados':n.modo==='guarda'?'[E] Falar com a Guarda de Ferro':'[E] Falar com '+n.n.split(',')[0]+' · '+n.dica,w=g.measureText(tx).width+14;
 
@@ -2994,7 +2995,7 @@ function npcSprite(n,t){
   P(x-6,y-19,12,11,'#e8c39e');P(x+(Math.sin(t/900+n.cx)>0?1:-2),y-14,3,2,'#1a1a1a');
   if(n.id==='armeiro'){P(x-7,y-23,14,6,'#7e8ca1');P(x-7,y-23,14,2,'#a9b7c9')}
   else if(n.id==='ferreiro'){P(x-7,y-1,14,13,'#3a2a20');P(x-7,y-1,14,2,'#5b4030');P(x-6,y-21,12,3,'#4a3322');const mx=x+(Math.sin(t/260+n.cx)>0?9:7);P(mx,y-12,2,14,'#6b4a2b');P(mx-3,y-15,8,5,'#8a8f98')}
-  else if(n.id==='alquimista'){P(x-9,y-22,18,3,'#3c6e9a');P(x-5,y-30,10,9,'#3c6e9a');P(x-3,y-34,6,5,'#3c6e9a')}
+  else if(n.id==='alquimista'){P(x-6,y-19,12,11,'#6f9a4a');P(x-6,y-19,12,2,'#84b55a');P(x-5,y-10,2,3,'#f4efe0');P(x+3,y-10,2,3,'#f4efe0');P(x+(Math.sin(t/900+n.cx)>0?1:-2),y-14,3,2,'#1a1a1a');P(x-8,y-20,2,13,'#4a2f1a');P(x+6,y-20,2,13,'#4a2f1a');P(x-9,y-22,18,3,'#3c6e9a');P(x-5,y-30,10,9,'#3c6e9a');P(x-3,y-34,6,5,'#3c6e9a')}
   else{P(x-8,y-22,16,5,'#6b8a3c');P(x-5,y-26,10,5,'#6b8a3c')}
   g.strokeStyle='#1c1612';g.lineWidth=1;g.strokeRect(x-6.5,y-19.5,13,12);
 }
@@ -3044,10 +3045,10 @@ function presencaSync(){
   if(!R||!S)return;
   const cid=S.local==='cidade'&&!dentro;
   const dgk=JSON.stringify(typeof dgPres==='undefined'?null:dgPres);
-  const k=(S.perfil&&S.perfil.b||'')+'|'+(typeof UID!=='undefined'?UID:'')+'|'+(cid?[MAPA,S.nome,S.classe,S.raca,S.lvl,Math.round(hero.x),Math.round(hero.y),hero.face,JSON.stringify(eqPres())].join('|'):[S.nome,S.classe,S.raca,S.lvl,'-'].join('|'))+'|'+dgk;
+  const k=(S.perfil&&S.perfil.b||'')+'|'+(typeof UID!=='undefined'?UID:'')+'|'+(cid?[MAPA,S.nome,S.classe,S.raca,S.lvl,S.titulo||'',Math.round(hero.x),Math.round(hero.y),hero.face,JSON.stringify(eqPres())].join('|'):[S.nome,S.classe,S.raca,S.lvl,'-'].join('|'))+'|'+dgk;
   if(k===presKey)return;presKey=k;
   const dg=typeof dgPres==='undefined'?null:dgPres;
-  R.presence(cid?{loc:'cidade',m:MAPA,u:typeof UID!=='undefined'?UID:null,b:S.perfil&&S.perfil.b||'',n:S.nome,c:S.classe,r:S.raca||'',l:S.lvl,x:Math.round(hero.x),y:Math.round(hero.y),f:hero.face,e:eqPres(),dg}:{loc:'hunt',u:typeof UID!=='undefined'?UID:null,b:S.perfil&&S.perfil.b||'',n:S.nome,c:S.classe,r:S.raca||'',l:S.lvl,x:null,y:null,dg}).catch(()=>{});
+  R.presence(cid?{loc:'cidade',m:MAPA,u:typeof UID!=='undefined'?UID:null,b:S.perfil&&S.perfil.b||'',n:S.nome,c:S.classe,r:S.raca||'',l:S.lvl,t:S.titulo||'',x:Math.round(hero.x),y:Math.round(hero.y),f:hero.face,e:eqPres(),dg}:{loc:'hunt',u:typeof UID!=='undefined'?UID:null,b:S.perfil&&S.perfil.b||'',n:S.nome,c:S.classe,r:S.raca||'',l:S.lvl,x:null,y:null,dg}).catch(()=>{});
 }
 function chatEstado(){
   const lv=S?S.lvl:0,k=!!R+'|'+(R&&R.connected())+'|'+(lv>=10);if(k===chatKey)return;chatKey=k;
@@ -6596,11 +6597,9 @@ setInterval(()=>{const b=$('passeBtn');if(S&&b){passeGaranta();const p=PASSE_ABA
 
 // ----- cosméticos da temporada: títulos e aura (aparecem no Perfil e no personagem) -----
 function rcCosmeticosHtml(){
-  const t=Array.isArray(S.tits)?S.tits:[];if(!t.length&&!S.aura)return'';
-  let h='<div class="pf-sec">Cosméticos da temporada</div><div class="pf-cos">';
-  if(t.length)h+='<label>Título <select id="pftit"><option value="">(nenhum)</option>'+t.map(x=>'<option value="'+esc(x)+'"'+(S.titulo===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>';
-  if(S.aura)h+='<label><input type="checkbox" id="pfaura"'+(S.auraOn!==false?' checked':'')+'> 🌟 Aura exclusiva</label>';
-  return h+'</div>';
+  let h=typeof titulosHtml==='function'?titulosHtml():'';
+  if(S.aura)h+='<div class="pf-sec">Cosméticos da temporada</div><div class="pf-cos"><label><input type="checkbox" id="pfaura"'+(S.auraOn!==false?' checked':'')+'> 🌟 Aura exclusiva</label></div>';
+  return h;
 }
 document.addEventListener('change',e=>{const t=e.target;if(!S||!t)return;
   if(t.id==='pftit'){S.titulo=t.value||'';salvar();if(typeof pfKey!=='undefined')pfKey=''}
@@ -6794,12 +6793,18 @@ setInterval(()=>{if(!S)return;pfGaranta();pfSubscrever();pfDmLigar();const b=$('
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v86',data:'11/12/2026',titulo:'Grunilda, títulos da Torre e novos preços',itens:[
+  {ic:'🧪',t:'Grunilda, a Alquimista',antes:'A alquimista se chamava Mirela.',agora:'Agora é <b>Grunilda</b>, uma orc. Vende as poções, os pergaminhos de experiência e a Poção do Esquecimento.'},
+  {ic:'🏷️',t:'Títulos da Torre do Esquecimento',antes:'',agora:'Cinco títulos novos, liberados ao alcançar um andar da Torre (vale o melhor andar já alcançado): <b>Aprendiz da Torre</b> (andar 5), <b>Vigia dos Degraus</b> (10), <b>Ceifador de Andares</b> (15), <b>Quebra-Selos</b> (25) e <b>Conquistador da Torre</b> (40). Escolha o seu no <b>Perfil</b> (os bloqueados aparecem com o andar necessário). O título escolhido aparece <b>abaixo do seu nome na Cidade</b>, para todos os jogadores.'},
+  {ic:'💍',t:'Colar e Anel mais caros',antes:'Colar 6.000 e Anel 15.000.',agora:'<b>Colar da Pele de Árvore: 11.000</b> e <b>Anel da Regeneração: 20.000</b>, no Ladino Mascarado.'},
+  {ic:'🐛',t:'Nível dos outros jogadores na cidade',antes:'O nível mostrado acima dos outros jogadores parava em 20.',agora:'Agora mostra o nível real, até 40.'}
+ ]},
  {id:'v85',data:'11/12/2026',titulo:'Poções em packs, pergaminhos de XP, Poção do Esquecimento e joias mágicas',itens:[
   {ic:'🧪',t:'Poções renomeadas e vendidas em packs',antes:'Cada poção era comprada uma a uma e havia nomes repetidos entre os níveis.',agora:'Nova ordem: <b>Cura simples</b> (pack de 3 por 50), <b>Cura</b> (3 por 150), <b>Cura Maior</b> (5 por 450), <b>Cura Superior</b> (5 por 1.350), <b>Cura Lendária</b> (10 por 2.500), <b>Cura Divina</b> (10 por 5.000, antes 7.000) e <b>Cura Suprema</b> (10 por 12.000, antes 18.000). O preço é o do pack inteiro. Suas poções guardadas continuam valendo, só com o nome novo.'},
-  {ic:'🌀',t:'Poção do Esquecimento (20.000)',antes:'',agora:'Zera todos os seus atributos (incluindo os pontos ganhos por nível) para você redistribuir onde quiser: 27 pontos de compra (8 a 15, como na criação) e os pontos de nível (até o limite do seu nível). Os bônus de raça ficam. Há botões <b>−</b> para desfazer e <b>Confirmar</b> no fim. Vendida pela Mirela.'},
-  {ic:'📜',t:'Pergaminhos de Experiência',antes:'',agora:'<b>Pergaminho de Experiência</b> (+10% de XP por monstro, 1.000), <b>Maior</b> (+25%, 2.500) e <b>Superior</b> (+50%, 5.000), cada um por 30 minutos de jogo. À venda com a Mirela; o tempo restante aparece no seu painel.'},
-  {ic:'📿',t:'Colar da Pele de Árvore (nível 8)',antes:'',agora:'Conjura sozinho <b>+5 de CA por 5 minutos</b> nas caças, recarrega por mais 5 minutos e conjura de novo, tudo automático. Vendido só pelo Ladino Mascarado (6.000). Nas masmorras não vale (o bônus não entra).'},
-  {ic:'💍',t:'Anel da Regeneração (nível 12)',antes:'',agora:'Regenera <b>2 PV por segundo</b>, sempre (caças, cidade e masmorras). Vendido só pelo Ladino Mascarado (15.000).'},
+  {ic:'🌀',t:'Poção do Esquecimento (20.000)',antes:'',agora:'Zera todos os seus atributos (incluindo os pontos ganhos por nível) para você redistribuir onde quiser: 27 pontos de compra (8 a 15, como na criação) e os pontos de nível (até o limite do seu nível). Os bônus de raça ficam. Há botões <b>−</b> para desfazer e <b>Confirmar</b> no fim. Vendida pela Grunilda.'},
+  {ic:'📜',t:'Pergaminhos de Experiência',antes:'',agora:'<b>Pergaminho de Experiência</b> (+10% de XP por monstro, 1.000), <b>Maior</b> (+25%, 2.500) e <b>Superior</b> (+50%, 5.000), cada um por 30 minutos de jogo. À venda com a Grunilda; o tempo restante aparece no seu painel.'},
+  {ic:'📿',t:'Colar da Pele de Árvore (nível 8)',antes:'',agora:'Conjura sozinho <b>+5 de CA por 5 minutos</b> nas caças, recarrega por mais 5 minutos e conjura de novo, tudo automático. Vendido só pelo Ladino Mascarado (11.000). Nas masmorras não vale (o bônus não entra).'},
+  {ic:'💍',t:'Anel da Regeneração (nível 12)',antes:'',agora:'Regenera <b>2 PV por segundo</b>, sempre (caças, cidade e masmorras). Vendido só pelo Ladino Mascarado (20.000).'},
   {ic:'🎭',t:'Ladino Mascarado',antes:'Era chamado de "Sombra".',agora:'Agora é só o <b>Ladino Mascarado</b>, sem nome próprio. Ele passou a ter uma seção <b>Sempre em estoque</b> com o Colar e o Anel, além das peças do dia.'}
  ]},
  {id:'v84',data:'11/12/2026',titulo:'Nível máximo 40, Dádivas Épicas e 10 novas caças',itens:[
@@ -8262,7 +8267,7 @@ function nAtCL(c,L){
 })();
 
 // ===================== v85: pergaminhos de experiência, Poção do Esquecimento, Colar e Anel =====================
-// Consumíveis (ficam em S.inv; compra na Mirela, a Alquimista) e joias mágicas (compra só no Ladino Mascarado)
+// Consumíveis (ficam em S.inv; compra com Grunilda, a Alquimista) e joias mágicas (compra só no Ladino Mascarado)
 const CONSUM=[
  {id:'esq',n:'Poção do Esquecimento',ic:'🌀',cor:'#b36bff',preco:20000,txt:'Zera todos os atributos (inclui os pontos ganhos por nível) para você redistribuir como quiser. Bônus de raça continuam.'},
  {id:'xp1',n:'Pergaminho de Experiência',ic:'📜',cor:'#6fcf6f',preco:1000,bonus:.10,txt:'+10% de XP por monstro durante 30 minutos de jogo.'},
@@ -8273,9 +8278,9 @@ const PERG_SEG=1800;                       // 30 minutos
 const COL_ATIVO=300,COL_RECARGA=300;       // Colar: 5 min de efeito + 5 min de recarga
 const RENEG_PS=2;                          // Anel: PV por segundo
 // joias mágicas: só o Ladino Mascarado vende (sempre em estoque, uma por personagem)
-ITENS.colar_arvore={id:'colar_arvore',n:'Colar da Pele de Árvore',s:'colar',tipo:'joia',ic:'📿',mag:true,rar:2,nv:8,preco:6000,
+ITENS.colar_arvore={id:'colar_arvore',n:'Colar da Pele de Árvore',s:'colar',tipo:'joia',ic:'📿',mag:true,rar:2,nv:8,preco:11000,
   txt:'Conjura sozinho Pele de Árvore: +5 de CA por 5 minutos. Recarrega por mais 5 minutos e conjura de novo, automaticamente.'};
-ITENS.anel_regen={id:'anel_regen',n:'Anel da Regeneração',s:'anel',tipo:'joia',ic:'💍',mag:true,rar:2,nv:12,preco:15000,
+ITENS.anel_regen={id:'anel_regen',n:'Anel da Regeneração',s:'anel',tipo:'joia',ic:'💍',mag:true,rar:2,nv:12,preco:20000,
   txt:'Regenera 2 PV por segundo, o tempo todo e automaticamente.'};
 const LAD_FIXOS=['colar_arvore','anel_regen'];
 const invN=id=>(S&&S.inv&&S.inv[id])|0;
@@ -8359,7 +8364,7 @@ function attrConfirmar(){
   S.resp=null;S.pc=0;log('🌀 Atributos confirmados.');
 }
 
-// ----- loja da Mirela: consumíveis -----
+// ----- loja da Grunilda: consumíveis -----
 function consumLojaHtml(){
   let h='<div class="sec">Pergaminhos e poções especiais</div>';
   for(const c of CONSUM){const sem=S.gold<c.preco;
@@ -8373,6 +8378,49 @@ function consumComprar(id){
 function consumTip(c){
   return '<div class="th"><span class="ti">'+c.ic+'</span><div><b style="color:'+c.cor+'">'+c.n+'</b><small>Consumível</small></div></div><div class="tl"><span>Você tem</span><b>'+invN(c.id)+'</b></div><p class="td">'+c.txt+'</p><p class="tf">Clique para usar</p>';
 }
+
+// ===================== v86: títulos da Torre do Esquecimento =====================
+// Cada título é liberado ao alcançar o andar indicado (vale o melhor andar já alcançado, não só o da semana).
+const TORRE_TITULOS=[
+ {id:'Aprendiz da Torre',andar:5},
+ {id:'Vigia dos Degraus',andar:10},
+ {id:'Ceifador de Andares',andar:15},
+ {id:'Quebra-Selos',andar:25},
+ {id:'Conquistador da Torre',andar:40}
+];
+function torreRecorde(){
+  let m=0;if(!S)return 0;
+  const t=S.torre;if(t&&typeof t==='object')m=Math.max(t.a||0,t.pa||0);
+  const c=S.camp;if(c&&typeof c==='object')m=Math.max(m,c.tmax||0);
+  return m;
+}
+function titulosTick(){
+  if(!S)return;
+  const r=torreRecorde();if(!r)return;
+  for(const x of TORRE_TITULOS){
+    if(r>=x.andar){
+      if(!Array.isArray(S.tits))S.tits=[];
+      if(!S.tits.includes(x.id)){S.tits.push(x.id);log('🏷️ Título conquistado: <b>'+esc(x.id)+'</b> (andar '+x.andar+' da Torre). Escolha no Perfil.');try{somFx('level')}catch(e){}if(typeof pfKey!=='undefined')pfKey=''}
+    }
+  }
+}
+// painel do Perfil: todos os títulos (os da Torre aparecem bloqueados até serem conquistados)
+function titulosHtml(){
+  const tem=Array.isArray(S.tits)?S.tits:[],r=torreRecorde();
+  const outros=tem.filter(t=>!TORRE_TITULOS.some(x=>x.id===t));
+  let h='<div class="pf-sec">Títulos <span>(aparecem abaixo do seu nome na cidade)</span></div><div class="tt-grid">';
+  h+='<button class="tt'+(!S.titulo?' on':'')+'" data-tt="">Nenhum</button>';
+  for(const x of TORRE_TITULOS){const ok=tem.includes(x.id);
+    h+=ok?'<button class="tt'+(S.titulo===x.id?' on':'')+'" data-tt="'+esc(x.id)+'">🗼 '+esc(x.id)+'<small>Andar '+x.andar+'</small></button>'
+         :'<button class="tt lock" disabled>🔒 '+esc(x.id)+'<small>Alcance o andar '+x.andar+' da Torre (você: '+r+')</small></button>'}
+  for(const t of outros)h+='<button class="tt'+(S.titulo===t?' on':'')+'" data-tt="'+esc(t)+'">🏷️ '+esc(t)+'<small>Temporada</small></button>';
+  return h+'</div>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-tt]');if(!b||!S)return;
+  const v=b.dataset.tt;if(v&&!(S.tits||[]).includes(v))return;
+  S.titulo=v;salvar();if(typeof pfKey!=='undefined')pfKey='';if(typeof presKey!=='undefined')presKey=''});
+{const st=document.createElement('style');st.textContent='#perfil .tt-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}#perfil .tt{margin:0;padding:6px 8px;border-radius:8px;border:1px solid #6b4f26;background:rgba(0,0,0,.3);color:#f1e2c0;text-align:left;font-size:12px;font-weight:700;cursor:pointer}#perfil .tt small{display:block;font-weight:400;font-size:10px;color:#a8946b;margin-top:1px}#perfil .tt.on{border-color:#ffe08a;background:linear-gradient(180deg,rgba(255,224,138,.22),rgba(201,143,39,.12));box-shadow:0 0 8px rgba(255,200,80,.3)}#perfil .tt.lock{opacity:.5;cursor:default}';document.head.appendChild(st)}
+setInterval(titulosTick,2000);
 
 // ===================== CLIMA E CICLO DIA/NOITE =====================
 // O relógio é o de Brasília (UTC-3), igual para todos os jogadores. O clima muda a cada 3 horas e sai de um sorteio
@@ -8793,7 +8841,7 @@ cv.addEventListener('click',e=>{
 // ----- loja -----
 let lojaAba='normal',lojaKey='',lojaModo='estrada';
 const soCid=x=>x.nv>=3;       // itens avançados: só no Mercado da Cidade do Dragão
-const LOJA_T={estrada:['🛒 Mercado de estrada','Só itens básicos'],armeiro:['⚔️ Dunstan, o Armeiro','Mercado da Cidade do Dragão'],alquimista:['🧪 Mirela, a Alquimista','Mercado da Cidade do Dragão'],mercador:['💰 Bram, o Mercador','Mercado da Cidade do Dragão']};
+const LOJA_T={estrada:['🛒 Mercado de estrada','Só itens básicos'],armeiro:['⚔️ Dunstan, o Armeiro','Mercado da Cidade do Dragão'],alquimista:['🧪 Grunilda, a Alquimista','Mercado da Cidade do Dragão'],mercador:['💰 Bram, o Mercador','Mercado da Cidade do Dragão']};
 function lojaAbrir(modo){lojaModo=typeof modo==='string'?modo:'estrada';lojaAba=lojaModo==='mercador'?'vender':'normal';$('ltit').textContent=LOJA_T[lojaModo][0];$('lsub').textContent=LOJA_T[lojaModo][1];$('loja').hidden=false;lojaKey='';lojaRender()}
 function lojaFechar(){$('loja').hidden=true}
 function frasco(cor){return '<svg viewBox="0 0 48 48" width="40" height="40"><rect x="19" y="4" width="10" height="6" rx="2" fill="#8a6a43"/><rect x="21" y="10" width="6" height="8" fill="#cfe3ee"/><path d="M14 22 L21 16 H27 L34 22 V38 Q34 44 28 44 H20 Q14 44 14 38Z" fill="'+cor+'" stroke="#1c1612" stroke-width="2"/><rect x="18" y="26" width="5" height="10" rx="2" fill="#fff" opacity=".35"/></svg>'}
@@ -8807,7 +8855,7 @@ function lojaRender(){
   if(lojaAba==='normal'){
     const mostraP=lojaModo==='estrada'||lojaModo==='alquimista',mostraE=lojaModo==='estrada'||lojaModo==='armeiro',lim=lojaModo==='estrada';
     if(lim)h+='<div class="mut" style="font-size:12px;padding:0 2px">🏰 Armas, armaduras e poções avançadas (nível 3+) só são vendidas no <b>Mercado da Cidade do Dragão</b>.</div>';
-    if(lojaModo==='mercador')h+='<div class="vazio-l mut">Aqui eu só compro seus materiais. Procure Dunstan (equipamentos) e Mirela (poções).</div>';
+    if(lojaModo==='mercador')h+='<div class="vazio-l mut">Aqui eu só compro seus materiais. Procure Dunstan (equipamentos) e Grunilda (poções).</div>';
     if(mostraP)h+='<div class="sec">Poções</div>';
     for(const p of mostraP?POCOES.filter(p=>!lim||!soCid(p)):[]){const trav=S.lvl<p.nv,sem=S.gold<p.preco;
       h+='<div class="item"><div class="ico">'+frasco(p.cor)+'</div><div class="it-t"><b>'+p.n+'</b><span class="tag">nv '+p.nv+'</span><p class="mut">Pack com <b>'+p.pack+' poções</b> · cada uma recupera '+p.q+'d4+'+p.b+' PV · você tem '+(S.inv[p.id]|0)+'</p></div><div class="buy"><div class="preco">💰 '+p.preco.toLocaleString('pt-BR')+'</div><button data-p="'+p.id+'"'+(trav||sem?' disabled':'')+'>'+(trav?'🔒 Nv '+p.nv:'Comprar pack')+'</button></div></div>'}
