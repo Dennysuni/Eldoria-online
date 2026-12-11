@@ -640,22 +640,22 @@ const SLOTS_PAL=[[],[2],[3],[3],[4,2],[4,2],[4,3],[4,3],[4,3,2],[4,3,2],[4,3,3],
 const ORD=['1º','2º','3º','4º','5º','6º','7º','8º','9º'];
 
 const CLASSES={
- guerreiro:{n:'Guerreiro',ic:'⚔️',dv:10,sv:['FOR','CON'],arm:['leve','media','pesada','escudo'],fav:['longsword','greatsword','battleaxe','greataxe'],cast:null,asi:[4,6,8,12,14,16,19],
+ guerreiro:{n:'Guerreiro',ic:'⚔️',dv:10,sv:['FOR','CON'],arm:['leve','media','pesada','escudo'],fav:['longsword','greatsword','battleaxe','greataxe','sabre','espada_bastarda','machado_orc','martelo_batalha','montante','machado_colosso','malho_guerra','clava_ferro','lanca_guerra'],cast:null,asi:[4,6,8,12,14,16,19],
   resumo:'Mestre das armas e armaduras. Resistente e constante em combate.',
   base:'d10 de vida · armaduras e escudos · todas as armas',
   feat:{1:'Estilo de Luta · Retomar o Fôlego (cura 1d10+nível)',2:'Surto de Ação (um ataque extra)',3:'Arquétipo Campeão: crítico em 19–20',4:'+2 pontos de atributo',5:'Ataque Extra (2 ataques)',6:'+2 pontos de atributo',8:'+2 pontos de atributo',11:'Ataque Extra (3 ataques)',12:'+2 pontos de atributo',14:'+2 pontos de atributo',15:'Crítico Superior: crítico em 18–20',16:'+2 pontos de atributo',17:'Surto de Ação (2 usos)',19:'+2 pontos de atributo',20:'Ataque Extra (4 ataques)'},
   sug:{FOR:15,DES:13,CON:14,INT:8,SAB:12,CAR:10}},
- paladino:{n:'Paladino',ic:'🛡️',dv:10,sv:['SAB','CAR'],arm:['leve','media','pesada','escudo'],fav:['longsword','warhammer','mace','maul'],cast:'CAR',pal:true,asi:[4,8,12,16,19],
+ paladino:{n:'Paladino',ic:'🛡️',dv:10,sv:['SAB','CAR'],arm:['leve','media','pesada','escudo'],fav:['longsword','warhammer','mace','maul','espada_bastarda','martelo_batalha','malho_guerra','clava_ferro','lanca_guerra'],cast:'CAR',pal:true,asi:[4,8,12,16,19],
   resumo:'Guerreiro sagrado: combate corpo a corpo, cura e Punição Divina.',
   base:'d10 de vida · armaduras e escudos · todas as armas · magia (Carisma)',
   feat:{1:'Cura pelas Mãos (reserva de 5×nível PV) · Sentido Divino',2:'Estilo de Luta · Conjuração · Punição Divina',3:'Saúde Divina · Juramento da Devoção',4:'+2 pontos de atributo',5:'Ataque Extra (2 ataques)',6:'Aura de Proteção (+mod. CAR nas salvaguardas)',8:'+2 pontos de atributo',11:'Punição Divina Aprimorada (+1d8 radiante em todo golpe)',12:'+2 pontos de atributo',16:'+2 pontos de atributo',19:'+2 pontos de atributo'},
   sug:{FOR:15,DES:10,CON:14,INT:8,SAB:12,CAR:13}},
- mago:{n:'Mago',ic:'🔮',dv:6,sv:['INT','SAB'],arm:[],fav:['quarterstaff','dagger'],cast:'INT',asi:[4,8,12,16,19],
+ mago:{n:'Mago',ic:'🔮',dv:6,sv:['INT','SAB'],arm:[],fav:['quarterstaff','dagger','cajado_ferro','adaga_serrilhada'],cast:'INT',asi:[4,8,12,16,19],
   resumo:'Conjurador arcano de grande poder, mas frágil. Magias de dano em área.',
   base:'d6 de vida · sem armadura · adaga e cajado · magia (Inteligência)',
   feat:{1:'Conjuração · Recuperação Arcana · Raio de Fogo (truque)',2:'Tradição Arcana: Evocação',3:'Raio Ardente · Bola de Fogo (3º nível)',4:'+2 pontos de atributo',6:'—',8:'+2 pontos de atributo',10:'Evocação Potencializada (+mod. INT no dano)',12:'+2 pontos de atributo',16:'+2 pontos de atributo',19:'+2 pontos de atributo'},
   sug:{FOR:8,DES:14,CON:14,INT:15,SAB:12,CAR:8}},
- clerigo:{n:'Clérigo',ic:'✨',dv:8,sv:['SAB','CAR'],arm:['leve','media','pesada','escudo'],fav:['mace','quarterstaff','spear','warhammer'],cast:'SAB',asi:[4,8,12,16,19],
+ clerigo:{n:'Clérigo',ic:'✨',dv:8,sv:['SAB','CAR'],arm:['leve','media','pesada','escudo'],fav:['mace','quarterstaff','spear','warhammer','clava_ferro','cajado_ferro','lanca_guerra','martelo_batalha'],cast:'SAB',asi:[4,8,12,16,19],
   resumo:'Servo divino: cura a si mesmo, convoca poder sagrado e resiste bem.',
   base:'d8 de vida · armaduras (até pesada, Domínio da Vida) e escudos · armas simples · magia (Sabedoria)',
   feat:{1:'Conjuração · Domínio da Vida (Discípulo da Vida: cura +2+nível da magia) · Chama Sagrada',2:'Canalizar Divindade: Preservar a Vida',3:'Arma Espiritual (2º nível) · Guiardiões Espirituais (3º)',4:'+2 pontos de atributo',5:'Coluna de Chamas (5º nível)',6:'Canalizar Divindade (2 usos) · Curar (6º nível)',8:'+2 pontos de atributo',12:'+2 pontos de atributo',16:'+2 pontos de atributo',18:'Canalizar Divindade (3 usos)',19:'+2 pontos de atributo'},
@@ -680,6 +680,13 @@ arm('cota_aneis','Cota de Anéis','pesada',14,'none',30,2);
 arm('cota_malha','Cota de Malha','pesada',16,'none',75,1);
 arm('cota_talas','Cota de Talas','pesada',17,'none',200,5);
 arm('placas','Armadura de Placas','pesada',18,'none',1500,8);
+// armaduras comuns reforçadas (um passo acima das clássicas)
+arm('couro_cravejado','Couro Cravejado','leve',13,'full',180,4,'🥋');
+arm('couro_sombrio','Couro das Sombras','leve',14,'full',650,7,'🥋');
+arm('escamas','Cota de Escamas','media',15,'max2',320,4,'🥋');
+arm('couraca_reforcada','Couraça Reforçada','media',16,'max2',1100,8,'🥋');
+arm('cota_reforcada','Cota de Malha Reforçada','pesada',17,'none',350,3,'🥋');
+arm('placas_reforcadas','Placas Reforçadas','pesada',19,'none',2600,10,'🥋');
 // peças de armadura: capacete, luvas, calças e calçados (cada uma em 4 categorias; a versão reforçada dá +1 de CA)
 (()=>{
   const SL={cabeca:['Capacete','🪖',{tecido:['Capuz de Tecido','Chapéu do Sábio'],leve:['Capuz de Couro','Capuz Reforçado'],media:['Elmo de Ferro','Elmo Reforçado'],pesada:['Elmo de Aço','Elmo de Cavaleiro']}],
@@ -708,6 +715,18 @@ wp('warhammer','Martelo de Guerra','marcial',1,8,'bludgeoning',15,2,{d2:[1,10],i
 wp('greatsword','Espada Grande','marcial',2,6,'slashing',50,3,{two:1});
 wp('greataxe','Machado Grande','marcial',1,12,'slashing',30,3,{two:1,ic:'🪓'});
 wp('maul','Malho','marcial',2,6,'bludgeoning',10,4,{two:1,ic:'🔨'});
+// armas comuns reforçadas (um passo acima das clássicas)
+wp('adaga_serrilhada','Adaga Serrilhada','simples',1,6,'piercing',30,3,{fin:1,ic:'🗡️'});
+wp('cajado_ferro','Cajado de Carvalho Ferrado','simples',1,8,'bludgeoning',25,3,{d2:[1,10],ic:'🪄'});
+wp('clava_ferro','Clava de Ferro','simples',1,8,'bludgeoning',20,3,{ic:'🔨'});
+wp('lanca_guerra','Lança de Guerra','simples',1,8,'piercing',25,3,{d2:[1,10],ic:'🔱'});
+wp('sabre','Sabre','marcial',1,10,'slashing',90,4,{fin:1,ic:'🤺'});
+wp('espada_bastarda','Espada Bastarda','marcial',1,10,'slashing',120,5,{d2:[1,12]});
+wp('machado_orc','Machado Orc','marcial',1,10,'slashing',110,5,{d2:[1,12],ic:'🪓'});
+wp('martelo_batalha','Martelo de Batalha','marcial',1,10,'bludgeoning',110,5,{d2:[1,12],ic:'🔨'});
+wp('montante','Montante','marcial',3,6,'slashing',220,6,{two:1});
+wp('machado_colosso','Machado Colosso','marcial',2,8,'slashing',200,6,{two:1,ic:'🪓'});
+wp('malho_guerra','Malho de Guerra','marcial',2,8,'bludgeoning',200,6,{two:1,ic:'🔨'});
 // itens mágicos de raridade 1 (comuns, +1): toda arma tem a sua versão +1 (+1 de dano) e o escudo +1 (+1 de CA).
 // Só o Ladino Mascarado e o leilão negociam. O bônus mágico só vale com proficiência (arma predileta da classe).
 const MAGICOS=[];
@@ -2202,6 +2221,7 @@ function subirNivel(){
   if(S.classe==='mago'&&S.lvl===2)log('🆕 Tradição Arcana: Evocação.');
   popup(hero.x,hero.y-44,'NÍVEL '+S.lvl+'!','#ffd24d');faiscas(hero.x,hero.y,20,'#ffd24d');
   try{passeKey='';if(S.lvl<=20)log('🏆 <b>Passe de Batalha: nível '+S.lvl+'!</b> A recompensa do nível '+S.lvl+' já pode ser resgatada.')}catch(e){}
+  try{S.esc=S.esc||null;if(typeof escNovos==='function'&&escNovos())log('📖 Novas magias/habilidades disponíveis! Abra <b>Escolher magias e habilidades</b> para escolher as novas (o que já foi escolhido hoje não muda).')}catch(e){}
   log('⭐ <b>Nível '+S.lvl+'!</b> Clique em <b>🎲 Rolar dado de vida (d'+c.dv+')</b> na tela para ver quanto de PV você ganha.');
 }
 
@@ -2650,7 +2670,12 @@ for(const cl of['guerreiro','paladino']){ESCOLHAS[cl]={};for(let t=1;t<=5;t++)ES
 const ehMan=()=>S.classe==='guerreiro'||S.classe==='paladino';
 function escPickId(L){return S.esc&&S.esc.pick?S.esc.pick[L]:undefined}
 function escMagia(L){const l=(ESCOLHAS[S.classe]||{})[L];if(!l)return null;const id=escPickId(L);return l.find(x=>x.id===id)||(ehMan()?null:l[0])}
-const escBloqueado=()=>!!(S.esc&&S.esc.dia===diaHoje());
+// slots já vistos/confirmados (travam no dia da confirmação); slots novos (subiu de nível) ficam livres
+function escSeen(){const e=S.esc;if(!e)return {};if(!e.seen){e.seen={};for(const k in (e.pick||{}))e.seen[k]=true}return e.seen}
+const escTrava=L=>!!(S.esc&&S.esc.dia===diaHoje()&&escSeen()[L]);
+function escLivres(){return (typeof escSecoes==='function'?escSecoes():[]).filter(s=>!s.trav&&!escTrava(s.L))}
+const escBloqueado=()=>!!(S.esc&&S.esc.dia===diaHoje()&&escLivres().length===0);
+const escNovos=()=>!!(S.esc&&escLivres().some(s=>!escSeen()[s.L]));
 // ----- tempo das manobras e efeito dos buffs -----
 function manTick(dt){
   if(!S)return;S.mc=S.mc||{};for(const k in S.mc)S.mc[k]=Math.max(0,S.mc[k]-dt);
@@ -2682,18 +2707,19 @@ function escSecoes(){
   return out;
 }
 function escMostrar(){
-  const lock=escBloqueado();
-  let h='<div class="mut" style="font-size:12px;margin-bottom:8px">'+(lock?'🔒 Suas escolhas de hoje estão travadas. Você poderá trocá-las a partir de amanhã.':'Escolha o que vai usar hoje. Ao confirmar, a escolha fica <b>travada até o dia seguinte</b>.')+(ehMan()?' Sem escolha = nenhuma manobra naquela faixa (as manobras usam recarga, não gastam espaços).':'')+'</div>';
+  const lock=escBloqueado(),parc=!lock&&S.esc&&S.esc.dia===diaHoje()&&Object.keys(escSeen()).length>0;
+  let h='<div class="mut" style="font-size:12px;margin-bottom:8px">'+(lock?'🔒 Suas escolhas de hoje estão travadas. Você poderá trocá-las a partir de amanhã. Se não escolher de novo, seu personagem continua com a última escolha.':parc?'🔒 O que você já confirmou hoje fica travado. Só as <b>escolhas novas</b> (liberadas ao subir de nível) estão abertas.':'Escolha o que vai usar. Ao confirmar, a escolha fica <b>travada até o dia seguinte</b>. Se não escolher de novo, seu personagem continua com a última escolha.')+(ehMan()?' Sem escolha = nenhuma manobra naquela faixa (as manobras usam recarga, não gastam espaços).':'')+'</div>';
   for(const s of escSecoes()){
     if(s.trav){h+='<div class="sec">'+s.tit+'</div><div class="mut" style="font-size:12px;margin:2px 0 6px">🔒 '+s.trav+'</div>';continue}
-    h+='<div class="sec">'+s.tit+'</div><div class="escrow">';
+    const tr=escTrava(s.L),nv=S.esc&&!escSeen()[s.L];
+    h+='<div class="sec">'+s.tit+(tr?' 🔒':'')+(nv?' <span class="pill on">novo!</span>':'')+'</div><div class="escrow">';
     const cur=escTmp[s.L];
-    if(s.opc)h+='<button class="esccard'+(cur?'':' on')+'" data-l="'+s.L+'" data-id=""'+(lock?' disabled':'')+'><b>— Nenhuma —</b><small>Sem manobra nesta faixa.</small></button>';
-    for(const o of s.op)h+='<button class="esccard'+(cur===o.id?' on':'')+'" data-l="'+s.L+'" data-id="'+o.id+'"'+(lock?' disabled':'')+'><b>'+o.ic+' '+o.n+'</b><small>'+o.txt()+'</small></button>';
+    if(s.opc)h+='<button class="esccard'+(cur?'':' on')+'" data-l="'+s.L+'" data-id=""'+(tr?' disabled':'')+'><b>— Nenhuma —</b><small>Sem manobra nesta faixa.</small></button>';
+    for(const o of s.op)h+='<button class="esccard'+(cur===o.id?' on':'')+'" data-l="'+s.L+'" data-id="'+o.id+'"'+(tr?' disabled':'')+'><b>'+o.ic+' '+o.n+'</b><small>'+o.txt()+'</small></button>';
     h+='</div>';
   }
   $('escb').innerHTML=h;
-  $('escok').disabled=lock;$('escok').textContent=lock?'🔒 Travado até amanhã':'✔ Confirmar escolhas de hoje';
+  $('escok').disabled=lock;$('escok').textContent=lock?'🔒 Travado até amanhã':(parc?'✔ Confirmar as escolhas novas':'✔ Confirmar escolhas de hoje');
 }
 function escAbrir(){
   if(!S||(!ESCOLHAS[S.classe]))return;
@@ -2706,8 +2732,11 @@ document.addEventListener('click',e=>{
   if(t.closest('#escBtn')){escAbrir();return}
   if(t.closest('#escx')){$('esc').hidden=true;return}
   const cd=t.closest('.esccard');if(cd&&!cd.disabled&&escTmp){escTmp[+cd.dataset.l]=cd.dataset.id;escMostrar();return}
-  if(t.closest('#escok')&&!escBloqueado()&&escTmp){const pick={};for(const k in escTmp)if(escTmp[k])pick[k]=escTmp[k];S.esc={dia:diaHoje(),pick};
-    $('esc').hidden=true;log('📖 Escolhas de hoje confirmadas. Elas só poderão ser trocadas amanhã.');habKey='';salvar()}
+  if(t.closest('#escok')&&!escBloqueado()&&escTmp){
+    const hoje=diaHoje(),ant=S.esc||{pick:{}},mesmo=ant.dia===hoje,seen=mesmo?Object.assign({},escSeen()):{},pick=Object.assign({},ant.pick||{});
+    for(const s of escSecoes()){if(s.trav)continue;if(mesmo&&seen[s.L])continue;if(escTmp[s.L])pick[s.L]=escTmp[s.L];else delete pick[s.L];seen[s.L]=true}
+    S.esc={dia:hoje,pick,seen};
+    $('esc').hidden=true;log('📖 Escolhas confirmadas. O que foi escolhido hoje só poderá ser trocado amanhã; as novas, liberadas ao subir de nível, você ainda pode escolher.');habKey='';salvar()}
 });
 
 const BIOMAS={            // [chão A, chão B, detalhe, decoração, cor do ambiente]
@@ -2818,7 +2847,7 @@ const PAL={
 };
 
 const tom=(hex,f)=>{const n=parseInt(hex.slice(1),16),c=k=>Math.max(0,Math.min(255,Math.round(((n>>k)&255)*f)));return'#'+[16,8,0].map(k=>c(k).toString(16).padStart(2,'0')).join('')};
-const ARMCOR={acolchoada:'#c9b79a',couro:'#8a5a30',couro_batido:'#6b4426',pele:'#9a7a50',camisa_malha:'#a0a6ae',brunea:'#7a7f88',peitoral:'#b8c0cc',meia_placa:'#c9d0da',cota_aneis:'#8e939c',cota_malha:'#9aa2ad',cota_malha_mais1:'#a9d0ff',cota_talas:'#aeb5c1',placas:'#e4eaf3'};
+const ARMCOR={acolchoada:'#c9b79a',couro:'#8a5a30',couro_batido:'#6b4426',pele:'#9a7a50',camisa_malha:'#a0a6ae',brunea:'#7a7f88',peitoral:'#b8c0cc',meia_placa:'#c9d0da',cota_aneis:'#8e939c',cota_malha:'#9aa2ad',cota_malha_mais1:'#a9d0ff',cota_talas:'#aeb5c1',placas:'#e4eaf3',couro_cravejado:'#7a5030',couro_sombrio:'#3d3550',escamas:'#8fa08f',couraca_reforcada:'#b0a27a',cota_reforcada:'#7f93ad',placas_reforcadas:'#f0d98a'};
 const CABELO={guerreiro:'#5a3d24',paladino:'#d9b45a',clerigo:'#6b4a2b',mago:'#9aa0ad'};
 function desenhaArma(id,mag,c){
   const A=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},aco='#dfe6ee',br='#fff',ouro='#c9a227',cab='#5b3a1e',mad='#7a5a34',fe='#9aa0aa';
@@ -2836,6 +2865,17 @@ function desenhaArma(id,mag,c){
     case'greatsword':A(-3,-30,6,30,aco);A(-1,-30,2,28,br);A(-7,-1,14,3,ouro);A(-1,2,2,8,cab);alt=30;break;
     case'greataxe':A(-1,-26,3,38,cab);A(-1,-29,13,14,fe);A(-1,-29,13,3,aco);A(-9,-25,9,8,fe);alt=28;break;
     case'maul':A(-1,-18,3,32,cab);A(-8,-27,16,12,'#8a8f98');A(-8,-27,16,3,'#bfc4cf');alt=24;break;
+    case'adaga_serrilhada':A(-1,-13,2,13,aco);A(1,-11,1,2,aco);A(1,-7,1,2,aco);A(-3,-1,6,2,ouro);A(-1,1,2,4,cab);alt=13;break;
+    case'cajado_ferro':A(-1,-26,2,34,mad);A(-3,-30,6,7,fe);A(-3,-30,6,2,aco);alt=30;break;
+    case'clava_ferro':A(-1,-14,2,22,cab);A(-3,-22,6,10,fe);A(-3,-22,6,2,aco);alt=22;break;
+    case'lanca_guerra':A(-1,-32,2,42,mad);A(-3,-40,6,9,aco);A(-1,-42,2,3,br);A(-4,-31,8,2,ouro);alt=40;break;
+    case'sabre':A(-1.5,-24,3,24,aco);A(-.5,-24,1,22,br);A(-5,-1,10,2,ouro);A(-5,-1,2,6,ouro);A(-1,2,2,5,cab);alt=24;break;
+    case'espada_bastarda':A(-2,-26,4,26,aco);A(-.5,-26,1,24,br);A(-6,-1,12,3,ouro);A(-1,2,2,8,cab);alt=26;break;
+    case'machado_orc':A(-1,-24,2,34,cab);A(-1,-25,12,12,'#7d8590');A(-1,-25,12,2,aco);A(-1,-14,5,3,'#7d8590');alt=24;break;
+    case'martelo_batalha':A(-1,-22,2,32,cab);A(-7,-27,14,9,'#8a8f98');A(-7,-27,14,2,'#bfc4cf');A(-9,-25,2,5,'#bfc4cf');alt=24;break;
+    case'montante':A(-4,-36,8,36,aco);A(-1,-36,2,34,br);A(-9,-1,18,3,ouro);A(-1,2,2,9,cab);alt=36;break;
+    case'machado_colosso':A(-1,-30,3,42,cab);A(-1,-33,16,18,fe);A(-1,-33,16,3,aco);A(-11,-29,10,10,fe);alt=32;break;
+    case'malho_guerra':A(-1,-20,3,34,cab);A(-10,-31,20,15,'#7d8590');A(-10,-31,20,3,'#bfc4cf');A(-10,-19,20,2,'#5a5f68');alt=28;break;
     case'espada_mais1':case'longsword':default:
       if(!id)return;A(-1.5,-21,3,21,aco);A(-.5,-21,1,19,br);A(-4,-1,8,3,ouro);A(-1,2,2,6,cab);
   }
@@ -7414,6 +7454,10 @@ setInterval(()=>{if(!S)return;pfGaranta();pfSubscrever();pfDmLigar();const b=$('
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v79',data:'10/12/2026',titulo:'Novas magias ao subir de nível e armas/armaduras reforçadas',itens:[
+  {ic:'📖',t:'Escolher magias e habilidades reabre ao subir de nível',antes:'Depois de confirmar as escolhas, tudo ficava travado até o dia seguinte, mesmo que você subisse de nível e liberasse magias novas.',agora:'Ao subir de nível, o botão <b>Escolher magias e habilidades</b> fica destacado e abre <b>só o que é novo</b> (magias de nível novo, manobras da nova faixa). O que você já confirmou no dia continua travado até amanhã. Se no dia seguinte você não escolher de novo, o personagem continua com a <b>última escolha</b>, não importa o dia em que foi feita.'},
+  {ic:'⚔️',t:'11 armas comuns mais fortes',antes:'As armas comuns paravam em Espada Grande, Machado Grande e Malho.',agora:'Novas na loja do Armeiro (nv 3 a 6): Adaga Serrilhada, Cajado de Carvalho Ferrado, Clava de Ferro, Lança de Guerra, Sabre, Espada Bastarda, Machado Orc, Martelo de Batalha, Montante, Machado Colosso e Malho de Guerra. Cada classe já tem proficiência nas que combinam com ela.'},
+  {ic:'🛡️',t:'6 armaduras comuns mais fortes',antes:'A melhor armadura comum era a de Placas (CA 18).',agora:'Novas: Couro Cravejado (13), Couro das Sombras (14), Cota de Escamas (15), Couraça Reforçada (16), Cota de Malha Reforçada (17) e Placas Reforçadas (19).'}]},
  {id:'v78',data:'10/12/2026',titulo:'PV do nível só depois do dado e Passe de Batalha por nível',itens:[
   {ic:'❤️',t:'PV só aumenta depois de rolar o dado',antes:'Ao subir de nível, o PV máximo já aumentava sozinho (o modificador de CON entrava na hora), antes de você rolar o dado.',agora:'Ao subir de nível o PV não muda. Só depois de <b>rolar o dado de vida</b> é somado <b>resultado do dado + modificador de CON</b> (mínimo 1). Níveis ainda não rolados não dão PV nenhum. Vale também para o bônus de PV do Anão.'},
   {ic:'🏆',t:'Passe de Batalha sobe com o nível do personagem',antes:'O nível do passe dependia só dos PP (Pontos de Passe) que você acumulava.',agora:'O nível N do passe libera a recompensa N assim que seu personagem chega ao <b>nível N</b>: no nível 1 você já pode pegar a primeira, no nível 2 a segunda, e assim por diante. Como o personagem para no nível 20, os níveis 21 a 30 do passe vêm dos PP.'}]},
@@ -7758,7 +7802,8 @@ $('attrs').onclick=e=>{
 function habRender(){
   const c=cls(),tot=slotsTot(),k=JSON.stringify([S.sl,S.rec,S.lvl,S.estilo,S.buf.sg,S.buf.sw,S.buf.armArc,S.esc]);
   if(k===habKey)return;habKey=k;
-  let h='<button id="escBtn" style="width:100%;margin:0 0 6px">📖 Escolher magias e habilidades</button>';
+  const nv=typeof escNovos==='function'&&escNovos();
+  let h='<button id="escBtn" style="width:100%;margin:0 0 6px'+(nv?';border-color:#f5c842;box-shadow:0 0 8px #f5c84288':'')+'">📖 Escolher magias e habilidades'+(nv?' ✨ novas!':'')+'</button>';
   {const pk=[],sec=escSecoes();for(const s of sec){if(s.trav)continue;const m=escMagia(s.L);if(m)pk.push(m.ic+' '+m.n)}
    h+='<div class="sec">'+(ehMan()?'Manobras':'Magias preparadas')+(escBloqueado()?' 🔒':'')+'</div>'+(pk.length?pk.map(x=>'<span class="pill">'+x+'</span>').join(''):'<span class="mut" style="font-size:12px">nenhuma escolhida</span>')}
   if(tot.length)h+='<div class="sec">Espaços de magia</div>'+tot.map((n,i)=>'<span class="pill">'+ORD[i]+': <b>'+(S.sl[i]||0)+'</b>/'+n+'</span>').join('');
