@@ -4555,7 +4555,7 @@ function nvBar(){
   const b=$a('nvbar');if(!b)return;b.hidden=!(NV.on&&NV.ses);
   const m=$a('nvmail');if(m)m.textContent=(NV.ses&&NV.ses.user&&NV.ses.user.email)||'';
 }
-function nvStatus(k){const e=$a('nvst');if(!e)return;e.textContent=({salvando:'☁️ salvando…',ok:'☁️ salvo',erro:'⚠️ sem conexão, tentando de novo'})[k]||'☁️';e.title=k==='ok'?'Progresso salvo na nuvem':''}
+function nvStatus(k){const e=$a('nvst');if(!e)return;e.textContent=({salvando:'☁️ salvando…',ok:'☁️ salvo',erro:'⚠️ sem conexão, tentando de novo',recusado:'⚠️ salvamento recusado'})[k]||'☁️';e.title=k==='ok'?'Progresso salvo na nuvem':(k==='recusado'?'O servidor não aceitou este salvamento (progresso incompatível com o tempo jogado)':'')}
 // ----- salvamento -----
 const NV_INTERVALO=20000;
 function nvAgendar(){
@@ -4569,8 +4569,12 @@ async function nvSalvar(){
   const corpo=JSON.stringify(S);if(corpo===NV.sig)return;
   NV.salvando=true;NV.sujo=false;nvStatus('salvando');
   try{
-    await nvRpc('salvar_personagem',null,'{"p_estado":'+corpo+'}');
-    NV.sig=corpo;NV.ult=Date.now();nvStatus('ok');
+    const rs=await nvRpc('salvar_personagem',null,'{"p_estado":'+corpo+'}');
+    NV.ult=Date.now();
+    if(typeof rs==='string'&&rs.indexOf('recusado')===0){ // v90: o servidor conferiu o progresso e não aceitou
+      nvStatus('recusado');
+      if(!NV.avisou){NV.avisou=1;try{log('⚠️ O servidor não aceitou o último salvamento: o progresso não bate com o tempo jogado. Se você jogou normalmente, recarregue a página e avise o suporte.')}catch(e){}}
+    }else{NV.sig=corpo;NV.avisou=0;nvStatus('ok')}
   }catch(e){
     if(e&&e.code==='sem_sessao'){NV.on=false;nvBar();nvAuthAbrir('entrar','Sua sessão expirou. Entre de novo; o jogo continua do ponto em que parou.',false)}
     else nvStatus('erro');
@@ -6817,6 +6821,11 @@ setInterval(()=>{if(!S)return;pfGaranta();pfSubscrever();pfDmLigar();const b=$('
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v90',data:'11/12/2026',titulo:'Salvamento mais seguro (versão do site)',itens:[
+  {ic:'🛡️',t:'O servidor confere o progresso',antes:'O servidor aceitava qualquer nível, XP ou ouro enviado pelo navegador.',agora:'Agora ele confere se o <b>nível bate com o XP</b> e se o ganho de XP e ouro é compatível com o <b>tempo jogado</b>. Saves impossíveis são recusados e o jogador suspeito some do ranking.'},
+  {ic:'💾',t:'Cópias de segurança do personagem',antes:'Se algo desse errado, não havia como voltar o personagem.',agora:'O servidor guarda cópias automáticas do seu personagem (a cada 3 horas nas últimas 36 h e 1 por dia nos últimos 7 dias), para restaurar em caso de erro.'},
+  {ic:'⚠️',t:'Aviso de salvamento recusado',antes:'',agora:'Se o servidor não aceitar um salvamento, aparece o aviso “salvamento recusado” e uma mensagem no diário.'}
+ ]},
  {id:'v89',data:'11/12/2026',titulo:'Masmorras 35 e 40: só para quem tem equipamento forte',itens:[
   {ic:'⚠️',t:'Santuário do Solar Caído (35), Covil do Dragão Ancestral (40) e Trono do Dragão Dourado (40, grupo)',antes:'Dava para vencer com equipamento comum.',agora:'Agora são <b>dificuldade extrema</b>: sem armas e equipamentos mágicos de <b>bônus +5</b> ou mais, é praticamente impossível vencer. Um aviso aparece na descrição da masmorra. Esses itens ainda serão adicionados ao jogo.'}
  ]},
