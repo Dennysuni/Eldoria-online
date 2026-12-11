@@ -636,7 +636,9 @@ const prof=L=>2+Math.floor((L-1)/4);
 const AT=['FOR','DES','CON','INT','SAB','CAR'];
 const ATN={FOR:'Força',DES:'Destreza',CON:'Constituição',INT:'Inteligência',SAB:'Sabedoria',CAR:'Carisma'};
 // XP necessária para cada nível (Livro do Jogador, p. 15)
-const MAXLVL=20;      // nível máximo (será 50)
+// Dádivas Épicas (níveis 21+): constantes de equilíbrio. dano = +% por nível acima de 20 (danoG: por classe); monHp/monDano = reforço cumulativo dos monstros a cada caça a partir da 11ª
+const EPIC=Object.assign({hpDado:1,hpFixo:7,caCada:4,dano:.05,danoG:{mago:.35,clerigo:.3},hpG:{mago:32,clerigo:28},atrCada:4,monHp:.14,monDano:.07},(typeof window!=='undefined'&&window.__EPIC)||{});
+const MAXLVL=40;      // nível máximo atual (plano: 60). Tudo que depende de nível acima de 20 vive em epico.js
 const XPT=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000,
   // níveis 21 a 50 (extensão própria, mesma lógica do livro: o degrau cresce aos poucos; +10 mil a cada 2 níveis)
   405000,455000,515000,575000,645000,715000,795000,875000,965000,1055000,1155000,1255000,1365000,1475000,1595000,1715000,1845000,1975000,2115000,2255000,2405000,2555000,2715000,2875000,3045000,3215000,3395000,3575000,3765000,3955000];
@@ -796,1318 +798,19 @@ const POCOES=[
  {id:'cura',n:'Poção de Cura',q:2,b:2,med:7,nv:1,preco:50,cor:'#e0384a'},
  {id:'maior',n:'Poção de Cura Maior',q:4,b:4,med:14,nv:3,preco:150,cor:'#e8892f'},
  {id:'superior',n:'Poção de Cura Superior',q:8,b:8,med:28,nv:5,preco:450,cor:'#9b59d0'},
- {id:'suprema',n:'Poção de Cura Suprema',q:10,b:20,med:40,nv:9,preco:1350,cor:'#e0b020'}
+ {id:'suprema',n:'Poção de Cura Suprema',q:10,b:20,med:40,nv:9,preco:1350,cor:'#e0b020'},
+ // níveis 20+ (v84)
+ {id:'lendaria',n:'Poção de Cura Lendária',q:20,b:60,med:110,nv:20,preco:2500,cor:'#ff6a3d'},
+ {id:'divina',n:'Poção de Cura Divina',q:30,b:120,med:195,nv:28,preco:7000,cor:'#4dd0e1'},
+ {id:'celestial',n:'Poção de Cura Celestial',q:40,b:200,med:300,nv:36,preco:18000,cor:'#fff4a8'}
 ];
+const nPocoes=()=>POCOES.reduce((t,p)=>t+((S&&S.inv&&S.inv[p.id])||0),0);
 const RAR={comum:{n:'Comum',cor:'#9aa0a6',ch:1},incomum:{n:'Incomum',cor:'#3fae5a',ch:.12}};
 // tesouro individual (aproximação das médias da tabela do Guia do Mestre, por faixa de ND)
 const ouroMedio=cr=>(cr<=4?5:cr<=10?77:cr<=16?500:3000)*OURO_K;
 
 // ----- Monstros (SRD 5.1) e hunts -----
-const MON={
- "kobold": {
-  "id": "kobold",
-  "n": "Kobold",
-  "tipo": "goblin2",
-  "cor": "#b5562b",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Escama de Kobold",
-    "🦎"
-   ],
-   [
-    "Adaga Gasta",
-    "🗡️"
-   ]
-  ],
-  "cr": 0.125,
-  "xp": 25,
-  "ca": 12,
-  "hp": 5,
-  "hd": "2d6",
-  "tc": "humanoid",
-  "ataques": null,
-  "alt": [
-   {
-    "n": "Dagger",
-    "b": 4,
-    "d": [
-     {
-      "q": 1,
-      "f": 4,
-      "m": 2,
-      "t": "piercing"
-     }
-    ]
-   }
-  ],
-  "breath": null,
-  "regen": 0,
-  "imun": [],
-  "res": [],
-  "vul": [],
-  "sv": {
-   "FOR": -2,
-   "DES": 2,
-   "CON": -1,
-   "INT": -1,
-   "SAB": -2,
-   "CAR": -1
-  }
- },
- "giant-rat": {
-  "id": "giant-rat",
-  "n": "Rato Gigante",
-  "tipo": "rato",
-  "cor": "#6f5d4c",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Rabo de Rato",
-    "🐀"
-   ],
-   [
-    "Dente de Rato",
-    "🦷"
-   ]
-  ],
-  "cr": 0.125,
-  "xp": 25,
-  "ca": 12,
-  "hp": 7,
-  "hd": "2d6",
-  "tc": "beast",
-  "ataques": null,
-  "alt": [
-   {
-    "n": "Bite",
-    "b": 4,
-    "d": [
-     {
-      "q": 1,
-      "f": 4,
-      "m": 2,
-      "t": "piercing"
-     }
-    ]
-   }
-  ],
-  "breath": null,
-  "regen": 0,
-  "imun": [],
-  "res": [],
-  "vul": [],
-  "sv": {
-   "FOR": -2,
-   "DES": 2,
-   "CON": 0,
-   "INT": -4,
-   "SAB": 0,
-   "CAR": -3
-  }
- },
- "skeleton": {
-  "id": "skeleton",
-  "n": "Esqueleto",
-  "tipo": "esqueleto",
-  "cor": "#e6e2d3",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Osso Antigo",
-    "🦴"
-   ],
-   [
-    "Crânio Rachado",
-    "💀"
-   ]
-  ],
-  "cr": 0.25,
-  "xp": 50,
-  "ca": 13,
-  "hp": 13,
-  "hd": "2d8",
-  "tc": "undead",
-  "ataques": null,
-  "alt": [
-   {
-    "n": "Shortsword",
-    "b": 4,
-    "d": [
-     {
-      "q": 1,
-      "f": 6,
-      "m": 2,
-      "t": "piercing"
-     }
-    ]
-   }
-  ],
-  "breath": null,
-  "regen": 0,
-  "imun": [
-   "poison"
-  ],
-  "res": [],
-  "vul": [
-   "bludgeoning"
-  ],
-  "sv": {
-   "FOR": 0,
-   "DES": 2,
-   "CON": 2,
-   "INT": -2,
-   "SAB": -1,
-   "CAR": -3
-  }
- },
- "ghoul": {
-  "id": "ghoul",
-  "n": "Carniçal",
-  "tipo": "morto",
-  "cor": "#8fa07c",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Garra de Carniçal",
-    "🦴"
-   ],
-   [
-    "Dente Podre",
-    "🦷"
-   ]
-  ],
-  "cr": 1,
-  "xp": 200,
-  "ca": 12,
-  "hp": 22,
-  "hd": "5d8",
-  "tc": "undead",
-  "ataques": null,
-  "alt": [
-   {
-    "n": "Bite",
-    "b": 2,
-    "d": [
-     {
-      "q": 2,
-      "f": 6,
-      "m": 2,
-      "t": "piercing"
-     }
-    ]
-   },
-   {
-    "n": "Claws",
-    "b": 4,
-    "d": [
-     {
-      "q": 2,
-      "f": 4,
-      "m": 2,
-      "t": "slashing"
-     }
-    ]
-   }
-  ],
-  "breath": null,
-  "regen": 0,
-  "imun": [
-   "poison"
-  ],
-  "res": [],
-  "vul": [],
-  "sv": {
-   "FOR": 1,
-   "DES": 2,
-   "CON": 0,
-   "INT": -2,
-   "SAB": 0,
-   "CAR": -2
-  }
- },
- "dire-wolf": {
-  "id": "dire-wolf",
-  "n": "Lobo Atroz",
-  "tipo": "lobo2",
-  "cor": "#5d5a63",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Pele de Lobo Atroz",
-    "🐺"
-   ],
-   [
-    "Presa de Lobo Atroz",
-    "🦷"
-   ]
-  ],
-  "cr": 1,
-  "xp": 200,
-  "ca": 14,
-  "hp": 37,
-  "hd": "5d10",
-  "tc": "beast",
-  "ataques": null,
-  "alt": [
-   {
-    "n": "Bite",
-    "b": 5,
-    "d": [
-     {
-      "q": 2,
-      "f": 6,
-      "m": 3,
-      "t": "piercing"
-     }
-    ]
-   }
-  ],
-  "breath": null,
-  "regen": 0,
-  "imun": [],
-  "res": [],
-  "vul": [],
-  "sv": {
-   "FOR": 3,
-   "DES": 2,
-   "CON": 2,
-   "INT": -4,
-   "SAB": 1,
-   "CAR": -2
-  }
- },
- "giant-boar": {
-  "id": "giant-boar",
-  "n": "Javali Gigante",
-  "tipo": "javali",
-  "cor": "#7a4a2a",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Couro de Javali",
-    "🟤"
-   ],
-   [
-    "Presa de Javali",
-    "🦷"
-   ]
-  ],
-  "cr": 2,
-  "xp": 450,
-  "ca": 12,
-  "hp": 42,
-  "hd": "5d10",
-  "tc": "beast",
-  "ataques": null,
-  "alt": [
-   {
-    "n": "Tusk",
-    "b": 5,
-    "d": [
-     {
-      "q": 2,
-      "f": 6,
-      "m": 3,
-      "t": "slashing"
-     }
-    ]
-   }
-  ],
-  "breath": null,
-  "regen": 0,
-  "imun": [],
-  "res": [],
-  "vul": [],
-  "sv": {
-   "FOR": 3,
-   "DES": 0,
-   "CON": 3,
-   "INT": -4,
-   "SAB": -2,
-   "CAR": -3
-  }
- },
- "green-hag": {
-  "id": "green-hag",
-  "n": "Bruxa Verde",
-  "tipo": "bruxa",
-  "cor": "#5a8a50",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Cabelo de Bruxa",
-    "🧙"
-   ],
-   [
-    "Olho de Bruxa",
-    "👁"
-   ]
-  ],
-  "cr": 3,
-  "xp": 700,
-  "ca": 17,
-  "hp": 82,
-  "hd": "11d8",
-  "tc": "fey",
-  "ataques": null,
-  "alt": [
-   {
-    "n": "Claws",
-    "b": 6,
-    "d": [
-     {
-      "q": 2,
-      "f": 8,
-      "m": 4,
-      "t": "slashing"
-     }
-    ]
-   }
-  ],
-  "breath": null,
-  "regen": 0,
-  "imun": [],
-  "res": [],
-  "vul": [],
-  "sv": {
-   "FOR": 4,
-   "DES": 1,
-   "CON": 3,
-   "INT": 1,
-   "SAB": 2,
-   "CAR": 2
-  }
- },
- "mummy": {
-  "id": "mummy",
-  "n": "Múmia",
-  "tipo": "morto",
-  "cor": "#cbb98a",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Atadura Antiga",
-    "🩹"
-   ],
-   [
-    "Escaravelho Dourado",
-    "🪲"
-   ]
-  ],
-  "cr": 3,
-  "xp": 700,
-  "ca": 11,
-  "hp": 58,
-  "hd": "9d8",
-  "tc": "undead",
-  "ataques": [
-   {
-    "n": "Rotting Fist",
-    "b": 5,
-    "d": [
-     {
-      "q": 2,
-      "f": 6,
-      "m": 3,
-      "t": "bludgeoning"
-     },
-     {
-      "q": 3,
-      "f": 6,
-      "m": 0,
-      "t": "necrotic"
-     }
-    ]
-   }
-  ],
-  "alt": null,
-  "breath": null,
-  "regen": 0,
-  "imun": [
-   "necrotic",
-   "poison"
-  ],
-  "res": [],
-  "vul": [
-   "fire"
-  ],
-  "sv": {
-   "FOR": 3,
-   "DES": -1,
-   "CON": 2,
-   "INT": -2,
-   "SAB": 2,
-   "CAR": 1
-  }
- },
- "manticore": {
-  "id": "manticore",
-  "n": "Mantícora",
-  "tipo": "manticora",
-  "cor": "#b8743a",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Pelo de Mantícora",
-    "🦁"
-   ],
-   [
-    "Espinho de Mantícora",
-    "📌"
-   ]
-  ],
-  "cr": 3,
-  "xp": 700,
-  "ca": 14,
-  "hp": 68,
-  "hd": "8d10",
-  "tc": "monstrosity",
-  "ataques": [
-   {
-    "n": "Bite",
-    "b": 5,
-    "d": [
-     {
-      "q": 1,
-      "f": 8,
-      "m": 3,
-      "t": "piercing"
-     }
-    ]
-   },
-   {
-    "n": "Claw",
-    "b": 5,
-    "d": [
-     {
-      "q": 1,
-      "f": 6,
-      "m": 3,
-      "t": "slashing"
-     }
-    ]
-   },
-   {
-    "n": "Claw",
-    "b": 5,
-    "d": [
-     {
-      "q": 1,
-      "f": 6,
-      "m": 3,
-      "t": "slashing"
-     }
-    ]
-   }
-  ],
-  "alt": null,
-  "breath": null,
-  "regen": 0,
-  "imun": [],
-  "res": [],
-  "vul": [],
-  "sv": {
-   "FOR": 3,
-   "DES": 3,
-   "CON": 3,
-   "INT": -2,
-   "SAB": 1,
-   "CAR": -1
-  }
- },
- "minotaur": {
-  "id": "minotaur",
-  "n": "Minotauro",
-  "tipo": "minotauro",
-  "cor": "#7a4a32",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Chifre de Minotauro",
-    "🐂"
-   ],
-   [
-    "Machado Rúnico",
-    "🪓"
-   ]
-  ],
-  "cr": 3,
-  "xp": 700,
-  "ca": 14,
-  "hp": 76,
-  "hd": "9d10",
-  "tc": "monstrosity",
-  "ataques": null,
-  "alt": [
-   {
-    "n": "Greataxe",
-    "b": 6,
-    "d": [
-     {
-      "q": 2,
-      "f": 12,
-      "m": 4,
-      "t": "slashing"
-     }
-    ]
-   },
-   {
-    "n": "Gore",
-    "b": 6,
-    "d": [
-     {
-      "q": 2,
-      "f": 8,
-      "m": 4,
-      "t": "piercing"
-     }
-    ]
-   }
-  ],
-  "breath": null,
-  "regen": 0,
-  "imun": [],
-  "res": [],
-  "vul": [],
-  "sv": {
-   "FOR": 4,
-   "DES": 0,
-   "CON": 3,
-   "INT": -2,
-   "SAB": 3,
-   "CAR": -1
-  }
- },
- "ettin": {
-  "id": "ettin",
-  "n": "Ettin",
-  "tipo": "ettin",
-  "cor": "#c4966a",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Corrente Rústica",
-    "⛓️"
-   ],
-   [
-    "Couro de Ettin",
-    "🟤"
-   ]
-  ],
-  "cr": 4,
-  "xp": 1100,
-  "ca": 12,
-  "hp": 85,
-  "hd": "10d10",
-  "tc": "giant",
-  "ataques": [
-   {
-    "n": "Battleaxe",
-    "b": 7,
-    "d": [
-     {
-      "q": 2,
-      "f": 8,
-      "m": 5,
-      "t": "slashing"
-     }
-    ]
-   },
-   {
-    "n": "Morningstar",
-    "b": 7,
-    "d": [
-     {
-      "q": 2,
-      "f": 8,
-      "m": 5,
-      "t": "piercing"
-     }
-    ]
-   }
-  ],
-  "alt": null,
-  "breath": null,
-  "regen": 0,
-  "imun": [],
-  "res": [],
-  "vul": [],
-  "sv": {
-   "FOR": 5,
-   "DES": -1,
-   "CON": 3,
-   "INT": -2,
-   "SAB": 0,
-   "CAR": -1
-  }
- },
- "chuul": {
-  "id": "chuul",
-  "n": "Chuul",
-  "tipo": "chuul",
-  "cor": "#3f6f7f",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Casca de Chuul",
-    "🦞"
-   ],
-   [
-    "Pinça de Chuul",
-    "🦀"
-   ]
-  ],
-  "cr": 4,
-  "xp": 1100,
-  "ca": 16,
-  "hp": 93,
-  "hd": "11d10",
-  "tc": "aberration",
-  "ataques": [
-   {
-    "n": "Pincer",
-    "b": 6,
-    "d": [
-     {
-      "q": 2,
-      "f": 6,
-      "m": 4,
-      "t": "bludgeoning"
-     }
-    ]
-   },
-   {
-    "n": "Pincer",
-    "b": 6,
-    "d": [
-     {
-      "q": 2,
-      "f": 6,
-      "m": 4,
-      "t": "bludgeoning"
-     }
-    ]
-   }
-  ],
-  "alt": null,
-  "breath": null,
-  "regen": 0,
-  "imun": [
-   "poison"
-  ],
-  "res": [],
-  "vul": [],
-  "sv": {
-   "FOR": 4,
-   "DES": 0,
-   "CON": 3,
-   "INT": -3,
-   "SAB": 0,
-   "CAR": -3
-  }
- },
- "troll": {
-  "id": "troll",
-  "n": "Troll",
-  "tipo": "ogro",
-  "cor": "#5f8a4a",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Pele de Troll",
-    "🟢"
-   ],
-   [
-    "Sangue de Troll",
-    "🩸"
-   ]
-  ],
-  "cr": 5,
-  "xp": 1800,
-  "ca": 15,
-  "hp": 84,
-  "hd": "8d10",
-  "tc": "giant",
-  "ataques": [
-   {
-    "n": "Bite",
-    "b": 7,
-    "d": [
-     {
-      "q": 1,
-      "f": 6,
-      "m": 4,
-      "t": "piercing"
-     }
-    ]
-   },
-   {
-    "n": "Claw",
-    "b": 7,
-    "d": [
-     {
-      "q": 2,
-      "f": 6,
-      "m": 4,
-      "t": "slashing"
-     }
-    ]
-   },
-   {
-    "n": "Claw",
-    "b": 7,
-    "d": [
-     {
-      "q": 2,
-      "f": 6,
-      "m": 4,
-      "t": "slashing"
-     }
-    ]
-   }
-  ],
-  "alt": null,
-  "breath": null,
-  "regen": 10,
-  "imun": [],
-  "res": [],
-  "vul": [],
-  "sv": {
-   "FOR": 4,
-   "DES": 1,
-   "CON": 5,
-   "INT": -2,
-   "SAB": -1,
-   "CAR": -2
-  }
- },
- "mammoth": {
-  "id": "mammoth",
-  "n": "Mamute",
-  "tipo": "mamute",
-  "cor": "#8a6a4a",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Lã de Mamute",
-    "🧶"
-   ],
-   [
-    "Presa de Mamute",
-    "🦣"
-   ]
-  ],
-  "cr": 6,
-  "xp": 2300,
-  "ca": 13,
-  "hp": 126,
-  "hd": "11d12",
-  "tc": "beast",
-  "ataques": null,
-  "alt": [
-   {
-    "n": "Gore",
-    "b": 10,
-    "d": [
-     {
-      "q": 4,
-      "f": 8,
-      "m": 7,
-      "t": "piercing"
-     }
-    ]
-   }
-  ],
-  "breath": null,
-  "regen": 0,
-  "imun": [],
-  "res": [],
-  "vul": [],
-  "sv": {
-   "FOR": 7,
-   "DES": -1,
-   "CON": 5,
-   "INT": -4,
-   "SAB": 0,
-   "CAR": -2
-  }
- },
- "stone-giant": {
-  "id": "stone-giant",
-  "n": "Gigante da Pedra",
-  "tipo": "ogro",
-  "cor": "#9a9288",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Pedra Talhada",
-    "🪨"
-   ],
-   [
-    "Clava de Pedra",
-    "🪵"
-   ]
-  ],
-  "cr": 7,
-  "xp": 2900,
-  "ca": 17,
-  "hp": 126,
-  "hd": "11d12",
-  "tc": "giant",
-  "ataques": [
-   {
-    "n": "Greatclub",
-    "b": 9,
-    "d": [
-     {
-      "q": 3,
-      "f": 8,
-      "m": 6,
-      "t": "bludgeoning"
-     }
-    ]
-   },
-   {
-    "n": "Greatclub",
-    "b": 9,
-    "d": [
-     {
-      "q": 3,
-      "f": 8,
-      "m": 6,
-      "t": "bludgeoning"
-     }
-    ]
-   }
-  ],
-  "alt": null,
-  "breath": null,
-  "regen": 0,
-  "imun": [],
-  "res": [],
-  "vul": [],
-  "sv": {
-   "FOR": 6,
-   "DES": 5,
-   "CON": 8,
-   "INT": 0,
-   "SAB": 4,
-   "CAR": -1
-  }
- },
- "young-bronze-dragon": {
-  "id": "young-bronze-dragon",
-  "n": "Dragão de Bronze Jovem",
-  "tipo": "dragao",
-  "cor": "#b0793a",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Escama de Bronze",
-    "🐉"
-   ],
-   [
-    "Presa de Dragão",
-    "🦷"
-   ]
-  ],
-  "cr": 8,
-  "xp": 3900,
-  "ca": 18,
-  "hp": 142,
-  "hd": "15d10",
-  "tc": "dragon",
-  "ataques": [
-   {
-    "n": "Bite",
-    "b": 8,
-    "d": [
-     {
-      "q": 2,
-      "f": 10,
-      "m": 5,
-      "t": "piercing"
-     }
-    ]
-   },
-   {
-    "n": "Claw",
-    "b": 8,
-    "d": [
-     {
-      "q": 2,
-      "f": 6,
-      "m": 5,
-      "t": "slashing"
-     }
-    ]
-   },
-   {
-    "n": "Claw",
-    "b": 8,
-    "d": [
-     {
-      "q": 2,
-      "f": 6,
-      "m": 5,
-      "t": "slashing"
-     }
-    ]
-   }
-  ],
-  "alt": null,
-  "breath": {
-   "n": "Sopro Elétrico",
-   "d": {
-    "q": 10,
-    "f": 10,
-    "m": 0,
-    "t": "lightning"
-   },
-   "dc": 15,
-   "save": "DES"
-  },
-  "regen": 0,
-  "imun": [
-   "lightning"
-  ],
-  "res": [],
-  "vul": [],
-  "sv": {
-   "FOR": 5,
-   "DES": 3,
-   "CON": 7,
-   "INT": 2,
-   "SAB": 4,
-   "CAR": 6
-  }
- },
- "fire-giant": {
-  "id": "fire-giant",
-  "n": "Gigante do Fogo",
-  "tipo": "ogro",
-  "cor": "#c4552b",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Carvão Ardente",
-    "🔥"
-   ],
-   [
-    "Martelo Derretido",
-    "🔨"
-   ]
-  ],
-  "cr": 9,
-  "xp": 5000,
-  "ca": 18,
-  "hp": 162,
-  "hd": "13d12",
-  "tc": "giant",
-  "ataques": [
-   {
-    "n": "Greatsword",
-    "b": 11,
-    "d": [
-     {
-      "q": 6,
-      "f": 6,
-      "m": 7,
-      "t": "slashing"
-     }
-    ]
-   },
-   {
-    "n": "Greatsword",
-    "b": 11,
-    "d": [
-     {
-      "q": 6,
-      "f": 6,
-      "m": 7,
-      "t": "slashing"
-     }
-    ]
-   }
-  ],
-  "alt": null,
-  "breath": null,
-  "regen": 0,
-  "imun": [
-   "fire"
-  ],
-  "res": [],
-  "vul": [],
-  "sv": {
-   "FOR": 7,
-   "DES": 3,
-   "CON": 10,
-   "INT": 0,
-   "SAB": 2,
-   "CAR": 5
-  }
- },
- "young-red-dragon": {
-  "id": "young-red-dragon",
-  "n": "Dragão Vermelho Jovem",
-  "tipo": "dragao",
-  "cor": "#c0392b",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Escama Rubra",
-    "🔴"
-   ],
-   [
-    "Coração de Dragão",
-    "❤️"
-   ]
-  ],
-  "cr": 10,
-  "xp": 5900,
-  "ca": 18,
-  "hp": 178,
-  "hd": "17d10",
-  "tc": "dragon",
-  "ataques": [
-   {
-    "n": "Bite",
-    "b": 10,
-    "d": [
-     {
-      "q": 2,
-      "f": 10,
-      "m": 6,
-      "t": "piercing"
-     },
-     {
-      "q": 1,
-      "f": 6,
-      "m": 0,
-      "t": "fire"
-     }
-    ]
-   },
-   {
-    "n": "Claw",
-    "b": 10,
-    "d": [
-     {
-      "q": 2,
-      "f": 6,
-      "m": 6,
-      "t": "slashing"
-     }
-    ]
-   },
-   {
-    "n": "Claw",
-    "b": 10,
-    "d": [
-     {
-      "q": 2,
-      "f": 6,
-      "m": 6,
-      "t": "slashing"
-     }
-    ]
-   }
-  ],
-  "alt": null,
-  "breath": {
-   "n": "Sopro de Fogo",
-   "d": {
-    "q": 16,
-    "f": 6,
-    "m": 0,
-    "t": "fire"
-   },
-   "dc": 17,
-   "save": "DES"
-  },
-  "regen": 0,
-  "imun": [
-   "fire"
-  ],
-  "res": [],
-  "vul": [],
-  "sv": {
-   "FOR": 6,
-   "DES": 4,
-   "CON": 9,
-   "INT": 2,
-   "SAB": 4,
-   "CAR": 8
-  }
- },
- "horned-devil": {
-  "id": "horned-devil",
-  "n": "Diabo Chifrudo",
-  "tipo": "diabo",
-  "cor": "#7a2a3a",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Chifre Infernal",
-    "😈"
-   ],
-   [
-    "Brasa do Inferno",
-    "🔥"
-   ]
-  ],
-  "cr": 11,
-  "xp": 7200,
-  "ca": 18,
-  "hp": 178,
-  "hd": "17d10",
-  "tc": "fiend",
-  "ataques": [
-   {
-    "n": "Fork",
-    "b": 10,
-    "d": [
-     {
-      "q": 2,
-      "f": 8,
-      "m": 6,
-      "t": "piercing"
-     }
-    ]
-   },
-   {
-    "n": "Tail",
-    "b": 10,
-    "d": [
-     {
-      "q": 1,
-      "f": 8,
-      "m": 6,
-      "t": "piercing"
-     }
-    ]
-   }
-  ],
-  "alt": null,
-  "breath": null,
-  "regen": 0,
-  "imun": [
-   "fire",
-   "poison"
-  ],
-  "res": [
-   "cold"
-  ],
-  "vul": [],
-  "sv": {
-   "FOR": 10,
-   "DES": 7,
-   "CON": 5,
-   "INT": 1,
-   "SAB": 7,
-   "CAR": 7
-  }
- },
- "erinyes": {
-  "id": "erinyes",
-  "n": "Erínia",
-  "tipo": "dragao",
-  "cor": "#8a3a3a",
-  "esc": 1.25,
-  "drops": [
-   [
-    "Pena Negra",
-    "🪶"
-   ],
-   [
-    "Corda Infernal",
-    "⛓️"
-   ]
-  ],
-  "cr": 12,
-  "xp": 8400,
-  "ca": 18,
-  "hp": 153,
-  "hd": "18d8",
-  "tc": "fiend",
-  "ataques": [
-   {
-    "n": "Longsword",
-    "b": 8,
-    "d": [
-     {
-      "q": 1,
-      "f": 8,
-      "m": 4,
-      "t": "slashing"
-     },
-     {
-      "q": 3,
-      "f": 8,
-      "m": 0,
-      "t": "poison"
-     }
-    ]
-   },
-   {
-    "n": "Longsword",
-    "b": 8,
-    "d": [
-     {
-      "q": 1,
-      "f": 8,
-      "m": 4,
-      "t": "slashing"
-     },
-     {
-      "q": 3,
-      "f": 8,
-      "m": 0,
-      "t": "poison"
-     }
-    ]
-   },
-   {
-    "n": "Longsword",
-    "b": 8,
-    "d": [
-     {
-      "q": 1,
-      "f": 8,
-      "m": 4,
-      "t": "slashing"
-     },
-     {
-      "q": 3,
-      "f": 8,
-      "m": 0,
-      "t": "poison"
-     }
-    ]
-   }
-  ],
-  "alt": null,
-  "breath": null,
-  "regen": 0,
-  "imun": [
-   "fire",
-   "poison"
-  ],
-  "res": [
-   "cold"
-  ],
-  "vul": [],
-  "sv": {
-   "FOR": 4,
-   "DES": 7,
-   "CON": 8,
-   "INT": 2,
-   "SAB": 6,
-   "CAR": 8
-  }
- }
-};
+const MON={"kobold":{"id":"kobold","n":"Kobold","tipo":"goblin","cor":"#b5562b","esc":1.25,"drops":[["Escama de Kobold","🦎"],["Adaga Gasta","🗡️"]],"cr":0.125,"xp":25,"ca":12,"hp":5,"hd":"2d6","tc":"humanoid","ataques":null,"alt":[{"n":"Dagger","b":4,"d":[{"q":1,"f":4,"m":2,"t":"piercing"}]}],"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":-2,"DES":2,"CON":-1,"INT":-1,"SAB":-2,"CAR":-1}},"giant-rat":{"id":"giant-rat","n":"Rato Gigante","tipo":"rato","cor":"#6f5d4c","esc":1.25,"drops":[["Rabo de Rato","🐀"],["Dente de Rato","🦷"]],"cr":0.125,"xp":25,"ca":12,"hp":7,"hd":"2d6","tc":"beast","ataques":null,"alt":[{"n":"Bite","b":4,"d":[{"q":1,"f":4,"m":2,"t":"piercing"}]}],"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":-2,"DES":2,"CON":0,"INT":-4,"SAB":0,"CAR":-3}},"skeleton":{"id":"skeleton","n":"Esqueleto","tipo":"esqueleto","cor":"#e6e2d3","esc":1.25,"drops":[["Osso Antigo","🦴"],["Crânio Rachado","💀"]],"cr":0.25,"xp":50,"ca":13,"hp":13,"hd":"2d8","tc":"undead","ataques":null,"alt":[{"n":"Shortsword","b":4,"d":[{"q":1,"f":6,"m":2,"t":"piercing"}]}],"breath":null,"regen":0,"imun":["poison"],"res":[],"vul":["bludgeoning"],"sv":{"FOR":0,"DES":2,"CON":2,"INT":-2,"SAB":-1,"CAR":-3}},"ghoul":{"id":"ghoul","n":"Carniçal","tipo":"esqueleto","cor":"#8fa07c","esc":1.25,"drops":[["Garra de Carniçal","🦴"],["Dente Podre","🦷"]],"cr":1,"xp":200,"ca":12,"hp":22,"hd":"5d8","tc":"undead","ataques":null,"alt":[{"n":"Bite","b":2,"d":[{"q":2,"f":6,"m":2,"t":"piercing"}]},{"n":"Claws","b":4,"d":[{"q":2,"f":4,"m":2,"t":"slashing"}]}],"breath":null,"regen":0,"imun":["poison"],"res":[],"vul":[],"sv":{"FOR":1,"DES":2,"CON":0,"INT":-2,"SAB":0,"CAR":-2}},"dire-wolf":{"id":"dire-wolf","n":"Lobo Atroz","tipo":"lobo2","cor":"#5d5a63","esc":1.25,"drops":[["Pele de Lobo Atroz","🐺"],["Presa de Lobo Atroz","🦷"]],"cr":1,"xp":200,"ca":14,"hp":37,"hd":"5d10","tc":"beast","ataques":null,"alt":[{"n":"Bite","b":5,"d":[{"q":2,"f":6,"m":3,"t":"piercing"}]}],"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":3,"DES":2,"CON":2,"INT":-4,"SAB":1,"CAR":-2}},"giant-boar":{"id":"giant-boar","n":"Javali Gigante","tipo":"javali","cor":"#7a4a2a","esc":1.25,"drops":[["Couro de Javali","🟤"],["Presa de Javali","🦷"]],"cr":2,"xp":450,"ca":12,"hp":42,"hd":"5d10","tc":"beast","ataques":null,"alt":[{"n":"Tusk","b":5,"d":[{"q":2,"f":6,"m":3,"t":"slashing"}]}],"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":3,"DES":0,"CON":3,"INT":-4,"SAB":-2,"CAR":-3}},"green-hag":{"id":"green-hag","n":"Bruxa Verde","tipo":"bruxa","cor":"#5a8a50","esc":1.25,"drops":[["Cabelo de Bruxa","🧙"],["Olho de Bruxa","👁"]],"cr":3,"xp":700,"ca":17,"hp":82,"hd":"11d8","tc":"fey","ataques":null,"alt":[{"n":"Claws","b":6,"d":[{"q":2,"f":8,"m":4,"t":"slashing"}]}],"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":4,"DES":1,"CON":3,"INT":1,"SAB":2,"CAR":2}},"mummy":{"id":"mummy","n":"Múmia","tipo":"esqueleto","cor":"#cbb98a","esc":1.25,"drops":[["Atadura Antiga","🩹"],["Escaravelho Dourado","🪲"]],"cr":3,"xp":700,"ca":11,"hp":58,"hd":"9d8","tc":"undead","ataques":[{"n":"Rotting Fist","b":5,"d":[{"q":2,"f":6,"m":3,"t":"bludgeoning"},{"q":3,"f":6,"m":0,"t":"necrotic"}]}],"alt":null,"breath":null,"regen":0,"imun":["necrotic","poison"],"res":[],"vul":["fire"],"sv":{"FOR":3,"DES":-1,"CON":2,"INT":-2,"SAB":2,"CAR":1}},"manticore":{"id":"manticore","n":"Mantícora","tipo":"manticora","cor":"#b8743a","esc":1.25,"drops":[["Pelo de Mantícora","🦁"],["Espinho de Mantícora","📌"]],"cr":3,"xp":700,"ca":14,"hp":68,"hd":"8d10","tc":"monstrosity","ataques":[{"n":"Bite","b":5,"d":[{"q":1,"f":8,"m":3,"t":"piercing"}]},{"n":"Claw","b":5,"d":[{"q":1,"f":6,"m":3,"t":"slashing"}]},{"n":"Claw","b":5,"d":[{"q":1,"f":6,"m":3,"t":"slashing"}]}],"alt":null,"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":3,"DES":3,"CON":3,"INT":-2,"SAB":1,"CAR":-1}},"minotaur":{"id":"minotaur","n":"Minotauro","tipo":"minotauro","cor":"#7a4a32","esc":1.25,"drops":[["Chifre de Minotauro","🐂"],["Machado Rúnico","🪓"]],"cr":3,"xp":700,"ca":14,"hp":76,"hd":"9d10","tc":"monstrosity","ataques":null,"alt":[{"n":"Greataxe","b":6,"d":[{"q":2,"f":12,"m":4,"t":"slashing"}]},{"n":"Gore","b":6,"d":[{"q":2,"f":8,"m":4,"t":"piercing"}]}],"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":4,"DES":0,"CON":3,"INT":-2,"SAB":3,"CAR":-1}},"ettin":{"id":"ettin","n":"Ettin","tipo":"ettin","cor":"#c4966a","esc":1.25,"drops":[["Corrente Rústica","⛓️"],["Couro de Ettin","🟤"]],"cr":4,"xp":1100,"ca":12,"hp":85,"hd":"10d10","tc":"giant","ataques":[{"n":"Battleaxe","b":7,"d":[{"q":2,"f":8,"m":5,"t":"slashing"}]},{"n":"Morningstar","b":7,"d":[{"q":2,"f":8,"m":5,"t":"piercing"}]}],"alt":null,"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":5,"DES":-1,"CON":3,"INT":-2,"SAB":0,"CAR":-1}},"chuul":{"id":"chuul","n":"Chuul","tipo":"chuul","cor":"#3f6f7f","esc":1.25,"drops":[["Casca de Chuul","🦞"],["Pinça de Chuul","🦀"]],"cr":4,"xp":1100,"ca":16,"hp":93,"hd":"11d10","tc":"aberration","ataques":[{"n":"Pincer","b":6,"d":[{"q":2,"f":6,"m":4,"t":"bludgeoning"}]},{"n":"Pincer","b":6,"d":[{"q":2,"f":6,"m":4,"t":"bludgeoning"}]}],"alt":null,"breath":null,"regen":0,"imun":["poison"],"res":[],"vul":[],"sv":{"FOR":4,"DES":0,"CON":3,"INT":-3,"SAB":0,"CAR":-3}},"troll":{"id":"troll","n":"Troll","tipo":"orc","cor":"#5f8a4a","esc":1.25,"drops":[["Pele de Troll","🟢"],["Sangue de Troll","🩸"]],"cr":5,"xp":1800,"ca":15,"hp":84,"hd":"8d10","tc":"giant","ataques":[{"n":"Bite","b":7,"d":[{"q":1,"f":6,"m":4,"t":"piercing"}]},{"n":"Claw","b":7,"d":[{"q":2,"f":6,"m":4,"t":"slashing"}]},{"n":"Claw","b":7,"d":[{"q":2,"f":6,"m":4,"t":"slashing"}]}],"alt":null,"breath":null,"regen":10,"imun":[],"res":[],"vul":[],"sv":{"FOR":4,"DES":1,"CON":5,"INT":-2,"SAB":-1,"CAR":-2}},"mammoth":{"id":"mammoth","n":"Mamute","tipo":"mamute","cor":"#8a6a4a","esc":1.25,"drops":[["Lã de Mamute","🧶"],["Presa de Mamute","🦣"]],"cr":6,"xp":2300,"ca":13,"hp":126,"hd":"11d12","tc":"beast","ataques":null,"alt":[{"n":"Gore","b":10,"d":[{"q":4,"f":8,"m":7,"t":"piercing"}]}],"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":7,"DES":-1,"CON":5,"INT":-4,"SAB":0,"CAR":-2}},"stone-giant":{"id":"stone-giant","n":"Gigante da Pedra","tipo":"orc","cor":"#9a9288","esc":1.25,"drops":[["Pedra Talhada","🪨"],["Clava de Pedra","🪵"]],"cr":7,"xp":2900,"ca":17,"hp":126,"hd":"11d12","tc":"giant","ataques":[{"n":"Greatclub","b":9,"d":[{"q":3,"f":8,"m":6,"t":"bludgeoning"}]},{"n":"Greatclub","b":9,"d":[{"q":3,"f":8,"m":6,"t":"bludgeoning"}]}],"alt":null,"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":6,"DES":5,"CON":8,"INT":0,"SAB":4,"CAR":-1}},"young-bronze-dragon":{"id":"young-bronze-dragon","n":"Dragão de Bronze Jovem","tipo":"dragao","cor":"#b0793a","esc":1.25,"drops":[["Escama de Bronze","🐉"],["Presa de Dragão","🦷"]],"cr":8,"xp":3900,"ca":18,"hp":142,"hd":"15d10","tc":"dragon","ataques":[{"n":"Bite","b":8,"d":[{"q":2,"f":10,"m":5,"t":"piercing"}]},{"n":"Claw","b":8,"d":[{"q":2,"f":6,"m":5,"t":"slashing"}]},{"n":"Claw","b":8,"d":[{"q":2,"f":6,"m":5,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro Elétrico","d":{"q":10,"f":10,"m":0,"t":"lightning"},"dc":15,"save":"DES"},"regen":0,"imun":["lightning"],"res":[],"vul":[],"sv":{"FOR":5,"DES":3,"CON":7,"INT":2,"SAB":4,"CAR":6}},"fire-giant":{"id":"fire-giant","n":"Gigante do Fogo","tipo":"orc","cor":"#c4552b","esc":1.25,"drops":[["Carvão Ardente","🔥"],["Martelo Derretido","🔨"]],"cr":9,"xp":5000,"ca":18,"hp":162,"hd":"13d12","tc":"giant","ataques":[{"n":"Greatsword","b":11,"d":[{"q":6,"f":6,"m":7,"t":"slashing"}]},{"n":"Greatsword","b":11,"d":[{"q":6,"f":6,"m":7,"t":"slashing"}]}],"alt":null,"breath":null,"regen":0,"imun":["fire"],"res":[],"vul":[],"sv":{"FOR":7,"DES":3,"CON":10,"INT":0,"SAB":2,"CAR":5}},"young-red-dragon":{"id":"young-red-dragon","n":"Dragão Vermelho Jovem","tipo":"dragao","cor":"#c0392b","esc":1.25,"drops":[["Escama Rubra","🔴"],["Coração de Dragão","❤️"]],"cr":10,"xp":5900,"ca":18,"hp":178,"hd":"17d10","tc":"dragon","ataques":[{"n":"Bite","b":10,"d":[{"q":2,"f":10,"m":6,"t":"piercing"},{"q":1,"f":6,"m":0,"t":"fire"}]},{"n":"Claw","b":10,"d":[{"q":2,"f":6,"m":6,"t":"slashing"}]},{"n":"Claw","b":10,"d":[{"q":2,"f":6,"m":6,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro de Fogo","d":{"q":16,"f":6,"m":0,"t":"fire"},"dc":17,"save":"DES"},"regen":0,"imun":["fire"],"res":[],"vul":[],"sv":{"FOR":6,"DES":4,"CON":9,"INT":2,"SAB":4,"CAR":8}},"horned-devil":{"id":"horned-devil","n":"Diabo Chifrudo","tipo":"orc","cor":"#7a2a3a","esc":1.25,"drops":[["Chifre Infernal","😈"],["Brasa do Inferno","🔥"]],"cr":11,"xp":7200,"ca":18,"hp":178,"hd":"17d10","tc":"fiend","ataques":[{"n":"Fork","b":10,"d":[{"q":2,"f":8,"m":6,"t":"piercing"}]},{"n":"Tail","b":10,"d":[{"q":1,"f":8,"m":6,"t":"piercing"}]}],"alt":null,"breath":null,"regen":0,"imun":["fire","poison"],"res":["cold"],"vul":[],"sv":{"FOR":10,"DES":7,"CON":5,"INT":1,"SAB":7,"CAR":7}},"erinyes":{"id":"erinyes","n":"Erínia","tipo":"dragao","cor":"#8a3a3a","esc":1.25,"drops":[["Pena Negra","🪶"],["Corda Infernal","⛓️"]],"cr":12,"xp":8400,"ca":18,"hp":153,"hd":"18d8","tc":"fiend","ataques":[{"n":"Longsword","b":8,"d":[{"q":1,"f":8,"m":4,"t":"slashing"},{"q":3,"f":8,"m":0,"t":"poison"}]},{"n":"Longsword","b":8,"d":[{"q":1,"f":8,"m":4,"t":"slashing"},{"q":3,"f":8,"m":0,"t":"poison"}]},{"n":"Longsword","b":8,"d":[{"q":1,"f":8,"m":4,"t":"slashing"},{"q":3,"f":8,"m":0,"t":"poison"}]}],"alt":null,"breath":null,"regen":0,"imun":["fire","poison"],"res":["cold"],"vul":[],"sv":{"FOR":4,"DES":7,"CON":8,"INT":2,"SAB":6,"CAR":8}},"adult-white-dragon":{"id":"adult-white-dragon","n":"Dragão Branco Adulto","tipo":"dragao","cor":"#d6ecf5","esc":1.4,"drops":[["Escama Gélida","❄️"],["Presa de Gelo","🦷"]],"cr":13,"xp":10000,"ca":18,"hp":200,"hd":"16d12","tc":"dragon","ataques":[{"n":"Bite","b":11,"d":[{"q":2,"f":10,"m":6,"t":"piercing"},{"q":1,"f":8,"m":0,"t":"cold"}]},{"n":"Claw","b":11,"d":[{"q":2,"f":6,"m":6,"t":"slashing"}]},{"n":"Claw","b":11,"d":[{"q":2,"f":6,"m":6,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro Gélido","d":{"q":12,"f":8,"m":0,"t":"cold"},"dc":19,"save":"CON"},"regen":0,"imun":["cold"],"res":[],"vul":[],"sv":{"FOR":6,"DES":5,"CON":11,"INT":-1,"SAB":6,"CAR":6}},"ice-devil":{"id":"ice-devil","n":"Diabo de Gelo","tipo":"orc","cor":"#7fb4d8","esc":1.3,"drops":[["Gelo Infernal","🧊"],["Chifre Congelado","😈"]],"cr":14,"xp":11500,"ca":18,"hp":180,"hd":"19d10","tc":"fiend","ataques":[{"n":"Bite","b":10,"d":[{"q":2,"f":6,"m":5,"t":"piercing"},{"q":3,"f":6,"m":0,"t":"cold"}]},{"n":"Claws","b":10,"d":[{"q":2,"f":4,"m":5,"t":"slashing"},{"q":3,"f":6,"m":0,"t":"cold"}]},{"n":"Tail","b":10,"d":[{"q":2,"f":6,"m":5,"t":"bludgeoning"},{"q":3,"f":6,"m":0,"t":"cold"}]}],"alt":null,"breath":null,"regen":0,"imun":["fire","poison"],"res":[],"vul":[],"sv":{"FOR":5,"DES":7,"CON":9,"INT":4,"SAB":7,"CAR":9}},"adult-green-dragon":{"id":"adult-green-dragon","n":"Dragão Verde Adulto","tipo":"dragao","cor":"#3f9a4a","esc":1.4,"drops":[["Escama Esmeralda","🟢"],["Glândula de Veneno","☠️"]],"cr":15,"xp":13000,"ca":19,"hp":207,"hd":"18d12","tc":"dragon","ataques":[{"n":"Bite","b":11,"d":[{"q":2,"f":10,"m":6,"t":"piercing"},{"q":2,"f":6,"m":0,"t":"poison"}]},{"n":"Claw","b":11,"d":[{"q":2,"f":6,"m":6,"t":"slashing"}]},{"n":"Claw","b":11,"d":[{"q":2,"f":6,"m":6,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro Venenoso","d":{"q":16,"f":6,"m":0,"t":"poison"},"dc":18,"save":"CON"},"regen":0,"imun":["poison"],"res":[],"vul":[],"sv":{"FOR":6,"DES":6,"CON":10,"INT":4,"SAB":7,"CAR":8}},"purple-worm":{"id":"purple-worm","n":"Verme Púrpuro","tipo":"dragao","cor":"#7a4aa0","esc":1.45,"drops":[["Muco Púrpura","🟣"],["Ferrão do Verme","📌"]],"cr":15,"xp":13000,"ca":18,"hp":247,"hd":"15d20","tc":"monstrosity","ataques":[{"n":"Bite","b":9,"d":[{"q":3,"f":8,"m":9,"t":"piercing"}]},{"n":"Tail Stinger","b":9,"d":[{"q":3,"f":6,"m":9,"t":"piercing"}]}],"alt":null,"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":9,"DES":-2,"CON":11,"INT":-5,"SAB":4,"CAR":-3}},"mummy-lord":{"id":"mummy-lord","n":"Senhor Múmia","tipo":"esqueleto","cor":"#d8c07a","esc":1.35,"drops":[["Selo Real","📿"],["Coração Mumificado","🏺"]],"cr":15,"xp":13000,"ca":17,"hp":200,"hd":"13d8","tc":"undead","ataques":[{"n":"Rotting Fist","b":9,"d":[{"q":3,"f":6,"m":4,"t":"bludgeoning"},{"q":6,"f":6,"m":0,"t":"necrotic"}]}],"alt":null,"breath":null,"regen":0,"imun":["necrotic","poison"],"res":[],"vul":["fire"],"sv":{"FOR":4,"DES":0,"CON":8,"INT":5,"SAB":9,"CAR":8}},"androsphinx":{"id":"androsphinx","n":"Androesfinge","tipo":"manticora","cor":"#d9b56a","esc":1.4,"drops":[["Pelo Dourado","🦁"],["Enigma Gravado","📜"]],"cr":17,"xp":18000,"ca":17,"hp":199,"hd":"19d10","tc":"monstrosity","ataques":[{"n":"Claw","b":12,"d":[{"q":2,"f":10,"m":6,"t":"slashing"}]},{"n":"Claw","b":12,"d":[{"q":2,"f":10,"m":6,"t":"slashing"}]}],"alt":null,"breath":null,"regen":0,"imun":["psychic"],"res":[],"vul":[],"sv":{"FOR":6,"DES":6,"CON":11,"INT":9,"SAB":10,"CAR":6}},"planetar":{"id":"planetar","n":"Planetar","tipo":"orc","cor":"#f2efe0","esc":1.35,"drops":[["Pluma Celestial","🪶"],["Espada Radiante","⚔️"]],"cr":16,"xp":15000,"ca":19,"hp":200,"hd":"16d10","tc":"celestial","ataques":[{"n":"Greatsword","b":12,"d":[{"q":4,"f":6,"m":7,"t":"slashing"},{"q":5,"f":8,"m":0,"t":"radiant"}]},{"n":"Greatsword","b":12,"d":[{"q":4,"f":6,"m":7,"t":"slashing"},{"q":5,"f":8,"m":0,"t":"radiant"}]}],"alt":null,"breath":null,"regen":0,"imun":[],"res":["radiant"],"vul":[],"sv":{"FOR":7,"DES":5,"CON":12,"INT":4,"SAB":11,"CAR":12}},"adult-silver-dragon":{"id":"adult-silver-dragon","n":"Dragão de Prata Adulto","tipo":"dragao","cor":"#c9d3dc","esc":1.4,"drops":[["Escama de Prata","⚪"],["Presa Prateada","🦷"]],"cr":16,"xp":15000,"ca":19,"hp":243,"hd":"18d12","tc":"dragon","ataques":[{"n":"Bite","b":13,"d":[{"q":2,"f":10,"m":8,"t":"piercing"}]},{"n":"Claw","b":13,"d":[{"q":2,"f":6,"m":8,"t":"slashing"}]},{"n":"Claw","b":13,"d":[{"q":2,"f":6,"m":8,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro Gélido","d":{"q":13,"f":8,"m":0,"t":"cold"},"dc":20,"save":"CON"},"regen":0,"imun":["cold"],"res":[],"vul":[],"sv":{"FOR":8,"DES":5,"CON":12,"INT":3,"SAB":6,"CAR":10}},"dragon-turtle":{"id":"dragon-turtle","n":"Tartaruga-Dragão","tipo":"dragao","cor":"#2f7f7a","esc":1.5,"drops":[["Casco Marinho","🐢"],["Pérola Abissal","🦪"]],"cr":17,"xp":18000,"ca":20,"hp":341,"hd":"22d20","tc":"dragon","ataques":[{"n":"Bite","b":13,"d":[{"q":3,"f":12,"m":7,"t":"piercing"}]},{"n":"Claw","b":13,"d":[{"q":2,"f":8,"m":7,"t":"slashing"}]},{"n":"Claw","b":13,"d":[{"q":2,"f":8,"m":7,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro de Vapor","d":{"q":15,"f":6,"m":0,"t":"fire"},"dc":18,"save":"CON"},"regen":0,"imun":[],"res":["fire"],"vul":[],"sv":{"FOR":7,"DES":6,"CON":11,"INT":0,"SAB":7,"CAR":1}},"adult-blue-dragon":{"id":"adult-blue-dragon","n":"Dragão Azul Adulto","tipo":"dragao","cor":"#3a6fd0","esc":1.4,"drops":[["Escama Azul","🔵"],["Glândula Elétrica","⚡"]],"cr":16,"xp":15000,"ca":19,"hp":225,"hd":"18d12","tc":"dragon","ataques":[{"n":"Bite","b":12,"d":[{"q":2,"f":10,"m":7,"t":"piercing"},{"q":1,"f":10,"m":0,"t":"lightning"}]},{"n":"Claw","b":12,"d":[{"q":2,"f":6,"m":7,"t":"slashing"}]},{"n":"Claw","b":12,"d":[{"q":2,"f":6,"m":7,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro Elétrico","d":{"q":12,"f":10,"m":0,"t":"lightning"},"dc":19,"save":"DES"},"regen":0,"imun":["lightning"],"res":[],"vul":[],"sv":{"FOR":7,"DES":5,"CON":11,"INT":3,"SAB":7,"CAR":9}},"balor":{"id":"balor","n":"Balor","tipo":"orc","cor":"#a8281c","esc":1.5,"drops":[["Chifre de Balor","😈"],["Chicote Flamejante","🔥"]],"cr":19,"xp":22000,"ca":19,"hp":262,"hd":"21d12","tc":"fiend","ataques":[{"n":"Longsword","b":14,"d":[{"q":3,"f":8,"m":8,"t":"slashing"},{"q":3,"f":8,"m":0,"t":"lightning"}]},{"n":"Whip","b":14,"d":[{"q":2,"f":6,"m":8,"t":"slashing"},{"q":3,"f":6,"m":0,"t":"fire"}]}],"alt":null,"breath":null,"regen":0,"imun":["fire","poison"],"res":["cold","lightning"],"vul":[],"sv":{"FOR":14,"DES":2,"CON":12,"INT":5,"SAB":9,"CAR":12}},"adult-red-dragon":{"id":"adult-red-dragon","n":"Dragão Vermelho Adulto","tipo":"dragao","cor":"#c0261c","esc":1.45,"drops":[["Escama Carmesim","🔴"],["Cinza Incandescente","🌋"]],"cr":17,"xp":18000,"ca":19,"hp":256,"hd":"19d12","tc":"dragon","ataques":[{"n":"Bite","b":14,"d":[{"q":2,"f":10,"m":8,"t":"piercing"},{"q":2,"f":6,"m":0,"t":"fire"}]},{"n":"Claw","b":14,"d":[{"q":2,"f":6,"m":8,"t":"slashing"}]},{"n":"Claw","b":14,"d":[{"q":2,"f":6,"m":8,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro de Fogo","d":{"q":18,"f":6,"m":0,"t":"fire"},"dc":21,"save":"DES"},"regen":0,"imun":["fire"],"res":[],"vul":[],"sv":{"FOR":8,"DES":6,"CON":13,"INT":3,"SAB":7,"CAR":11}},"pit-fiend":{"id":"pit-fiend","n":"Diabo do Fosso","tipo":"orc","cor":"#8a1a1a","esc":1.5,"drops":[["Asa Infernal","🦇"],["Selo do Contrato","📜"]],"cr":20,"xp":25000,"ca":19,"hp":300,"hd":"24d10","tc":"fiend","ataques":[{"n":"Bite","b":14,"d":[{"q":4,"f":6,"m":8,"t":"piercing"}]},{"n":"Claw","b":14,"d":[{"q":2,"f":8,"m":8,"t":"slashing"}]},{"n":"Mace","b":14,"d":[{"q":2,"f":6,"m":8,"t":"bludgeoning"}]},{"n":"Tail","b":14,"d":[{"q":3,"f":10,"m":8,"t":"bludgeoning"}]}],"alt":null,"breath":null,"regen":0,"imun":["fire","poison"],"res":["cold"],"vul":[],"sv":{"FOR":8,"DES":8,"CON":13,"INT":6,"SAB":10,"CAR":7}},"lich":{"id":"lich","n":"Lich","tipo":"esqueleto","cor":"#8f7ad8","esc":1.35,"drops":[["Filactério Rachado","💀"],["Grimório Maldito","📕"]],"cr":21,"xp":33000,"ca":17,"hp":290,"hd":"18d8","tc":"undead","ataques":[{"n":"Paralyzing Touch","b":12,"d":[{"q":3,"f":6,"m":0,"t":"cold"}]},{"n":"Death Ray","b":12,"d":[{"q":8,"f":8,"m":0,"t":"necrotic"}]}],"alt":null,"breath":null,"regen":0,"imun":["poison"],"res":["cold","lightning","necrotic"],"vul":[],"sv":{"FOR":0,"DES":3,"CON":10,"INT":12,"SAB":9,"CAR":3}},"ancient-brass-dragon":{"id":"ancient-brass-dragon","n":"Dragão de Latão Ancião","tipo":"dragao","cor":"#c89a3a","esc":1.6,"drops":[["Escama de Latão","🟡"],["Areia Ardente","⏳"]],"cr":20,"xp":25000,"ca":20,"hp":297,"hd":"17d20","tc":"dragon","ataques":[{"n":"Bite","b":14,"d":[{"q":2,"f":10,"m":8,"t":"piercing"}]},{"n":"Claw","b":14,"d":[{"q":2,"f":6,"m":8,"t":"slashing"}]},{"n":"Claw","b":14,"d":[{"q":2,"f":6,"m":8,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro de Fogo","d":{"q":16,"f":6,"m":0,"t":"fire"},"dc":21,"save":"DES"},"regen":0,"imun":["fire"],"res":[],"vul":[],"sv":{"FOR":8,"DES":6,"CON":13,"INT":3,"SAB":8,"CAR":10}},"ancient-copper-dragon":{"id":"ancient-copper-dragon","n":"Dragão de Cobre Ancião","tipo":"dragao","cor":"#b8643a","esc":1.6,"drops":[["Escama de Cobre","🟠"],["Pedra Corroída","🪨"]],"cr":21,"xp":33000,"ca":21,"hp":350,"hd":"20d20","tc":"dragon","ataques":[{"n":"Bite","b":15,"d":[{"q":2,"f":10,"m":8,"t":"piercing"}]},{"n":"Claw","b":15,"d":[{"q":2,"f":6,"m":8,"t":"slashing"}]},{"n":"Claw","b":15,"d":[{"q":2,"f":6,"m":8,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro Ácido","d":{"q":14,"f":8,"m":0,"t":"acid"},"dc":22,"save":"DES"},"regen":0,"imun":["acid"],"res":[],"vul":[],"sv":{"FOR":8,"DES":8,"CON":14,"INT":5,"SAB":10,"CAR":11}},"solar":{"id":"solar","n":"Solar","tipo":"orc","cor":"#fff1b0","esc":1.5,"drops":[["Pena Solar","☀️"],["Arco Dourado","🏹"]],"cr":21,"xp":33000,"ca":21,"hp":243,"hd":"18d10","tc":"celestial","ataques":[{"n":"Greatsword","b":15,"d":[{"q":4,"f":6,"m":8,"t":"slashing"},{"q":6,"f":8,"m":0,"t":"radiant"}]},{"n":"Greatsword","b":15,"d":[{"q":4,"f":6,"m":8,"t":"slashing"},{"q":6,"f":8,"m":0,"t":"radiant"}]}],"alt":null,"breath":null,"regen":0,"imun":["necrotic","poison"],"res":["radiant"],"vul":[],"sv":{"FOR":8,"DES":6,"CON":8,"INT":14,"SAB":14,"CAR":17}},"ancient-silver-dragon":{"id":"ancient-silver-dragon","n":"Dragão de Prata Ancião","tipo":"dragao","cor":"#dfe6ee","esc":1.6,"drops":[["Escama Argêntea","⚪"],["Gema de Gelo Eterno","💠"]],"cr":23,"xp":50000,"ca":22,"hp":487,"hd":"25d20","tc":"dragon","ataques":[{"n":"Bite","b":17,"d":[{"q":2,"f":10,"m":10,"t":"piercing"}]},{"n":"Claw","b":17,"d":[{"q":2,"f":6,"m":10,"t":"slashing"}]},{"n":"Claw","b":17,"d":[{"q":2,"f":6,"m":10,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro Gélido","d":{"q":15,"f":8,"m":0,"t":"cold"},"dc":24,"save":"CON"},"regen":0,"imun":["cold"],"res":[],"vul":[],"sv":{"FOR":10,"DES":7,"CON":16,"INT":4,"SAB":9,"CAR":13}},"ancient-gold-dragon":{"id":"ancient-gold-dragon","n":"Dragão de Ouro Ancião","tipo":"dragao","cor":"#e3b82a","esc":1.65,"drops":[["Escama Áurea","🟡"],["Coração Dourado","💛"]],"cr":24,"xp":62000,"ca":22,"hp":546,"hd":"28d20","tc":"dragon","ataques":[{"n":"Bite","b":17,"d":[{"q":2,"f":10,"m":10,"t":"piercing"}]},{"n":"Claw","b":17,"d":[{"q":2,"f":6,"m":10,"t":"slashing"}]},{"n":"Claw","b":17,"d":[{"q":2,"f":6,"m":10,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro de Fogo","d":{"q":13,"f":10,"m":0,"t":"fire"},"dc":24,"save":"DES"},"regen":0,"imun":["fire"],"res":[],"vul":[],"sv":{"FOR":10,"DES":9,"CON":16,"INT":4,"SAB":10,"CAR":16}},"ancient-red-dragon":{"id":"ancient-red-dragon","n":"Dragão Vermelho Ancião","tipo":"dragao","cor":"#9c1010","esc":1.7,"drops":[["Escama Ancestral","🔴"],["Coroa de Brasa","👑"]],"cr":24,"xp":62000,"ca":22,"hp":546,"hd":"28d20","tc":"dragon","ataques":[{"n":"Bite","b":17,"d":[{"q":2,"f":10,"m":10,"t":"piercing"},{"q":4,"f":6,"m":0,"t":"fire"}]},{"n":"Claw","b":17,"d":[{"q":2,"f":6,"m":10,"t":"slashing"}]},{"n":"Claw","b":17,"d":[{"q":2,"f":6,"m":10,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro de Fogo","d":{"q":26,"f":6,"m":0,"t":"fire"},"dc":24,"save":"DES"},"regen":0,"imun":["fire"],"res":[],"vul":[],"sv":{"FOR":10,"DES":7,"CON":16,"INT":4,"SAB":9,"CAR":13}}};
 const MATS={},DROPS={};
 RAR.raro={n:'Raro',cor:'#ff3d4f',ch:.1};
 for(const id in MON){const m=MON[id];
@@ -2130,13 +833,32 @@ const HUNTS=[
  {nome:'Tundra Gélida',emoji:'❄️',min:13,max:15,bioma:'tundra',ids:['troll','mammoth']},
  {nome:'Deserto de Cinzas',emoji:'🏜️',min:15,max:17,bioma:'deserto',ids:['stone-giant','young-bronze-dragon']},
  {nome:'Ruínas Vulcânicas',emoji:'🌋',min:17,max:19,bioma:'vulcao',ids:['fire-giant','young-red-dragon']},
- {nome:'Abismo Infernal',emoji:'🌌',min:19,max:20,bioma:'abismo',ids:['horned-devil','erinyes']}
+ {nome:'Abismo Infernal',emoji:'🌌',min:19,max:20,bioma:'abismo',ids:['horned-devil','erinyes']},
+ // ===== níveis 20–40 (v84): duas faixas de nível por caça, ND 13 a 24 =====
+ {nome:'Geleira Eterna',emoji:'🧊',min:20,max:22,bioma:'geleira',ids:['adult-white-dragon','ice-devil']},
+ {nome:'Selva Esmeralda',emoji:'🌴',min:22,max:24,bioma:'selva',ids:['adult-green-dragon','purple-worm']},
+ {nome:'Tumbas da Esfinge',emoji:'🏺',min:24,max:26,bioma:'tumba',ids:['mummy-lord','androsphinx']},
+ {nome:'Cidadela das Nuvens',emoji:'☁️',min:26,max:28,bioma:'nuvens',ids:['planetar','adult-silver-dragon']},
+ {nome:'Costa Tempestuosa',emoji:'🌊',min:28,max:30,bioma:'costa',ids:['dragon-turtle','adult-blue-dragon']},
+ {nome:'Forja Infernal',emoji:'🔥',min:30,max:32,bioma:'forja',ids:['balor','adult-red-dragon']},
+ {nome:'Fortaleza das Trevas',emoji:'🏰',min:32,max:34,bioma:'fortaleza',ids:['pit-fiend','lich']},
+ {nome:'Cânions Dourados',emoji:'🌄',min:34,max:36,bioma:'canion',ids:['ancient-brass-dragon','ancient-copper-dragon']},
+ {nome:'Santuário Celestial',emoji:'🌟',min:36,max:38,bioma:'santuario',ids:['solar','ancient-silver-dragon']},
+ {nome:'Trono dos Dragões',emoji:'👑',min:38,max:40,bioma:'trono',ids:['ancient-gold-dragon','ancient-red-dragon']}
 ];
-HUNTS.forEach(h=>{h.mons=h.ids.map(i=>MON[i])});
+HUNTS.forEach((h,i)=>{const k=Math.max(0,i-9);h.hpx=+(1+EPIC.monHp*k).toFixed(2);h.dmx=+(1+EPIC.monDano*k).toFixed(2);   // caças 11+: monstros reforçados (ver epico.js)
+  h.mons=h.ids.map(id=>k?Object.assign({},MON[id],{hp:Math.round(MON[id].hp*h.hpx),dmx:h.dmx}):MON[id])});
 // ritmo: fx = fator de XP, fg = fator do ouro em moedas, fm = fator do valor de venda dos drops (calibrado por medição)
 const RITMO=[[.12,.05,.143],[.06,.05,.144],[.035,.0966,.125],[.03,.2988,.123],[.027,.1679,.138],[.02,.2784,.13],[.02,.0331,.146],[.02,.0532,.198],[.02,.1347,.381],[.02,.0154,.236]];
 // bônus de XP por estágio de nível (vale para todos os personagens): 1-2 ×5, 3-4 ×4, 5-7 ×3,5, 8-9 ×3, 10-14 ×2, 15+ ×1
 const xpMult=l=>l<=2?5:l<=4?4:l<=7?3.5:l<=9?3:l<=14?2:1;
+// caças dos níveis 20+: o ritmo é calculado (≈300 mortes por nível, ouro e drops crescendo ~28% por caça a partir da caça 10)
+for(let i=RITMO.length;i<HUNTS.length;i++){
+  const h=HUNTS[i],ms=h.ids.map(k=>MON[k]),med=f=>ms.reduce((t,m)=>t+f(m),0)/ms.length;
+  const need=(XPT[h.max-1]-XPT[h.min-1])/(h.max-h.min),k=Math.pow(1.28,i-9);
+  RITMO.push([+(need/(300*med(m=>m.xp))).toFixed(5),+((5*k)/med(m=>ouroMedio(m.cr))).toFixed(5),+((15*k)/(med(m=>Math.round(5+m.cr*8))*OURO_K)).toFixed(4)]);
+}
+HUNTS[HUNTS.length-1].max=MAXLVL+1;   // a última caça nunca é 'superada': quem está no nível máximo continua farmando XP/ouro/drops nela
 HUNTS.forEach((h,i)=>{const r=RITMO[i];h.fx=r[0];h.fg=r[1];h.fm=r[2];
   h.ids.forEach(id=>{for(const k of DROPS[id]){MATS[k].v=Math.max(1,Math.round(MATS[k].v*r[2]))}})});
 for(const k in MATS){const m=MATS[k];if(m.v>1&&!m.esp)m.v=Math.max(1,Math.round(m.v*OURO_K))}   // venda de materiais também rende menos
@@ -2167,7 +889,7 @@ const RACAS={
 };
 const nomeHeroi=()=>S.nome+' · '+cls().n+' '+S.lvl+(S.titulo?' · «'+S.titulo+'»':'');
 const racaInfo=()=>(typeof S!=='undefined'&&S&&RACAS[S.raca])||null;
-const bonusHp=()=>{let n=(S.raca==='anao'?1+hpRolls().length:0)+subFx().hpL*S.lvl+(S.classe==='barbaro'&&S.lvl>=20?2*S.lvl:0);for(const k in S.equip){const it=ITENS[S.equip[k]];if(it&&it.bhp)n+=it.bhp}return n+(typeof gemSoma==='function'?gemSoma('hp')+setHp():0)};
+const bonusHp=()=>{let n=(S.raca==='anao'?1+hpRolls().length:0)+subFx().hpL*S.lvl+(S.classe==='barbaro'&&S.lvl>=20?2*S.lvl:0)+epicHp();for(const k in S.equip){const it=ITENS[S.equip[k]];if(it&&it.bhp)n+=it.bhp}return n+(typeof gemSoma==='function'?gemSoma('hp')+setHp():0)};
 // PV por nível: nível 1 = dado de vida no máximo; a cada nível seguinte rola-se 1d(dado de vida) (S.hpR guarda cada rolagem); soma-se CON em todo nível.
 function hpRolls(){
   const c=cls();S.hpPend=Math.max(0,Math.min(S.hpPend||0,S.lvl-1));   // níveis cujo dado de vida o jogador ainda não rolou
@@ -2207,7 +929,7 @@ function calcCA(){
   if(S.classe==='ladino')ca+=(S.lvl>=2?1:0)+(S.lvl>=18?2:0);
   if(esc&&!(w&&w.two))ca+=2;
   for(const k in S.equip){const it=ITENS[S.equip[k]];if(it&&it.bca&&!(k==='escudo'&&w&&w.two))ca+=it.bca}
-  return ca+subFx().ca+(typeof gemSoma==='function'?gemSoma('ca')+setCA():0)+(S.buf.escudoArc>0?5:0)+(S.vg&&S.vg.t&&S.vg.t.lux>0?2:0)+(typeof mbCA==='function'?mbCA():0);
+  return ca+epicCA()+subFx().ca+(typeof gemSoma==='function'?gemSoma('ca')+setCA():0)+(S.buf.escudoArc>0?5:0)+(S.vg&&S.vg.t&&S.vg.t.lux>0?2:0)+(typeof mbCA==='function'?mbCA():0);
 }
 const profArma=()=>{const w=item('arma'),r=racaInfo();return !w||cls().fav.includes(w.base||w.id)||!!(r&&r.arm.includes(w.base||w.id))};   // arma predileta da classe = proficiente
 const ritmoArma=()=>{const w=item('arma');return cls().marcial&&w&&!profArma()?1.5:1};   // sem proficiência: ataque 50% mais lento
@@ -2224,14 +946,14 @@ function statsArma(){
   const b20=S.classe==='barbaro'&&S.lvl>=20?2:0,arq=w.rng&&estilo()==='arq'?2:0;
   return{n:w.n,b:(pf?prof(S.lvl)+(w.bat||0):0)+mod(S.A[w.fin&&dx>f?'DES':'FOR'])+mbAtk()+gA+sf.atk+b20+arq,q:dado[0],f:dado[1],m:ab+duelo+ba+pd+mbDmg()+gD+sf.dmg+b20,td:w.td,duelo,pf,rng:!!w.rng};
 }
-const nAtaques=()=>{const L=S.lvl;if(S.classe==='guerreiro')return L>=20?4:L>=11?3:L>=5?2:1;if(S.classe==='paladino'||S.classe==='barbaro'||S.classe==='patrulheiro')return L>=5?2:1;return 1};
+const nAtaques=()=>nAtCL(S.classe,S.lvl);
 const critMin=()=>20-subFx().crit-(S.classe==='ladino'&&S.lvl>=20?1:0);      // a margem de crítico vem do Caminho (Campeão, Vingança...)
 function bonusSalva(at){return mod(S.A[at])+(cls().sv.includes(at)?prof(S.lvl):0)+(S.classe==='paladino'&&S.lvl>=6?Math.max(1,mod(S.A.CAR)):0)+(S.raca==='halfling'&&at==='SAB'?2:0)+(S.classe==='barbaro'&&at==='DES'&&S.lvl>=2?2:0)+(S.classe==='ladino'&&at==='SAB'&&S.lvl>=15?3:0)}
 
 function novoPersonagem(nome,classe,A,est,raca){
   const c=CLASSES[classe];
   S={v:2,nome,raca:RACAS[raca]?raca:'',classe,estilo:est||null,lvl:1,xp:0,gold:0,A:{...A},pts:0,hp:1,
-     inv:{cura:3,maior:0,superior:0,suprema:0},bag:{},equip:{...KIT[classe]},itens:[],pagos:[],ladino:{dia:'',vend:{}},sl:[],rec:{},buf:{},esc:{dia:'',pick:{}},mc:{},mb:null,vg:null,unica:null,rd:null,dg:{},hunt:0,local:'hunt',bot:false};
+     inv:{cura:3,maior:0,superior:0,suprema:0,lendaria:0,divina:0,celestial:0},bag:{},equip:{...KIT[classe]},itens:[],pagos:[],ladino:{dia:'',vend:{}},sl:[],rec:{},buf:{},esc:{dia:'',pick:{}},mc:{},mb:null,vg:null,unica:null,rd:null,dg:{},hunt:0,local:'hunt',bot:false};
   S.hp=maxhp();restaurar(true);
 }
 function restaurar(inicial){
@@ -2245,7 +967,7 @@ function danoMed(q,f,m){return q*(f+1)/2+(m||0)}
 function subirNivel(){
   hpRolls();const antes=slotsTot(),recA=recMax();
   S.lvl++;S.hpPend=(S.hpPend||0)+1;somFx('nivel');const c=cls();   // o dado de vida agora é rolado pelo jogador (botão na tela)
-  if(c.asi.includes(S.lvl)){S.pts+=2;log('✨ <b>+2 pontos de atributo</b> para distribuir (máx. 20 em cada).')}
+  if(c.asi.includes(S.lvl)){S.pts+=2;log('✨ <b>+2 pontos de atributo</b> para distribuir (máx. '+attrMax()+' em cada).')}
   const dep=slotsTot();S.sl=dep.map((v,i)=>Math.min(v,(S.sl[i]||0)+Math.max(0,v-(antes[i]||0))));
   const recN=recMax();for(const k in recN)S.rec[k]=(S.rec[k]||0)+Math.max(0,recN[k]-(recA[k]||0));
   if(c.feat[S.lvl])log('🆕 Nível '+S.lvl+': '+c.feat[S.lvl]);
@@ -2282,7 +1004,7 @@ function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(S))}catch(e){}}
 function carregar(){
   try{const s=JSON.parse(localStorage.getItem(CHAVE));
     if(s&&s.v===2&&CLASSES[s.classe]){S=s;S.bot=false;S.buf=S.buf||{};S.itens=S.itens||[];S.bag=S.bag||{};S.pagos=S.pagos||[];S.vg=S.vg||null;S.unica=S.unica||(S.vg?'vingadora':null);if(S.vg){S.vg.cd=S.vg.cd||{};S.vg.t=S.vg.t||{};S.vg.xp=S.vg.xp||0}S.dg=S.dg||{};S.esc=S.esc||{dia:'',pick:{}};S.an=S.an||null;S.mc=S.mc||{};S.mb=null;S.itens=S.itens.filter(id=>ITENS[id]);for(const k in S.equip)if(!ITENS[S.equip[k]])delete S.equip[k];S.ladino=S.ladino||{dia:'',vend:{}};
-      S.inv=Object.assign({cura:0,maior:0,superior:0,suprema:0},S.inv);
+      S.inv=Object.assign({cura:0,maior:0,superior:0,suprema:0,lendaria:0,divina:0,celestial:0},S.inv);
       if(!HUNTS[S.hunt]||S.lvl<HUNTS[S.hunt].min)S.hunt=0;S.local=S.local==='cidade'?'cidade':'hunt';return true}}catch(e){}
   return false;
 }
@@ -2294,7 +1016,7 @@ function entrar(i,silencio){
   S.hunt=i;S.local='hunt';mons=[];hero.alvo=null;hero.desc=false;hero.x=100;hero.y=200;
   montarBg(H_().bioma);if(window.montar)montar();
   for(let k=0;k<NMON;k++)spawn();
-  amb=Array.from({length:({campo:6,tundra:80,vulcao:46,deserto:44,floresta:30,pantano:34,abismo:40,cristal:36,cripta:30,colinas:26})[H_().bioma]||26},()=>({x:rnd(0,W),y:rnd(0,H),ph:rnd(0,6),v:rnd(8,20),c:['#f5e663','#f08ab3','#8ec9ff'][d(3)-1]}));
+  amb=Array.from({length:({campo:6,tundra:80,vulcao:46,deserto:44,floresta:30,pantano:34,abismo:40,cristal:36,cripta:30,colinas:26,geleira:80,selva:40,tumba:30,nuvens:60,costa:44,forja:50,fortaleza:36,canion:44,santuario:50,trono:50})[H_().bioma]||26},()=>({x:rnd(0,W),y:rnd(0,H),ph:rnd(0,6),v:rnd(8,20),c:['#f5e663','#f08ab3','#8ec9ff'][d(3)-1]}));
   if(!silencio)log('🧭 Você segue para a hunt: <b>'+H_().nome+'</b>.');
 }
 function inst(def){return Object.assign({},def,{hpa:def.hp,dest:null,espera:rnd(0,2),cd:1+Math.random(),morto:false,volta:0,nasc:0,flash:0,fade:0,ataque:0,brOK:true})}
@@ -2319,7 +1041,7 @@ function danoFinal(m,n,td){
 }
 function causar(m,n,td,crit){
   if(m.morto)return 0;
-  const v=danoFinal(m,Math.max(0,n),td);
+  const v=danoFinal(m,Math.max(0,Math.round(n*epicMult())),td);
   m.hpa-=v;m.flash=.15;if(v>0)somFx(crit?'critico':somTd(td));
   popup(m.x,m.y-30,(crit?'CRÍTICO ':'')+(v===0&&n>0?'imune':v),crit?'#ffd24d':(COR_TD[td]||'#fff'));
   faiscas(m.x,m.y-4,crit?12:6,COR_TD[td]||'#ff7a6b');efeito('corte',m.x,m.y-8,crit?'#ffd24d':'#ffffff');
@@ -2386,7 +1108,7 @@ function beber(){
 const menorEspaco=min=>{for(let i=min-1;i<9;i++)if(S.sl[i]>0)return i+1;return 0};
 const maiorEspaco=min=>{for(let i=8;i>=min-1;i--)if(S.sl[i]>0)return i+1;return 0};
 const gastar=n=>{S.sl[n-1]--};
-const nCantrip=()=>1+(S.lvl>=5)+(S.lvl>=11)+(S.lvl>=17);
+const nCantrip=()=>1+(S.lvl>=5)+(S.lvl>=11)+(S.lvl>=17)+(S.lvl>=25)+(S.lvl>=33);
 const evo=()=>subFx().evo?mod(S.A.INT):0;     // Evocação Potencializada (Caminho)
 function rolarMagiaAtq(m){const rol=d(20),b=bonusMagia();return{rol,b,crit:rol===20,ok:rol===20||(rol!==1&&rol+b>=m.ca)}}
 function magiaAtq(m,nome,q,f,mf,td,cor,ev){
@@ -2592,6 +1314,7 @@ function ataqueMonstro(m,a){
   if(rol===1||(!crit&&rol+a.b<ca)){popup(hero.x,hero.y-34,'defendeu','#9cf');return}
   let tot=0;for(const e of a.d){let x=rollq(e.q*(crit?2:1),e.f)+e.m;if(e.t==='necrotic'&&S.vg&&S.vg.t&&S.vg.t.asc>0)x=Math.floor(x/2);if(e.t==='poison'&&S.raca==='anao')x=Math.floor(x/2);if(S.buf.fu>0&&(!e.t||/^(bludgeoning|piercing|slashing)$/.test(e.t)))x=Math.floor(x/2);tot+=x}
   if(S.classe==='ladino'&&S.lvl>=5)tot=Math.floor(tot*.75);
+  if(m.dmx>1)tot=Math.round(tot*m.dmx);
   tot=Math.max(1,tot);log('🩸 '+m.n+' ('+a.n+') '+(crit?'acerta em cheio: ':'acerta: ')+tot+' de dano.');
   danoHeroi(tot,m.n);
 }
@@ -2602,7 +1325,7 @@ function rodadaMonstro(m){
     if(m.brOK){
       m.brOK=false;const b=m.breath,base=rollq(b.d.q,b.d.f)+b.d.m,ok=salvaHeroi(b.save,b.dc);
       log('🔥 '+m.n+' usa '+b.n+'! '+(ok?'Você resiste:':'Você é atingido:')+' '+(ok?Math.floor(base/2):base)+' de dano.');
-      const dg=ok?(S.classe==='ladino'&&S.lvl>=7&&b.save==='DES'?0:Math.floor(base/2)):base;if(!dg)log('💨 Evasão! Você escapa por completo.');danoHeroi(dg,b.n);return;
+      const bs=m.dmx>1?Math.round(base*m.dmx):base,dg=ok?(S.classe==='ladino'&&S.lvl>=7&&b.save==='DES'?0:Math.floor(bs/2)):bs;if(!dg)log('💨 Evasão! Você escapa por completo.');danoHeroi(dg,b.n);return;
     }
   }
   const lista=m.ataques||[m.alt[d(m.alt.length)-1]];
@@ -3113,7 +1836,7 @@ function spr(x,y,fn,ox=80,oy=104){
 const LZ=document.createElement('canvas');LZ.width=W;LZ.height=H;const LZx=LZ.getContext('2d');
 function mkSprLuz(rgb,a0){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,`rgba(${rgb},${a0})`);gr.addColorStop(.45,`rgba(${rgb},${a0*.45})`);gr.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=gr;x.fillRect(0,0,128,128);return c}
 const LUZ_O=mkSprLuz('255,200,60',.6),LUZ=mkSprLuz('0,0,0',1),LUZQ=mkSprLuz('255,150,60',.5),LUZF=mkSprLuz('255,255,255',.5),LUZV=mkSprLuz('255,80,20',.5),LUZC=mkSprLuz('110,170,255',.5),LUZR=mkSprLuz('180,100,255',.5);
-const ESCUR={campo:[0,'0,0,0'],cripta:[.55,'8,6,24'],floresta:[.30,'4,18,12'],pantano:[.36,'6,20,18'],colinas:[.05,'30,20,0'],cristal:[.45,'4,8,40'],tundra:[0,'0,0,0'],deserto:[0,'0,0,0'],vulcao:[.42,'30,4,0'],abismo:[.55,'14,4,34']};
+const ESCUR={campo:[0,'0,0,0'],cripta:[.55,'8,6,24'],floresta:[.30,'4,18,12'],pantano:[.36,'6,20,18'],colinas:[.05,'30,20,0'],cristal:[.45,'4,8,40'],tundra:[0,'0,0,0'],deserto:[0,'0,0,0'],vulcao:[.42,'30,4,0'],abismo:[.55,'14,4,34'],geleira:[0,'0,0,0'],selva:[.35,'2,22,10'],tumba:[.30,'30,20,0'],nuvens:[0,'0,0,0'],costa:[.25,'4,14,30'],forja:[.45,'30,6,0'],fortaleza:[.55,'12,6,30'],canion:[.05,'30,14,0'],santuario:[0,'0,0,0'],trono:[.50,'30,4,10']};
 const NEVOA={cripta:'150,140,190',pantano:'150,200,170',abismo:'140,90,220',floresta:'170,210,180',vulcao:'120,50,30',tundra:'230,240,255',cristal:'120,150,255'};
 const FOGS=mkSprLuz('255,255,255',.5);
 function luzes(t,h){
@@ -3414,6 +2137,7 @@ const AMBS={
   abismo:{r:[['bandpass',1500,3,.01,.13,.9]],o:[[55,'sine',.05,.07],[58.3,'sine',.04,.09],[110.5,'triangle',.012,.05]],ev:[['sussurro',5,12],['rugido',14,30]]}
 };
 AMBS.dungeon=AMBS.cripta;
+Object.assign(AMBS,{geleira:AMBS.tundra,selva:AMBS.floresta,tumba:AMBS.cripta,nuvens:AMBS.colinas,costa:AMBS.pantano,forja:AMBS.vulcao,fortaleza:AMBS.abismo,canion:AMBS.deserto,santuario:AMBS.cristal,trono:AMBS.abismo});
 function ambParar(a,rapido){
   if(!a)return;a.vivo=false;a.timers.forEach(clearTimeout);
   const c=SOM.ctx,t=c.currentTime;a.g.gain.cancelScheduledValues(t);a.g.gain.setValueAtTime(a.g.gain.value,t);a.g.gain.linearRampToValueAtTime(0,t+(rapido?.05:1.1));
@@ -6027,7 +4751,18 @@ const ARTE={
  tundra:  {a:'#dce8f2',b:'#e8f2fa',d:'#b6cbe0',h:'#ffffff',trilha:'#c8d8e8',luz:'rgba(150,190,255,.10)'},
  deserto: {a:'#d3b577',b:'#dbc084',d:'#b9975a',h:'#ecd9a4',trilha:'#c6a56a',luz:'rgba(255,200,100,.10)'},
  vulcao:  {a:'#3a2a2a',b:'#413030',d:'#241616',h:'#5c4040',trilha:'#2c1d1d',luz:'rgba(120,20,0,.20)'},
- abismo:  {a:'#1e1736',b:'#251c42',d:'#120d24',h:'#4a2f80',trilha:'#171028',luz:'rgba(70,20,120,.22)'}
+ abismo:  {a:'#1e1736',b:'#251c42',d:'#120d24',h:'#4a2f80',trilha:'#171028',luz:'rgba(70,20,120,.22)'},
+ // ----- caças dos níveis 20–40 (v84) -----
+ geleira:  {a:'#b6d4ea',b:'#c4e0f2',d:'#8fb6d6',h:'#ffffff',trilha:'#9fc2de',luz:'rgba(130,190,255,.14)'},
+ selva:    {a:'#1d5a2a',b:'#246b32',d:'#103c1a',h:'#3f9a4a',trilha:'#5a4a2a',luz:'rgba(10,60,20,.22)'},
+ tumba:    {a:'#cdb06e',b:'#d6bb7c',d:'#a88a4c',h:'#ecd9a4',trilha:'#b59a5a',luz:'rgba(255,210,120,.10)'},
+ nuvens:   {a:'#dfe6f2',b:'#eaf0fa',d:'#b9c7e0',h:'#ffffff',trilha:'#cfd8ea',luz:'rgba(255,255,255,.12)'},
+ costa:    {a:'#2d5f7a',b:'#356d88',d:'#1e4a62',h:'#6fc0d8',trilha:'#8a7a5a',luz:'rgba(20,90,140,.18)'},
+ forja:    {a:'#2e231c',b:'#37291f',d:'#1b120e',h:'#6a4a38',trilha:'#241812',luz:'rgba(140,50,0,.22)'},
+ fortaleza:{a:'#27222f',b:'#2f2938',d:'#17131d',h:'#4d4560',trilha:'#1f1a28',luz:'rgba(60,40,110,.20)'},
+ canion:   {a:'#b8723e',b:'#c27d46',d:'#8e5530',h:'#e0a56a',trilha:'#a36232',luz:'rgba(255,170,90,.10)'},
+ santuario:{a:'#efe7cc',b:'#f6efd8',d:'#d6c892',h:'#ffffff',trilha:'#e0d4a4',luz:'rgba(255,240,170,.16)'},
+ trono:    {a:'#2a0f14',b:'#34141a',d:'#16080b',h:'#6a2a30',trilha:'#1f0b0f',luz:'rgba(120,10,20,.24)'}
 };
 function montarBg(tipo){
   const T=ARTE[tipo]||ARTE.campo,c=bg.getContext('2d');c.clearRect(0,0,W,H);
@@ -6137,6 +4872,84 @@ function montarBg(tipo){
      add(9,(x,y)=>{sh(x,y+12,12);poly([[x-8,y+12],[x-5,y-20],[x,y-34],[x+5,y-18],[x+8,y+12]],'#3a2368');poly([[x,y-34],[x+5,y-18],[x+8,y+12],[x,y+12]],'#241440');P(x-1,y-28,2,26,'#b57aff');const g2=c.createRadialGradient(x,y-10,2,x,y-10,40);g2.addColorStop(0,'rgba(170,100,255,.28)');g2.addColorStop(1,'rgba(170,100,255,0)');c.fillStyle=g2;c.fillRect(x-40,y-50,80,80)});
      add(8,(x,y)=>pedra(x,y,R(.7,1.2),'#251a40','#3a2a60','#5a40a0'));
      add(6,(x,y)=>{P(x-6,y+3,12,2,'#c8c0d8');E(x-6,y+4,2,2,'#c8c0d8');E(x+6,y+4,2,2,'#c8c0d8')});
+     break;
+   case'geleira':
+     for(let i=0;i<50;i++){const x=R(0,W),y=R(30,H);E(x,y,R(8,22),R(2,5),'rgba(255,255,255,.5)')}
+     for(let i=0;i<26;i++){const x=R(0,W),y=R(30,H);P(x,y,R(3,10),1,'rgba(90,140,190,.4)')}
+     add(10,(x,y)=>pinheiro(x,y,R(.9,1.2),'#2a5a60','#35707a',true));
+     add(16,(x,y)=>cristal(x,y,R(.6,1.4),'#8fd0ff','#4a9ad0','#f0faff'));
+     add(8,(x,y)=>{E(x,y,26,8,'#6fa8d0');E(x-4,y-1,18,5,'#d8f0ff');for(let k=0;k<3;k++)P(x+R(-14,10),y+R(-2,3),6,1,'rgba(255,255,255,.8)')},30,W-30,70,H-14);
+     add(8,(x,y)=>pedra(x,y,R(.7,1.3),'#8fb0cc','#dff0ff','#ffffff'));
+     break;
+   case'selva':
+     for(let i=0;i<110;i++){tufo(R(0,W),R(30,H),i%2?'#0f3a1a':'#2f8a3c')}
+     add(16,(x,y)=>{sh(x,y+4,11);E(x,y,12,8,'#0f4a22');E(x-3,y-2,8,5,'#2f8a3c');P(x+2,y-3,2,2,'#ff6aa0')});
+     add(14,(x,y)=>{P(x,y,2,5,'#f0e6c8');E(x+1,y,5,3,'#d84a8a');P(x,y-1,2,1,'#fff')},0,W,60,H);
+     add(6,(x,y)=>{E(x,y+4,22,7,'#1a4a40');E(x-4,y+3,15,4,'#2c7a68');for(let k=0;k<4;k++)P(x+R(-14,12),y+R(0,6),2,1,'rgba(200,255,230,.45)')},30,W-30,70,H-20);
+     add(10,(x,y)=>pedra(x,y,.8,'#3c5a3a','#5a8a50','#7ab070'));
+     add(18,(x,y)=>arvore(x,y,R(1.1,1.5),'#0d3318','#1a5a2a','#3a9a48'));
+     break;
+   case'tumba':
+     for(let i=0;i<8;i++){const y=R(60,H),x=R(0,W);c.strokeStyle='rgba(120,80,30,.14)';c.lineWidth=2;c.beginPath();c.moveTo(x-60,y);c.quadraticCurveTo(x,y-10,x+60,y);c.stroke()}
+     add(11,(x,y)=>{sh(x,y+12,12);P(x-6,y-12,12,24,'#c0a468');P(x-7,y-14,14,4,'#d8be84');P(x-6,y-12,3,24,'#a88a4c');P(x-1,y-8,2,5,'#6a5230');P(x-1,y+1,2,5,'#6a5230')});
+     add(5,(x,y)=>{sh(x,y+10,22);poly([[x-22,y+10],[x,y-26],[x+22,y+10]],'#b89a5a');poly([[x,y-26],[x+22,y+10],[x+4,y+10]],'#9a7e44');P(x-1,y-26,2,5,'#ffd24d')});
+     add(12,(x,y)=>pedra(x,y,R(.7,1.3),'#a08256','#c4a674','#e0c892'));
+     add(7,(x,y)=>{P(x-5,y-2,10,3,'#e6e0cc');E(x-6,y-1,3,3,'#e6e0cc');E(x+6,y-1,3,3,'#e6e0cc');P(x+9,y-10,2,12,'#e6e0cc')});
+     add(4,(x,y)=>{P(x-1,y-4,2,14,'#4a3a2a');P(x-4,y-9,8,6,'#f39c12');P(x-2,y-13,4,6,'#f7dc6f');const g2=c.createRadialGradient(x,y-8,2,x,y-8,60);g2.addColorStop(0,'rgba(255,170,60,.30)');g2.addColorStop(1,'rgba(255,170,60,0)');c.fillStyle=g2;c.fillRect(x-60,y-68,120,120)});
+     break;
+   case'nuvens':
+     for(let i=0;i<40;i++){const x=R(0,W),y=R(30,H);E(x,y,R(14,40),R(4,9),'rgba(255,255,255,.55)')}
+     add(10,(x,y)=>{sh(x,y+12,10);P(x-5,y-18,10,32,'#f4f0e8');P(x-7,y-20,14,4,'#ffffff');P(x-7,y+12,14,3,'#d8d2c4');P(x-5,y-18,2,32,'#d8d2c4')});
+     add(12,(x,y)=>cristal(x,y,R(.6,1.2),'#bfe0ff','#7fb0e8','#ffffff'));
+     add(8,(x,y)=>{E(x,y,30,9,'#f6f8ff');E(x-6,y-2,20,6,'#ffffff');E(x+10,y,14,5,'#e4eaf8')},30,W-30,70,H-14);
+     add(6,(x,y)=>pedra(x,y,.8,'#c8d2e8','#e8f0ff','#ffffff'));
+     break;
+   case'costa':
+     for(let i=0;i<40;i++){const x=R(0,W),y=R(40,H);c.strokeStyle='rgba(180,230,255,.28)';c.lineWidth=1;c.beginPath();c.moveTo(x-8,y);c.quadraticCurveTo(x,y-3,x+8,y);c.stroke()}
+     add(8,(x,y)=>{E(x,y+4,34,11,'#1e4a62');E(x,y+3,30,9,'#2f7a9a');E(x-6,y+1,18,4,'#8fd8f0');for(let k=0;k<5;k++)P(x+R(-20,18),y+R(-1,6),3,1,'rgba(255,255,255,.7)')},40,W-40,70,H-14);
+     add(14,(x,y)=>pedra(x,y,R(.7,1.4),'#3a5a6a','#5a8498','#8ab8cc'));
+     add(10,(x,y)=>{sh(x,y+4,7);E(x,y,6,4,'#f0d8c8');E(x,y-1,4,2,'#ffb8a0')});
+     add(5,(x,y)=>{sh(x,y+10,14);P(x-2,y-16,4,26,'#6a4a2a');poly([[x-12,y-14],[x,y-24],[x+12,y-14],[x,y-10]],'#c0392b')});
+     add(10,(x,y)=>{P(x,y,1,6,'#2f8a5a');P(x+2,y-3,1,9,'#3aa06a');P(x+4,y,1,6,'#2f8a5a')});
+     break;
+   case'forja':
+     c.strokeStyle='#ff6a1f';c.lineWidth=2;
+     for(let i=0;i<16;i++){let x=R(0,W),y=R(40,H);c.beginPath();c.moveTo(x,y);for(let k=0;k<6;k++){x+=R(-12,14);y+=R(-8,10);c.lineTo(x,y)}c.shadowColor='#ff7a2a';c.shadowBlur=6;c.stroke();c.shadowBlur=0}
+     add(5,(x,y)=>{E(x,y+4,30,10,'#8a2a08');E(x,y+3,26,8,'#ff5a14');E(x-4,y+2,16,4,'#ffb347');const g2=c.createRadialGradient(x,y,4,x,y,56);g2.addColorStop(0,'rgba(255,100,20,.35)');g2.addColorStop(1,'rgba(255,100,20,0)');c.fillStyle=g2;c.fillRect(x-56,y-56,112,112)},40,W-40,70,H-14);
+     add(6,(x,y)=>{sh(x,y+10,14);P(x-12,y-2,24,6,'#3a3a44');P(x-8,y-8,16,6,'#4a4a56');P(x-4,y+4,8,8,'#2a2a32');P(x-12,y-2,24,2,'#6a6a78')});
+     add(10,(x,y)=>pedra(x,y,R(.7,1.4),'#2a1c1c','#4a3030','#6a4848'));
+     add(5,(x,y)=>{sh(x,y+10,10);P(x-4,y-24,8,34,'#2a2a30');P(x-6,y-26,12,4,'#4a4a52');const g2=c.createRadialGradient(x,y-26,2,x,y-26,30);g2.addColorStop(0,'rgba(255,120,40,.45)');g2.addColorStop(1,'rgba(255,120,40,0)');c.fillStyle=g2;c.fillRect(x-30,y-56,60,60)});
+     break;
+   case'fortaleza':
+     for(let y=0;y<H;y+=24)for(let x=(y/24%2)*12;x<W;x+=24){P(x,y,24,1,'#17131d');P(x,y,1,24,'#17131d');if(Math.random()<.2)P(x+2,y+2,10,8,'rgba(255,255,255,.04)')}
+     add(9,(x,y)=>{sh(x,y+12,12);P(x-8,y-26,16,40,'#3a3348');P(x-10,y-28,20,5,'#4d4560');P(x-8,y-26,4,40,'#2a2536');for(let k=0;k<3;k++)P(x-2,y-20+k*10,4,5,'#0e0b14')});
+     add(5,(x,y)=>{P(x-1,y-4,2,16,'#3a2c20');P(x-4,y-9,8,6,'#9a6aff');P(x-2,y-13,4,6,'#d8c0ff');const g2=c.createRadialGradient(x,y-8,2,x,y-8,60);g2.addColorStop(0,'rgba(150,100,255,.32)');g2.addColorStop(1,'rgba(150,100,255,0)');c.fillStyle=g2;c.fillRect(x-60,y-68,120,120)});
+     add(8,(x,y)=>pedra(x,y,R(.7,1.2),'#3a3348','#5a5070','#7a6ea0'));
+     add(8,(x,y)=>{P(x-5,y-2,10,3,'#c8c0d8');E(x-6,y-1,3,3,'#c8c0d8');E(x+6,y-1,3,3,'#c8c0d8')});
+     P(0,0,W,28,'#17131d');for(let x=0;x<W;x+=24){P(x,8,24,1,'#0e0b14');P(x+(x%48?12:0),17,1,11,'#0e0b14')}P(0,28,W,3,'#0e0b14');
+     break;
+   case'canion':
+     for(let i=0;i<12;i++){const y=R(60,H),x=R(0,W);c.strokeStyle='rgba(90,40,10,.18)';c.lineWidth=2;c.beginPath();c.moveTo(x-70,y);c.quadraticCurveTo(x,y-10,x+70,y);c.stroke()}
+     add(10,(x,y)=>{sh(x,y+12,18);poly([[x-16,y+12],[x-12,y-20],[x-4,y-34],[x+8,y-26],[x+14,y-8],[x+18,y+12]],'#9a5530');poly([[x-4,y-34],[x+8,y-26],[x+14,y-8],[x+4,y+12],[x-4,y-6]],'#7a3f20');P(x-10,y-12,16,2,'#c27d46');P(x-8,y-2,18,2,'#c27d46')});
+     add(14,(x,y)=>pedra(x,y,R(.7,1.4),'#8e5530','#b8723e','#e0a56a'));
+     add(8,(x,y)=>{sh(x,y+10,10);P(x-3,y-14,6,26,'#5a7a3a');P(x-9,y-8,4,10,'#5a7a3a');P(x+5,y-10,4,11,'#5a7a3a');P(x-1,y-14,2,26,'#7aa04e')});
+     add(7,(x,y)=>{P(x-5,y-2,10,3,'#e6e0cc');E(x-6,y-1,3,3,'#e6e0cc');E(x+6,y-1,3,3,'#e6e0cc');P(x+9,y-10,2,12,'#e6e0cc')});
+     add(5,(x,y)=>{sh(x,y+6,9);E(x,y,8,5,'#ffd24d');E(x-2,y-1,5,3,'#fff0a0')});
+     break;
+   case'santuario':
+     for(let i=0;i<40;i++){const x=R(0,W),y=R(20,H);P(x,y,2,2,'#ffe98a');P(x-1,y,4,1,'rgba(255,240,170,.45)');P(x,y-1,1,4,'rgba(255,240,170,.45)')}
+     add(11,(x,y)=>{sh(x,y+12,10);P(x-5,y-22,10,36,'#fffaf0');P(x-8,y-24,16,4,'#ffffff');P(x-8,y+12,16,3,'#e0d4a4');P(x-5,y-22,2,36,'#e8dcb4');P(x-9,y-26,18,3,'#ffd24d')});
+     add(14,(x,y)=>cristal(x,y,R(.6,1.2),'#ffe27a','#d9a82a','#fffbe0'));
+     add(6,(x,y)=>{E(x,y,22,7,'#f3e6b0');E(x-4,y-1,14,4,'#ffffff');for(let k=0;k<4;k++)P(x+R(-14,12),y+R(-3,3),2,1,'#fff6c8')},30,W-30,70,H-14);
+     add(5,(x,y)=>{sh(x,y+10,12);P(x-1,y-20,2,32,'#d9a82a');P(x-8,y-14,16,2,'#d9a82a');E(x,y-24,5,5,'#ffe98a')});
+     break;
+   case'trono':
+     c.strokeStyle='#d4a017';c.lineWidth=1.5;
+     for(let i=0;i<14;i++){let x=R(0,W),y=R(40,H);c.beginPath();c.moveTo(x,y);for(let k=0;k<5;k++){x+=R(-10,12);y+=R(-6,8);c.lineTo(x,y)}c.shadowColor='#ffb347';c.shadowBlur=5;c.stroke();c.shadowBlur=0}
+     add(10,(x,y)=>{sh(x,y+12,12);P(x-7,y-28,14,42,'#3a1a20');P(x-9,y-30,18,5,'#5a2a30');P(x-7,y-28,4,42,'#24090e');P(x-1,y-18,2,24,'#d4a017')});
+     add(9,(x,y)=>{sh(x,y+8,14);E(x,y,13,7,'#e6dcc4');P(x-10,y-2,20,5,'#d8ccb0');E(x-5,y-2,3,3,'#16080b');E(x+5,y-2,3,3,'#16080b');P(x-12,y-6,3,6,'#e6dcc4');P(x+9,y-6,3,6,'#e6dcc4')});
+     add(7,(x,y)=>{E(x,y+4,28,9,'#8a2a08');E(x,y+3,24,7,'#ff5a14');E(x-4,y+2,14,4,'#ffb347');const g2=c.createRadialGradient(x,y,4,x,y,52);g2.addColorStop(0,'rgba(255,100,20,.35)');g2.addColorStop(1,'rgba(255,100,20,0)');c.fillStyle=g2;c.fillRect(x-52,y-52,104,104)},40,W-40,70,H-14);
+     add(8,(x,y)=>{sh(x,y+4,8);E(x,y,5,4,'#d4a017');E(x-4,y+1,3,2,'#ffe98a');E(x+4,y+2,3,2,'#ffe98a')});
      break;
   }
   D.sort((p,q)=>p[0]-q[0]).forEach(d=>d[1]());
@@ -7002,7 +5815,7 @@ for(const k in DUNGEONS){const o=DUNGEONS[k].ouro;for(const n in o)o[n]=Math.rou
 for(const k in SOLO)SOLO[k].ouro=Math.round(SOLO[k].ouro*OURO_K/10)*10;
 function snapHeroi(){
   const w=statsArma(),mg=S.classe==='mago'||S.classe==='druida',cm=cls().cast?castMod():0;
-  return{id:(typeof UID!=='undefined'&&UID)||'eu',n:S.nome,c:S.classe,l:S.lvl,hp:maxhp(),hpMax:maxhp(),ca:calcCA(),atk:mg?prof(S.lvl)+cm:w.b,w:{q:w.q,f:w.f,m:w.m},rd:ROUND*ritmoArma(),svd:bonusSalva('DES'),cast:cm,prof:prof(S.lvl),crit:critMin(),nAt:nAtaques(),vs:vgAtiva()?vgNv():0,pots:{...S.inv},ap:S.botPot!==false,r:S.raca||'',eq:{...S.equip}};
+  return{id:(typeof UID!=='undefined'&&UID)||'eu',n:S.nome,c:S.classe,l:S.lvl,hp:maxhp(),hpMax:maxhp(),ca:calcCA(),atk:mg?prof(S.lvl)+cm:w.b,w:{q:w.q,f:w.f,m:w.m+Math.round((w.q*(w.f+1)/2+w.m)*(epicMult()-1))},rd:ROUND*ritmoArma(),svd:bonusSalva('DES'),cast:cm,prof:prof(S.lvl),crit:critMin(),nAt:nAtaques(),vs:vgAtiva()?vgNv():0,pots:{...S.inv},ap:S.botPot!==false,r:S.raca||'',eq:{...S.equip}};
 }
 
 // ===================== DUNGEON: SAGUÃO, REDE E TELA DE BATALHA =====================
@@ -7016,14 +5829,14 @@ function dgAliado(c,l,i){
   const P=prof(l),T={guerreiro:[8.4,20,6,5,0],paladino:[7.4,20,5,4,3],clerigo:[7.2,20,2,1,4],mago:[6.1,15,5,0,4],barbaro:[9.6,17,6,5,0],ladino:[6.4,17,6,4,0],druida:[6.6,17,2,1,4],patrulheiro:[7.6,18,6,4,2]}[c];
   const alto=l>=18;
   return{id:'sim'+i,n:'Aliado '+CLASSES[c].n,c,l,hp:Math.round(T[0]*l),hpMax:Math.round(T[0]*l),ca:T[1],atk:P+T[2],w:{q:1,f:8,m:T[3]+Math.floor(P/2)},rd:ROUND,svd:2,cast:T[4]?T[4]+(alto?1:0):0,prof:P,
-    crit:c==='guerreiro'?(l>=15?18:19):20,nAt:(c==='guerreiro'||c==='paladino'||c==='barbaro'||c==='patrulheiro')?(l>=11&&c==='guerreiro'?3:l>=5?2:1):1,pots:alto?{cura:0,maior:0,superior:4,suprema:2}:{cura:4,maior:3,superior:0,suprema:0},sim:true};
+    crit:c==='guerreiro'?(l>=15?18:19):20,nAt:nAtCL(c,l),pots:alto?{cura:0,maior:0,superior:4,suprema:2}:{cura:4,maior:3,superior:0,suprema:0},sim:true};
 }
 function dgEq(e){const o={};if(e&&typeof e==='object')for(const k of ['cabeca','corpo','luvas','calcas','pes','arma','escudo']){const v=e[k];if(typeof v==='string'&&ITENS[v])o[k]=v}return o}
 function dgSane(s){ // valida o snapshot de outro jogador (cliente não confiável)
   if(!s||typeof s!=='object'||!CLASSES[s.c])return null;const n=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v)||0));
   const l=n(s.l,1,MAXLVL);
-  return{id:String(s.id).slice(0,40),n:String(s.n||'Herói').slice(0,16),c:s.c,l,hp:n(s.hpMax,10,320),hpMax:n(s.hpMax,10,320),ca:n(s.ca,8,32),atk:n(s.atk,0,22),
-    w:{q:n(s.w&&s.w.q,0,4),f:n(s.w&&s.w.f,0,12),m:n(s.w&&s.w.m,0,18)},rd:Math.max(1,Math.min(2,+s.rd||1.2)),svd:n(s.svd,-3,15),cast:n(s.cast,0,8),prof:n(s.prof,2,6),crit:n(s.crit,18,20),nAt:n(s.nAt,1,4),vs:s.c==='paladino'?n(s.vs,0,6):0,
+  return{id:String(s.id).slice(0,40),n:String(s.n||'Herói').slice(0,16),c:s.c,l,hp:n(s.hpMax,10,2500),hpMax:n(s.hpMax,10,2500),ca:n(s.ca,8,50),atk:n(s.atk,0,45),
+    w:{q:n(s.w&&s.w.q,0,4),f:n(s.w&&s.w.f,0,12),m:n(s.w&&s.w.m,0,90)},rd:Math.max(1,Math.min(2,+s.rd||1.2)),svd:n(s.svd,-3,30),cast:n(s.cast,0,16),prof:n(s.prof,2,14),crit:n(s.crit,18,20),nAt:n(s.nAt,1,8),vs:s.c==='paladino'?n(s.vs,0,6):0,
     pots:{cura:n(s.pots&&s.pots.cura,0,99),maior:n(s.pots&&s.pots.maior,0,99),superior:n(s.pots&&s.pots.superior,0,99),suprema:n(s.pots&&s.pots.suprema,0,99)},
     r:RACAS[s.r]?s.r:'',eq:dgEq(s.eq)};
 }
@@ -7554,7 +6367,7 @@ const recFeitos=()=>Object.keys(S.rd.ok).filter(d=>+d!==31).length;
 function recPode(){recGaranta();return !S.rd.ok[recDiaNum()]&&S.rd.seg>=REC_MIN}
 function recCurto(r){
   if(r.t==='multi')return r.l.map(recCurto).join(' + ');
-  return r.t==='ouro'?'💰'+rcOuro(r.v).toLocaleString('pt-BR'):r.t==='pot'?'🧪'+r.v+'×'+({cura:'Cura',maior:'Maior',superior:'Superior',suprema:'Suprema'})[r.id]:r.t==='xp'?'✨'+r.v.toLocaleString('pt-BR')+' XP':r.t==='xpn'?'✨'+r.v+'% XP':r.t==='perg'?'📜 Perg.':r.t==='mat'?'🔩'+r.v+'×'+MATS[r.id].n:r.t==='titulo'?'🏷️ '+r.id:r.t==='aura'?'🌟 Aura':BAUS.free[r.id].ic+' '+BAUS.free[r.id].n}
+  return r.t==='ouro'?'💰'+rcOuro(r.v).toLocaleString('pt-BR'):r.t==='pot'?'🧪'+r.v+'×'+({cura:'Cura',maior:'Maior',superior:'Superior',suprema:'Suprema',lendaria:'Lendária',divina:'Divina',celestial:'Celestial'})[r.id]:r.t==='xp'?'✨'+r.v.toLocaleString('pt-BR')+' XP':r.t==='xpn'?'✨'+r.v+'% XP':r.t==='perg'?'📜 Perg.':r.t==='mat'?'🔩'+r.v+'×'+MATS[r.id].n:r.t==='titulo'?'🏷️ '+r.id:r.t==='aura'?'🌟 Aura':BAUS.free[r.id].ic+' '+BAUS.free[r.id].n}
 function recLongo(r,vip){
   if(r.t==='multi')return r.l.map(a=>recLongo(a,vip)).join(' + ');
   if(r.t==='ouro')return rcOuro(r.v).toLocaleString('pt-BR')+' moedas de ouro (base '+r.v.toLocaleString('pt-BR')+' × '+rcFator().toFixed(2).replace('.',',')+' pelo seu nível)';
@@ -7617,7 +6430,7 @@ function recRepor(d){   // usa uma Ficha de Reposição para recuperar um dia pe
 // ----- interface -----
 let recAba='meu',recMsg=null;
 const fmtT=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
-const REC_IC={cura:'🧪',maior:'🧪',superior:'🧪',suprema:'🧪'},REC_COR={cura:'#e0384a',maior:'#e8892f',superior:'#9b59d0',suprema:'#e0b020'};
+const REC_IC={cura:'🧪',maior:'🧪',superior:'🧪',suprema:'🧪',lendaria:'🧪',divina:'🧪',celestial:'🧪'},REC_COR={cura:'#e0384a',maior:'#e8892f',superior:'#9b59d0',suprema:'#e0b020',lendaria:'#ff6a3d',divina:'#4dd0e1',celestial:'#fff4a8'};
 const recK=n=>n>=10000?Math.round(n/1000)+'k':n>=1000?(n/1000).toFixed(1).replace('.0','').replace('.',',')+'k':String(n);
 function recIcone(r,vip){
   if(r.t==='multi'){const pri=['aura','bau','titulo','mat','ouro'];let a=r.l[0];for(const t of pri){const f=t==='mat'?(r.l.find(x=>x.t==='mat'&&x.id==='essencia')||r.l.find(x=>x.t==='mat')):r.l.find(x=>x.t===t);if(f){a=f;break}}
@@ -7692,7 +6505,7 @@ function passeGaranta(){
   if(!S.pass.dia||S.pass.dia.d!==hoje)S.pass.dia={d:hoje};
 }
 // O passe acompanha o NÍVEL DO PERSONAGEM: o nível N do passe libera a recompensa N assim que o personagem chega ao nível N (nível 1 já libera a primeira).
-// Como o personagem para no nível 20, os níveis 21 a 30 do passe são conquistados com PP (Pontos de Passe).
+// O passe acompanha o personagem só até o nível 20; os níveis 21 a 30 do passe são conquistados com PP (Pontos de Passe).
 const PASSE_LVL=20;
 const passeNivel=()=>{passeGaranta();return S.lvl<PASSE_LVL?Math.max(1,S.lvl):Math.min(PASSE_NIV,PASSE_LVL+Math.floor(S.pass.xp/PASSE_XP))};
 // o Premium libera as três trilhas e dá +10% de PP
@@ -7974,6 +6787,13 @@ setInterval(()=>{if(!S)return;pfGaranta();pfSubscrever();pfDmLigar();const b=$('
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v84',data:'11/12/2026',titulo:'Nível máximo 40, Dádivas Épicas e 10 novas caças',itens:[
+  {ic:'⭐',t:'Nível máximo 40',antes:'Os personagens paravam no nível 20.',agora:'Agora vão até o <b>nível 40</b> (a base já está pronta para chegar ao 60). A tabela de XP, o bônus de proficiência (+7 a +11), os pontos de atributo (+2 a cada 4 níveis a partir do 24) e as Características de cada classe foram estendidos. O <b>limite de cada atributo sobe</b>: 20 até o nível 20 e +1 a cada 4 níveis (25 no nível 40).'},
+  {ic:'💫',t:'Dádivas Épicas (níveis 21+)',antes:'',agora:'A cada nível acima de 20 o personagem ganha <b>PV extras</b>, <b>mais dano</b> (+5% por nível; Mago e Clérigo +35% e +30%, para acompanhar os ataques extras dos marciais) e <b>+1 de CA a cada 4 níveis</b>. Os monstros das caças novas também ficam um pouco mais fortes a cada caça. Mais ataques por rodada: Guerreiro 5 no nível 30 e 6 no nível 40; Paladino, Bárbaro e Patrulheiro 3 no nível 25 e 4 no nível 38. Conjuradores ganham <b>novos espaços de magia</b> e os truques causam um dado a mais nos níveis 25 e 33.'},
+  {ic:'🗺️',t:'10 novas caças (níveis 20–40)',antes:'',agora:'<b>Geleira Eterna</b> (20–22), <b>Selva Esmeralda</b> (22–24), <b>Tumbas da Esfinge</b> (24–26), <b>Cidadela das Nuvens</b> (26–28), <b>Costa Tempestuosa</b> (28–30), <b>Forja Infernal</b> (30–32), <b>Fortaleza das Trevas</b> (32–34), <b>Cânions Dourados</b> (34–36), <b>Santuário Celestial</b> (36–38) e <b>Trono dos Dragões</b> (38–40). Cada uma tem cenário, ambiente sonoro e 2 monstros do SRD (ND 13 a 24): dragões adultos e anciões, diabos, a Esfinge, o Lich e mais. Chefes, drops e materiais próprios em todas.'},
+  {ic:'🧪',t:'Poções novas',antes:'',agora:'<b>Cura Lendária</b> (nível 20), <b>Cura Divina</b> (nível 28) e <b>Cura Celestial</b> (nível 36), à venda na Cidade do Dragão e dropadas pelos monstros das caças novas.'},
+  {ic:'🏆',t:'Novas conquistas',antes:'',agora:'<b>Herói Épico</b> (nível 30) e <b>Lenda de Eldória</b> (nível 40).'}
+ ]},
  {id:'v83',data:'11/12/2026',titulo:'4 novas classes, 2 novas raças e correção do log de atualizações',itens:[
   {ic:'📜',t:'Log de atualizações parado',antes:'Com o bot ligado a lista de atualizações voltava ao topo sozinha, impedindo a leitura.',agora:'A tela do log não é mais redesenhada enquanto você lê: ela fica <b>parada onde você parou</b>, mesmo com o bot ligado e o personagem subindo de nível. As outras telas do Catálogo também mantêm a posição da rolagem.'},
   {ic:'🪓',t:'Classe: Bárbaro',antes:'',agora:'d12 de vida, armaduras leves/médias e escudo. <b>Fúria</b> (usos por descanso, +dano e metade do dano físico recebido), Defesa sem Armadura (CA = 10 + DES + CON), Ataque Extra no nível 5, Crítico Brutal, Fúria Implacável. Caminhos: <b>Berserker, Guerreiro Totêmico (Urso), Coração de Águia</b>. Manobras próprias.'},
@@ -8086,6 +6906,8 @@ const ACH=[
  {id:'n1',ic:'⭐',n:'Aventureiro',d:'Chegue ao nível 5',max:5,v:()=>S.lvl,rw:200},
  {id:'n2',ic:'⭐',n:'Veterano',d:'Chegue ao nível 10',max:10,v:()=>S.lvl,rw:1000},
  {id:'n3',ic:'🌟',n:'Lenda Viva',d:'Chegue ao nível 20',max:20,v:()=>S.lvl,rw:10000},
+ {id:'n4',ic:'💫',n:'Herói Épico',d:'Chegue ao nível 30',max:30,v:()=>S.lvl,rw:30000},
+ {id:'n5',ic:'👑',n:'Lenda de Eldória',d:'Chegue ao nível 40',max:40,v:()=>S.lvl,rw:80000},
  {id:'t1',ic:'⏳',n:'Dedicado',d:'Jogue por 1 hora',max:3600,v:s=>s.t,fm:cqT,rw:300},
  {id:'t2',ic:'⏳',n:'Viciado em Eldória',d:'Jogue por 24 horas',max:86400,v:s=>s.t,fm:cqT,rw:5000}
 ];
@@ -8119,7 +6941,7 @@ function potqUI(){
   b.onclick=()=>{if(S&&S.local==='hunt')beber()};
   document.addEventListener('keydown',e=>{if((e.key==='q'||e.key==='Q')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(S&&S.local==='hunt')beber()}});
 }
-function potqTick(){const b=document.getElementById('potq');if(!b||!S)return;const n=S.inv.cura+S.inv.maior+S.inv.superior+S.inv.suprema,h=S.local==='hunt';
+function potqTick(){const b=document.getElementById('potq');if(!b||!S)return;const n=nPocoes(),h=S.local==='hunt';
   const k=h+'|'+n;if(k===potqK)return;potqK=k;b.hidden=!h;b.disabled=!n;b.innerHTML='🧪 '+n+'<small>beber · tecla Q</small>'}
 // ---- alerta de PV baixo: contorno vermelho (draw.js) + coração batendo ----
 const hpBaixo=()=>S&&S.local==='hunt'&&S.hp>0&&S.hp<=maxhp()*.3;
@@ -8133,7 +6955,7 @@ function contornoPerigo(t,x,y){const f=Math.max(0,S.hp/maxhp()),vel=f<.12?150:f<
   g.restore()}
 // ---- tutorial ----
 const TUT=[
- ['👋 Bem-vindo a Eldória!','Você é um aventureiro de <b>D&amp;D 5e</b>. Cace monstros, suba até o <b>nível 20</b>, equipe-se e enfrente dungeons. Este guia rápido leva 1 minuto — e você pode <b>fechar quando quiser</b>.'],
+ ['👋 Bem-vindo a Eldória!','Você é um aventureiro de <b>D&amp;D 5e</b>. Cace monstros, suba até o <b>nível 40</b>, equipe-se e enfrente dungeons. Este guia rápido leva 1 minuto — e você pode <b>fechar quando quiser</b>.'],
  ['⚔️ Caçar com o Bot','Abra o menu <b>🤖 Bot</b> e ligue o <b>bot de ataque</b>: ele escolhe os alvos e ataca sozinho. Com o bot desligado, clique num monstro para atacá-lo.'],
  ['🧪 Poções','O <b>bot de poção</b> bebe sozinho quando seu PV chega a <b>60%</b>. Você também pode beber na hora com o botão 🧪 no canto da tela ou a tecla <b>Q</b>. Compre poções no <b>Mercado</b> (na cidade).'],
  ['🏕️ Refúgio','Com cerca de <b>30%</b> de PV o bot volta ao refúgio para se curar. Mas ele só funciona <b>10 vezes</b> por ida à hunt: depois disso, volte à cidade, compre poções e entre de novo.'],
@@ -8166,9 +6988,9 @@ function catMissoes(){
   const huntDe={};HUNTS.forEach((h,i)=>h.ids.forEach(id=>huntDe[id]=h));
   for(const id in MON){const m=MON[id],h=huntDe[id];if(!h)continue;
     const n=m.cr<=.25?40:m.cr<=3?30:m.cr<=7?20:15;
-    Q.push({id:'k_'+id,cat:'caca',ic:'⚔️',t:'Abata '+n+' '+m.n+(n>1&&!/s$/.test(m.n)?'s':''),d:h.emoji+' '+h.nome,max:n,prog:()=>catAbates(id),rw:[_o(Math.round((120+m.cr*160)/10)*10),_x(Math.round(m.xp*n*.4/10)*10||10)]})}
+    Q.push({id:'k_'+id,cat:'caca',ic:'⚔️',t:'Abata '+n+' '+m.n+(n>1&&!/s$/.test(m.n)?'s':''),d:h.emoji+' '+h.nome,max:n,prog:()=>catAbates(id),rw:[_o(Math.round((120+m.cr*160)/10)*10),_x((HUNTS.indexOf(h)>=10?Math.round(m.xp*h.fx*n*2/10)*10:Math.round(m.xp*n*.4/10)*10)||10)]})}
   [[3,'👑',_o(500),_p('maior',2)],[10,'👑',_o(1500),_b('raro')],[25,'👑',_o(4000),_b('epico')]].forEach(([n,ic,...rw])=>Q.push({id:'boss'+n,cat:'chefe',ic,t:'Derrote '+n+' chefes de hunt',d:'Chefes aparecem após abater monstros',max:n,prog:()=>S.est.chefes||0,rw}));
-  [[5,150],[10,500],[15,1500],[20,4000]].forEach(([n,o])=>Q.push({id:'lv'+n,cat:'prog',ic:'⭐',t:'Alcance o nível '+n,d:'Evolua seu aventureiro',max:n,prog:()=>S.lvl,rw:[_o(o),_p(n>=15?'superior':n>=10?'maior':'cura',3)]}));
+  [[5,150],[10,500],[15,1500],[20,4000],[25,8000],[30,15000],[35,28000],[40,50000]].forEach(([n,o])=>Q.push({id:'lv'+n,cat:'prog',ic:'⭐',t:'Alcance o nível '+n,d:'Evolua seu aventureiro',max:n,prog:()=>S.lvl,rw:[_o(o),_p(n>=25?'suprema':n>=15?'superior':n>=10?'maior':'cura',n>=25?5:3)]}));
   [[1000,_p('cura',3)],[10000,_p('maior',3)],[50000,_b('raro')]].forEach(([n,r])=>Q.push({id:'ouro'+n,cat:'prog',ic:'💰',t:'Colete '+n.toLocaleString('pt-BR')+' de ouro de monstros',d:'Ouro de abates em hunts',max:n,prog:()=>S.est.ouro||0,rw:[r]}));
   Q.push({id:'forja1',cat:'prog',ic:'⚒️',t:'Forje 1 item com o Ferreiro',d:'Cidade do Dragão · Eadric Forjaferro',max:1,prog:()=>S.est.forja||0,rw:[_o(300),_p('maior',2)]});
   Q.push({id:'forja5',cat:'prog',ic:'⚒️',t:'Forje 5 itens com o Ferreiro',d:'Use peças e essências de chefes',max:5,prog:()=>S.est.forja||0,rw:[_b('epico')]});
@@ -9386,6 +8208,44 @@ setInterval(()=>{try{if(S&&S.lvl>=SUB_MIN&&!S.sub&&!S.subVisto&&SUBS[S.classe]){
   for(const cl of ['barbaro','ladino','patrulheiro']){ESCOLHAS[cl]={};for(let t=1;t<=5;t++)ESCOLHAS[cl][t]=mkMan(cl,t)}
 })();
 
+// ===================== NÍVEIS ÉPICOS (21–40; preparado para 60) =====================
+// Acima do nível 20 o personagem recebe "Dádivas Épicas" automáticas: mais PV, +1 de CA a cada 4 níveis e dano maior.
+// Todos os números vivem aqui: para ir ao nível 60 basta subir MAXLVL (core.js) e calibrar estas constantes.
+const EPIC_L=20;
+const epicN=()=>S?Math.max(0,S.lvl-EPIC_L):0;
+const epicHp=()=>{const n=epicN();return n?Math.round(n*(EPIC.hpG[S.classe]||(cls().dv*EPIC.hpDado+EPIC.hpFixo))):0};   // PV extras por nível acima de 20
+const epicCA=()=>Math.floor(epicN()/EPIC.caCada);
+const epicMult=()=>1+(EPIC.danoG[S?S.classe:'']||EPIC.dano)*epicN();
+const attrMax=L=>20+Math.floor(Math.max(0,(L===undefined?(S?S.lvl:1):L)-EPIC_L)/EPIC.atrCada);   // limite de cada atributo: 20 até o nível 20, +1 a cada 4 níveis
+// ataques por rodada (guerreiro 6 no nv 40; paladino, bárbaro e patrulheiro 4)
+function nAtCL(c,L){
+  if(c==='guerreiro')return L>=40?6:L>=30?5:L>=20?4:L>=11?3:L>=5?2:1;
+  if(c==='paladino'||c==='barbaro'||c==='patrulheiro')return L>=38?4:L>=25?3:L>=5?2:1;
+  return 1;
+}
+// espaços de magia acima do nível 20: +1 espaço a cada 2 níveis (conjuradores plenos) ou a cada 3 (meio-conjuradores)
+(()=>{
+  const cf=[4,5,6,7,8,3,2,1,0],cp=[3,4,2,1,0];
+  for(let L=21;L<=60;L++){
+    const f=SLOTS_FULL[19].slice(),n=Math.floor((L-20)/2);for(let i=0;i<n;i++){f[cf[i%cf.length]]=(f[cf[i%cf.length]]||0)+1}
+    SLOTS_FULL[L-1]=f.map(v=>v||0);
+    const p=SLOTS_PAL[19].slice(),k=Math.floor((L-20)/3);for(let i=0;i<k;i++){p[cp[i%cp.length]]=(p[cp[i%cp.length]]||0)+1}
+    SLOTS_PAL[L-1]=p.map(v=>v||0);
+  }
+  // pontos de atributo: +2 a cada 4 níveis a partir do 24
+  const ex=[];for(let L=24;L<=60;L+=4)ex.push(L);
+  for(const k in CLASSES){const c=CLASSES[k];c.asi=c.asi.concat(ex.filter(l=>!c.asi.includes(l)));
+    const F=c.feat,conj=!!c.cast,at=nAtCL(k,40)>1;
+    F[21]='Dádivas Épicas: a cada nível acima do 20 você ganha PV extras e mais dano (+5% por nível; conjuradores plenos mais); +1 de CA a cada 4 níveis';
+    F[22]='Limite de atributo sobe +1 a cada 4 níveis (21 no nv 24, até 25 no nv 40)';
+    for(const l of ex)F[l]='+2 pontos de atributo (limite de atributo: '+attrMax(l)+')';
+    if(conj){F[26]='Novos espaços de magia a cada '+(c.pal?3:2)+' níveis';F[30]='Maestria Épica: mais um espaço de magia de alto nível'}
+    if(k==='guerreiro'){F[30]='5 ataques por rodada';F[40]='6 ataques por rodada · Lenda das Armas'}
+    else if(k==='paladino'||k==='barbaro'||k==='patrulheiro'){F[25]='3 ataques por rodada';F[38]='4 ataques por rodada'}
+    if(c.cast&&!c.pal){F[25]=(F[25]?F[25]+' · ':'')+'Truques causam um dado a mais';F[33]='Truques causam outro dado a mais'}
+    F[40]=(F[40]?F[40]+' · ':'')+'Lenda de Eldória: nível máximo atual'}
+})();
+
 // ===================== CLIMA E CICLO DIA/NOITE =====================
 // O relógio é o de Brasília (UTC-3), igual para todos os jogadores. O clima muda a cada 3 horas e sai de um sorteio
 // determinístico (mesma semente = mesmo clima para todos). Pequenos bônus premiam quem joga em cada momento.
@@ -9559,7 +8419,7 @@ function montar(){
   const h=H_(),cid=S.local==='cidade';$('menu').innerHTML='';
   const mk=(on,ic,nome,sub,fn)=>{const x=document.createElement('button');x.className='tab'+(on?' on':'');x.title=sub;x.innerHTML='<i>'+ic+'</i><span>'+nome+'</span>';x.onclick=fn;return x};
   const sep=()=>{const s=document.createElement('div');s.className='msep';return s};
-  const bh=mk(!cid,cid?'🧭':h.emoji,'Hunts',cid?'Escolha onde caçar (solo)':h.nome+' · nível '+h.min+'–'+h.max+' · solo',huntsAbrir);
+  const bh=mk(!cid,cid?'🧭':h.emoji,'Hunts',cid?'Escolha onde caçar (solo)':h.nome+' · nível '+h.min+'–'+Math.min(h.max,MAXLVL)+' · solo',huntsAbrir);
   const bc=mk(cid,'🏰','Cidade',cid?'Cidade do Dragão · você está aqui':'Cidade do Dragão · veja outros jogadores',()=>{if(S.local!=='cidade'){entrarCidade();salvar()}});
   const lj=mk(false,'🛒','Mercado',cid?'Visite as barracas da praça':'Itens básicos · avançados só na cidade',()=>{if(S.local==='cidade')log('🏰 No mercado, aproxime-se de uma barraca e tecle <b>E</b> (ou clique nela): Armeiro, Alquimista ou Mercador.');else lojaAbrir()});
   const bd=mk(false,'🕳️','Dungeon','Grupo de 5+ · Nv 10 e Nv 20',dgAbrir);
@@ -9591,7 +8451,7 @@ function hud(){
   const base=XPT[S.lvl-1];
   $('xptxt').textContent=prox?'XP '+S.xp+'/'+prox:'XP '+S.xp+' (nível máximo)';
   $('xpb').style.width=prox?((S.xp-base)/(prox-base)*100)+'%':'100%';
-  $('inv').textContent='💰 '+S.gold+' po   🧪 '+(S.inv.cura+S.inv.maior+S.inv.superior+S.inv.suprema)+' poções'+(S.local==='hunt'&&!refuIlim()?'   🏕️ '+refuRest()+'/'+REFU_MAX:'');
+  $('inv').textContent='💰 '+S.gold+' po   🧪 '+nPocoes()+' poções'+(S.local==='hunt'&&!refuIlim()?'   🏕️ '+refuRest()+'/'+REFU_MAX:'');
   const w=statsArma(),dano=w.q?w.q+'d'+w.f+sg(w.m):String(w.m);
   $('der').innerHTML=(racaInfo()?'<b>'+racaInfo().ic+' '+racaInfo().n+'</b> · '+racaInfo().tr.map(t=>t[0]).join(', ')+'<br>':'')+'Proficiência +'+prof(S.lvl)+' · Ataque '+sg(w.b)+' ('+w.n+(w.pf===false?', sem proficiência: sem bônus de ataque e mais lento':'')+') · Dano '+dano+(critMin()<20?' · Crítico '+critMin()+'–20':'')+(cls().cast?'<br>CD de magia '+dcMagia()+' · Ataque de magia '+sg(bonusMagia()):'')+'<br>Iniciativa '+sg(mod(S.A.DES))+' · Salvaguardas: '+cls().sv.map(k=>k+' '+sg(bonusSalva(k))).join(', ');
   {const b=$('botBtn');if(b){const em=b.querySelector('em');if(em)em.textContent=S.bot?'ON':'';b.classList.toggle('botOn',!!S.bot)}if(typeof botRender==='function'&&$('botm')&&!$('botm').hidden)botRender()}
@@ -9599,11 +8459,11 @@ function hud(){
 function attrsRender(){
   $('pts').textContent=S.pts>0?'✨ '+S.pts+' ponto'+(S.pts>1?'s':'')+' para distribuir':'';
   $('attrs').innerHTML=AT.map(k=>{const v=S.A[k];
-    return '<tr><td><b>'+k+'</b> <small class="mut">'+ATN[k]+'</small></td><td>'+v+'</td><td>'+sg(mod(v))+'</td><td style="width:34px">'+(S.pts>0&&v<20?'<button class="mais" data-k="'+k+'">+</button>':'')+'</td></tr>'}).join('');
+    return '<tr><td><b>'+k+'</b> <small class="mut">'+ATN[k]+'</small></td><td>'+v+'</td><td>'+sg(mod(v))+'</td><td style="width:34px">'+(S.pts>0&&v<attrMax()?'<button class="mais" data-k="'+k+'">+</button>':'')+'</td></tr>'}).join('');
 }
 $('attrs').onclick=e=>{
   const b=e.target.closest('button[data-k]');if(!b||S.pts<1)return;
-  const k=b.dataset.k;if(S.A[k]>=20)return;
+  const k=b.dataset.k;if(S.A[k]>=attrMax())return;
   const antes=maxhp();S.A[k]++;S.pts--;S.hp+=Math.max(0,maxhp()-antes);
   log('📈 '+ATN[k]+' aumentou para '+S.A[k]+'.');attrKey='';salvar();
 };
@@ -9755,7 +8615,7 @@ const botAtkAlt=()=>{if(S.local==='cidade'){log('🏰 Na cidade não há combate
 let botHtml='';
 function botRender(){
   const el=$('botb');if(!el)return;const pr=S.botPot!==false,hunt=S.local==='hunt';
-  const pocs=S.inv.cura+S.inv.maior+S.inv.superior+S.inv.suprema;
+  const pocs=nPocoes();
   const html=
    '<div class="bt-lin"><div><b>⚔️ Bot de ataque</b><small>Escolhe o alvo, ataca e usa as habilidades sozinho'+(hunt?'.':'. Disponível só nas hunts.')+'</small></div><button data-bt="atk" class="'+(S.bot?'on':'')+'">'+(S.bot?'LIGADO':'DESLIGADO')+'</button></div>'
   +'<div class="bt-lin"><div><b>🧪 Bot de poção</b><small>Bebe uma poção sozinho quando seu PV chega a 60% ou menos (usa a que melhor se encaixa no que falta).</small></div><button data-bt="pot" class="'+(pr?'on':'')+'">'+(pr?'LIGADO':'DESLIGADO')+'</button></div>'
@@ -9866,7 +8726,7 @@ function huntsAbrir(){$('hunts').hidden=false;huntsRender()}
 function huntsFechar(){$('hunts').hidden=true}
 function huntsRender(){
   $('hlista').innerHTML=HUNTS.map((h,i)=>{const trav=S.lvl<h.min,sup=S.lvl>=h.max;
-    return '<div class="item"><div class="ico" style="font-size:30px">'+h.emoji+'</div><div class="it-t"><b>'+h.nome+'</b><span class="tag">nível '+h.min+'–'+h.max+'</span>'+(S.local==='hunt'&&S.hunt===i?'<span class="tag">aqui</span>':'')+
+    return '<div class="item"><div class="ico" style="font-size:30px">'+h.emoji+'</div><div class="it-t"><b>'+h.nome+'</b><span class="tag">nível '+h.min+'–'+Math.min(h.max,MAXLVL)+'</span>'+(S.local==='hunt'&&S.hunt===i?'<span class="tag">aqui</span>':'')+
     '<p class="mut">'+h.mons.map(m=>m.n+' (ND '+crTxt(m.cr)+', '+Math.max(1,Math.round(m.xp*h.fx*xpMult(S.lvl)))+' XP, CA '+m.ca+', PV '+m.hp+')').join('<br>')+'</p>'+(sup?'<p class="warn" style="font-size:12px">Nível máximo superado: sem XP nem loot.</p>':'')+'</div><div class="buy"><button data-h="'+i+'"'+(trav?' disabled':'')+'>'+(trav?'🔒 Nv '+h.min:'Ir')+'</button></div></div>'}).join('');
 }
 $('hlista').onclick=e=>{const b=e.target.closest('button[data-h]');if(!b||b.disabled)return;entrar(+b.dataset.h);huntsFechar();salvar()};
