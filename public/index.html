@@ -10607,6 +10607,8 @@ window.CITY_IMG={dragao:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   if(id==='dragao'){
    M.sol=S_.filter(s=>!(s[1]===584&&s[3]===10&&s[0]<400));       // cerca que bloqueava a estrada do oeste
    const n=M.npcs.find(q=>q.id==='mestreprof');if(n)mov(n,700,628,642);
+   M.sol=M.sol.filter(s=>!((s[0]===894&&s[1]===602&&s[2]===132)||(s[0]===942&&s[1]===520&&s[2]===36)));   // fonte central: colisão antiga era maior e mais abaixo
+   M.sol.push([908,548,104,52],[946,492,28,56]);                                                          // bacia e estátua, do tamanho do desenho
    M.sol.push([442,255,38,300],[442,665,38,300],[1442,255,40,300],[1442,665,40,300],[440,282,1050,34]);   // muralha interna (não dá mais para andar em cima)
   }else{
    const dy={446:388,586:528,826:745,836:745};
