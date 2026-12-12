@@ -1079,7 +1079,9 @@ function matar(m){
 }
 function ganhar(m){
   faiscas(m.x,m.y,14,'#c9c9c9');if(S.lvl<H_().max)somFx('moeda');
-  if(S.lvl>=H_().max){log('💀 '+m.n+' derrotado, mas você já superou esta hunt: sem XP nem loot.');return}
+  if(S.lvl>=H_().max){{const xp=rnd(2,4);S.xp+=xp;{const st=stGaranta();if(st){st.k++;if(m.chefe)st.ch++}}msProg('kill',1);if(m.chefe)msProg('boss',1);
+    log('💀 '+m.n+' derrotado. Você já superou esta hunt: só +'+xp+' XP, sem loot (a missão conta).');
+    while(S.lvl<MAXLVL&&S.xp>=XPT[S.lvl])subirNivel();return}}
   const H=H_();const K=m.chefe?3:1;let xp=Math.max(1,Math.round(m.xp*K*(H.fx||1)*xpMult(S.lvl))),ouro=Math.max(1,Math.round(ouroMedio(m.cr)*K*rnd(.5,1.5)*(H.fg||1)));const mb=mundoBonus();xp=Math.max(1,Math.round(xp*(1+mb.xp)));ouro=Math.max(1,Math.round(ouro*(1+mb.ouro)));let roubo=0;if(vgAtiva()){roubo=Math.max(1,Math.round(xp*.1));xp-=roubo}
   S.xp+=xp;S.gold+=ouro;anGanho(m,xp,ouro);passeKill(!!m.chefe);stKill(m,xp,ouro);
   log('💀 '+m.n+' derrotado! +'+xp+' XP'+(roubo?' (+'+roubo+' para a Vingadora)':'')+', +'+ouro+' ouro.');
@@ -7224,6 +7226,11 @@ setInterval(()=>{if(!S)return;pfGaranta();pfSubscrever();pfDmLigar();const b=$('
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v96',data:'12/12/2026',titulo:'Missões em hunts superadas e Guerreiro animado',itens:[
+  {ic:'📜',t:'Missões contam em hunts já superadas',antes:'Ao passar do nível máximo da hunt, os monstros mortos não contavam para as missões.',agora:'Agora cada monstro (e Chefe) morto continua contando para as missões diárias. Você ganha só <b>2 a 4 XP</b> por monstro e nenhum loot.'},
+  {ic:'🗡️',t:'Novas conquistas: Abata Monstros',antes:'',agora:'4 conquistas novas para quem abate <b>100, 500, 5.000 e 50.000 monstros</b> em qualquer área de caça. Dão XP, poções e ouro (veja em Catálogo → Conquistas).'},
+  {ic:'⚔️',t:'Guerreiro humano com animação nova',antes:'O desenho inteiro balançava.',agora:'Parado ele respira e anda de verdade: pernas, espada e escudo se mexem separados.'}
+ ]},
  {id:'v95',data:'12/12/2026',titulo:'Cash Shop, NPCs novos e áreas de contato',itens:[
   {ic:'💎',t:'Cash Shop com Diamantes Azuis',antes:'',agora:'Novo botão <b>Cash Shop</b> no menu. Só vende <b>visual</b>: auras coloridas, cor do nome e títulos exclusivos. Nada de poder, XP ou ouro. Os pagamentos (PIX e cartão) ainda não estão ativados.'},
   {ic:'🧙',t:'Todos os NPCs com arte nova',antes:'Os NPCs eram bonecos de blocos.',agora:'Dunara, Dunstan, Eadric, Mestre Martelo, Bram, Arauto, Brakka, Odo, Mestre das Profissões, Vigia, Selene, Elwin, Zafir e as forjas ganharam o mesmo estilo do Rei e dos Guardas.'},
@@ -7393,6 +7400,10 @@ const ACH=[
  {id:'k2',ic:'⚔️',n:'Caçador',d:'Derrote 100 monstros',max:100,v:s=>s.k,rw:300},
  {id:'k3',ic:'⚔️',n:'Exterminador',d:'Derrote 1.000 monstros',max:1000,v:s=>s.k,rw:2000},
  {id:'k4',ic:'⚔️',n:'Flagelo de Eldória',d:'Derrote 10.000 monstros',max:10000,v:s=>s.k,rw:15000},
+ {id:'am1',ic:'🗡️',n:'Abata Monstros I',d:'Abata 100 monstros em qualquer área de caça',max:100,v:s=>s.k,rw:200,xp:300,pot:5},
+ {id:'am2',ic:'🗡️',n:'Abata Monstros II',d:'Abata 500 monstros em qualquer área de caça',max:500,v:s=>s.k,rw:1000,xp:1500,pot:10},
+ {id:'am3',ic:'🗡️',n:'Abata Monstros III',d:'Abata 5.000 monstros em qualquer área de caça',max:5000,v:s=>s.k,rw:8000,xp:15000,pot:25},
+ {id:'am4',ic:'🗡️',n:'Abata Monstros IV',d:'Abata 50.000 monstros em qualquer área de caça',max:50000,v:s=>s.k,rw:60000,xp:150000,pot:60},
  {id:'c1',ic:'👑',n:'Matador de Reis',d:'Derrote 1 chefe',max:1,v:s=>s.ch,rw:200},
  {id:'c2',ic:'👑',n:'Caça-Chefes',d:'Derrote 25 chefes',max:25,v:s=>s.ch,rw:1500},
  {id:'c3',ic:'👑',n:'Rei dos Reis',d:'Derrote 100 chefes',max:100,v:s=>s.ch,rw:8000},
@@ -7415,16 +7426,18 @@ const ACH=[
 ];
 ACH.forEach(a=>{a.rw=Math.max(5,Math.round(a.rw*OURO_K/5)*5)});   // economia v80
 function conqChecar(){const s=stGaranta();if(!s)return;let novo=0;
-  for(const a of ACH){if(S.conq[a.id])continue;if(a.v(s)>=a.max){S.conq[a.id]=Date.now();novo++;S.gold+=a.rw;
-    log('🏅 <b>Conquista: '+a.n+'</b> — '+a.d+'. +'+cqN(a.rw)+' ouro.');try{somFx('nivel');popup(hero.x,hero.y-50,'🏅 '+a.n,'#ffd24d')}catch(e){}}}
-  if(novo)try{salvar()}catch(e){}}
+  for(const a of ACH){if(S.conq[a.id])continue;if(a.v(s)>=a.max){S.conq[a.id]=Date.now();novo++;S.gold+=a.rw;let ex='';
+    if(a.xp){S.xp+=a.xp;ex+=', +'+cqN(a.xp)+' XP'}
+    if(a.pot){const p=pocaoDrop();if(p){S.inv[p.id]=(S.inv[p.id]||0)+a.pot;ex+=', +'+a.pot+'× '+p.n}}
+    log('🏅 <b>Conquista: '+a.n+'</b> — '+a.d+'. +'+cqN(a.rw)+' ouro'+ex+'.');try{somFx('nivel');popup(hero.x,hero.y-50,'🏅 '+a.n,'#ffd24d')}catch(e){}}}
+  if(novo){try{while(S.lvl<MAXLVL&&S.xp>=XPT[S.lvl])subirNivel()}catch(e){}try{salvar()}catch(e){}}}
 function conqHtml(){const s=stGaranta(),feitas=ACH.filter(a=>S.conq[a.id]).length;
   const cel=(ic,t,v)=>'<div class="cq-s"><span>'+ic+'</span><b>'+v+'</b><small>'+t+'</small></div>';
   let h='<div class="cat-bt"><b>Estatísticas</b><span>'+feitas+' / '+ACH.length+' conquistas</span></div><div class="cq-g">'
    +cel('⚔️','Monstros',cqN(s.k))+cel('👑','Chefes',cqN(s.ch))+cel('💰','Ouro ganho',cqN(s.ouro))+cel('🧪','Poções',cqN(s.pot))+cel('☠️','Quedas',cqN(s.mortes))+cel('🕳️','Dungeons',cqN(s.dg))+cel('🏕️','Refúgio',cqN(s.ref))+cel('⏳','Tempo',cqT(s.t))+'</div>'
    +'<div class="cat-bt" style="margin-top:12px"><b>Conquistas</b><span>recompensa em ouro</span></div>';
   for(const a of ACH){const ok=!!S.conq[a.id],v=Math.min(a.max,a.v(s)),f=a.fm||cqN;
-    h+='<div class="cat-q'+(ok?' ok':'')+'"><span class="qi">'+(ok?a.ic:'🔒')+'</span><div class="qm"><b>'+a.n+'</b><small>'+a.d+'</small><div class="qb"><i style="width:'+(v/a.max*100)+'%"></i></div><span class="qp">'+f(v)+' / '+f(a.max)+'</span></div><div class="qr"><span>💰 '+cqN(a.rw)+'</span></div>'+(ok?'<em class="qd">✓</em>':'')+'</div>'}
+    h+='<div class="cat-q'+(ok?' ok':'')+'"><span class="qi">'+(ok?a.ic:'🔒')+'</span><div class="qm"><b>'+a.n+'</b><small>'+a.d+'</small><div class="qb"><i style="width:'+(v/a.max*100)+'%"></i></div><span class="qp">'+f(v)+' / '+f(a.max)+'</span></div><div class="qr"><span>💰 '+cqN(a.rw)+'</span>'+(a.xp?'<span>✨ '+cqN(a.xp)+' XP</span>':'')+(a.pot?'<span>🧪 '+a.pot+'</span>':'')+'</div>'+(ok?'<em class="qd">✓</em>':'')+'</div>'}
   return h}
 // ---- tempo jogado e verificações periódicas ----
 setInterval(()=>{if(!S)return;const s=stGaranta();if(!s)return;if(document.visibilityState==='visible')s.t++;if(s.t%3===0)conqChecar()},1000);
