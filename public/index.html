@@ -210,6 +210,7 @@ main{max-width:1560px!important;padding:10px 16px!important}
 #recomp .rbar{height:8px;border-radius:6px;background:#140d07;border:1px solid #5a4125;overflow:hidden}#recomp .rbar i{display:block;height:100%;background:linear-gradient(90deg,#c98f27,#ffe08a)}
 #recomp .rtempo{margin-top:5px;font-size:12px;color:#d9c595}#recomp .rtempo b{color:#ffe08a}
 #recomp .rvip{display:block;margin-top:10px;font-size:10px;color:#8c7a58}
+#menu .tab .botcfg{position:absolute;top:2px;left:4px;font-size:11px;line-height:1;text-decoration:none;color:#d9c595;background:rgba(0,0,0,.45);border:1px solid #8c6a30;border-radius:99px;padding:1px 4px;cursor:pointer}#menu .tab .botcfg:hover{color:#ffe08a;border-color:#ffe08a}
 #menu .tab em{position:absolute;top:2px;right:6px;font-style:normal;font-size:9px;font-weight:800;color:#ffe08a;background:rgba(0,0,0,.45);border:1px solid #8c6a30;border-radius:99px;padding:0 5px}
 #menu .tab.pronto{color:#ffe08a;border-color:rgba(255,224,138,.6);box-shadow:0 0 14px rgba(255,200,80,.5);animation:rpulse 1.4s infinite}
 #menu .tab.pronto i{border-color:#ffe08a;background:rgba(255,200,80,.18)}
@@ -7102,6 +7103,7 @@ setInterval(()=>{if(!S)return;pfGaranta();pfSubscrever();pfDmLigar();const b=$('
 const CHANGELOG=[
  {id:'v94',data:'12/12/2026',titulo:'Bolsa no painel, novo Rei e cenários',itens:[
   {ic:'🎒',t:'Bolsa sempre aberta',antes:'A Bolsa era um botão no menu e abria numa janela.',agora:'A <b>Bolsa</b> ficou fixa no painel da direita, <b>embaixo dos Equipamentos</b>, já aberta e sem botão. O menu ganhou espaço.'},
+  {ic:'🤖',t:'Bot liga com um clique',antes:'Era preciso abrir uma janela e clicar de novo para ligar o bot.',agora:'Agora o botão <b>Bot</b> liga e desliga o bot de ataque direto. As opções (bot de poção, beber poção) ficam no <b>⚙</b> do botão ou no botão direito.'},
   {ic:'👑',t:'Novo Rei Tálion',antes:'O rei era um boneco pequeno de blocos.',agora:'O <b>Rei Tálion Aurathar</b> agora é um rei dragonato com coroa, capa e espada, e patrulha a Cidade do Dragão.'},
   {ic:'🗺️',t:'Mais cenários novos',antes:'',agora:'A <b>Cripta</b>, a <b>Floresta Sombria</b>, o <b>Pântano</b>, as <b>Ruínas de Thar-Gul</b> e as <b>Cavernas de Cristal</b> ganharam mapas novos.'}
  ]},
@@ -9154,7 +9156,7 @@ function montar(){
   const ba=mk(false,'📊','Análise','Quanto esta caçada rende: XP/h, ouro e saque',anAbrir);
   const br=mk(false,'🎁','Recompensa','Recompensa diária',()=>{});br.id='recBtn';br.querySelector('span').insertAdjacentHTML('afterend','<em></em>');
   const bp=mk(false,'🏆','Passe','Passe de batalha da temporada',()=>{});bp.id='passeBtn';bp.querySelector('span').insertAdjacentHTML('afterend','<em></em>');
-  const bo=mk(false,'🤖','Bot','Bot de ataque e de poção: ligar e desligar',()=>{});bo.id='botBtn';bo.querySelector('span').insertAdjacentHTML('afterend','<em></em>');
+  const bo=mk(false,'🤖','Bot','Bot de ataque e de poção: ligar e desligar',()=>{});bo.id='botBtn';bo.title='Clique: liga/desliga o bot de ataque · ⚙ (ou botão direito): opções do bot';bo.querySelector('span').insertAdjacentHTML('afterend','<em></em><u class="botcfg" title="Opções do bot">⚙</u>');
   const bf=mk(false,'👤','Perfil','Aventureiro, amigos e correio',()=>{});bf.id='perfilBtn';bf.querySelector('span').insertAdjacentHTML('afterend','<em></em>');const fill=document.createElement('div');fill.className='mfill';
   const bg=mk(false,'🏯','Guilda','Sua guilda: chat, cofre e missões semanais',()=>{});bg.id='guildaBtn';
   const bde=mk(false,'⚔️','Desafios','Torre do Esquecimento, Torneio e Campanha',()=>{});bde.id='desafiosBtn';
@@ -9381,7 +9383,10 @@ function botCriar(){
     hud();botRender()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!d.hidden)d.hidden=true});
 }
-document.addEventListener('click',e=>{const t=e.target;if(t&&t.closest&&t.closest('#botBtn'))botAbrir()});
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#botBtn'))return;
+  if(t.closest('.botcfg')){botAbrir();return}
+  if(botAtkAlt())log('🤖 Bot de ataque '+(S.bot?'<b>LIGADO</b>.':'desligado.'))});
+document.addEventListener('contextmenu',e=>{const t=e.target;if(t&&t.closest&&t.closest('#botBtn')){e.preventDefault();botAbrir()}});
 function recomecarFazer(){
   if(S)nomeLiberar(S.nome);if(NUVEM)nuvemApagar();try{localStorage.removeItem(CHAVE)}catch(e){}S=null;mons=[];criarAbrir();
 }
