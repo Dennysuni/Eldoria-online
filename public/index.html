@@ -4510,7 +4510,7 @@ function nvAuthRender(){
     +((m==='entrar'||m==='criar')?'<div class="atabs"><button type="button" data-m="entrar" class="'+(m==='entrar'?'on':'')+'">Entrar</button><button type="button" data-m="criar" class="'+(m==='criar'?'on':'')+'">Criar conta</button></div>':'')
     +campos+'<div class="am'+(NV.msg?(NV.msgOk?' o':' e'):'')+'" id="au-m" role="alert">'+esc(NV.msg||'')+'</div>'
     +'<button class="aok" id="au-ok" type="submit">'+({entrar:'Entrar',criar:'Criar conta',esqueci:'Enviar link',nova:'Salvar nova senha'})[m]+'</button>'
-    +(m==='entrar'?'<button type="button" class="alk" data-m="esqueci">Esqueci minha senha</button>':'')
+    +((m==='entrar'||m==='criar')?'<div class="an" style="margin:10px 0 0;padding:8px 10px;border-radius:8px;background:rgba(255,196,60,.12);border:1px solid rgba(255,196,60,.45);color:#ffd98a;font-size:12.5px;line-height:1.4">🧪 <b>Fase de testes:</b> por enquanto <b>não há recuperação de senha</b>. Anote a sua senha em um lugar seguro.</div>':'')
     +(m==='esqueci'?'<button type="button" class="alk" data-m="entrar">← Voltar</button>':'')
     +'<div class="af">Baseado no SRD 5.1 de D&amp;D (CC-BY 4.0)</div></form>';
   const f=$a('au-f');
@@ -4531,7 +4531,7 @@ async function nvAuthEnviar(){
   try{
     if(m==='entrar'){await nvEntrar(em,s1);await nvPosLogin()}
     else if(m==='criar'){
-      if(await nvCadastrar(em,s1))await nvPosLogin();
+      if(await nvCadastrar(em,s1)){nvAuthMsg('✅ Conta criada com sucesso! Entrando…',true);await new Promise(r=>setTimeout(r,1400));await nvPosLogin()}
       else{NV.modo='entrar';nvAuthRender();nvAuthMsg('Quase lá! Enviamos um e-mail de confirmação para '+em+'. Clique no link dele e depois entre aqui. (Veja também o spam.)',true)}
     }
     else if(m==='esqueci'){await nvRecuperar(em);NV.modo='entrar';nvAuthRender();nvAuthMsg('Se este e-mail tiver conta, enviamos um link para criar uma nova senha. Veja também o spam.',true)}
