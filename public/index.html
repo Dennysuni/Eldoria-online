@@ -10706,7 +10706,19 @@ window.REI_IMG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEIAAABMCAYAAADZXm
 
 // Rei Tálion Aurathar: arte nova (dragonato rei), animada por transformações
 (function(){
- const img=new Image();let ok=false;img.onload=()=>{ok=true};img.src=window.REI_IMG;
+ const img=new Image();let ok=false;let P=null;img.onload=()=>{ok=true;try{P=fatia(img)}catch(e){P=null}};img.src=window.REI_IMG;
+
+ // fatia a arte em pernas (esq/dir), espada e corpo; usado só para parado/andando
+ function fatia(im){
+  const W=im.width,H=im.height,sc=document.createElement('canvas');sc.width=W;sc.height=H;const sx=sc.getContext('2d');sx.drawImage(im,0,0);
+  const src=sx.getImageData(0,0,W,H).data;
+  const mk=f=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),d=x.createImageData(W,H);
+   for(let y=0;y<H;y++)for(let X=0;X<W;X++)if(f(X,y)){const i=(y*W+X)*4;d.data[i]=src[i];d.data[i+1]=src[i+1];d.data[i+2]=src[i+2];d.data[i+3]=src[i+3]}
+   x.putImageData(d,0,0);return c};
+  const espada=(X,y)=>X>=49&&y<=55;
+  return{legL:mk((X,y)=>y>=60&&X<33),legR:mk((X,y)=>y>=60&&X>=33),
+   sword:mk((X,y)=>espada(X,y)),base:mk((X,y)=>y<64&&!espada(X,y))};
+ }
  const orig=window.reiSprite;
  window.reiSprite=function(t){
   if(!ok||!window.reiEstado)return orig(t);
@@ -10723,7 +10735,17 @@ window.REI_IMG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEIAAABMCAYAAADZXm
   const sy=1+(mv?0:Math.sin(t/500)*.012);
   g.scale(1,sy);
   g.imageSmoothingEnabled=false;
-  g.drawImage(img,-W/2,-H,W,H);
+  if(P){
+   const br=Math.sin(t/500),ph=t/110,wv=Math.sin(ph);
+   const rot=(c,ang,px,py,dy)=>{g.save();g.translate(-W/2+px,-H+py+dy);g.rotate(ang*Math.PI/180);g.drawImage(c,-px,-py);g.restore()};
+   if(mv){
+    rot(P.legL,wv*9,24,60,-Math.max(0,-wv)*2);rot(P.legR,-wv*9,42,60,-Math.max(0,wv)*2);
+    rot(P.base,0,0,0,0);rot(P.sword,-wv*4,53,48,0);
+   }else{
+    g.drawImage(P.legL,-W/2,-H);g.drawImage(P.legR,-W/2,-H);
+    rot(P.base,0,33,64,br*.3);rot(P.sword,br*2,53,48,br*.3);
+   }
+  }else g.drawImage(img,-W/2,-H,W,H);
   g.restore();
   // faíscas de energia ao redor da lâmina
   for(let i=0;i<3;i++){const a=t/380+i*2.1,px=x+f*(16+Math.cos(a)*6),py=fy-H*.8+Math.sin(a*1.4+i)*14;g.globalAlpha=.4+.5*Math.abs(Math.sin(a*2));g.fillStyle='#fff1a8';g.fillRect(Math.round(px),Math.round(py),2,2);g.globalAlpha=1}
