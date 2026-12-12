@@ -1079,7 +1079,7 @@ function matar(m){
 }
 function ganhar(m){
   faiscas(m.x,m.y,14,'#c9c9c9');if(S.lvl<H_().max)somFx('moeda');
-  if(S.lvl>=H_().max){{const xp=rnd(2,4);S.xp+=xp;{const st=stGaranta();if(st){st.k++;if(m.chefe)st.ch++}}msProg('kill',1);if(m.chefe)msProg('boss',1);
+  if(S.lvl>=H_().max){{const xp=Math.round(rnd(2,4));S.xp+=xp;{const st=stGaranta();if(st){st.k++;if(m.chefe)st.ch++}}msProg('kill',1);if(m.chefe)msProg('boss',1);try{estKill(m)}catch(e){}
     log('💀 '+m.n+' derrotado. Você já superou esta hunt: só +'+xp+' XP, sem loot (a missão conta).');
     while(S.lvl<MAXLVL&&S.xp>=XPT[S.lvl])subirNivel();return}}
   const H=H_();const K=m.chefe?3:1;let xp=Math.max(1,Math.round(m.xp*K*(H.fx||1)*xpMult(S.lvl))),ouro=Math.max(1,Math.round(ouroMedio(m.cr)*K*rnd(.5,1.5)*(H.fg||1)));const mb=mundoBonus();xp=Math.max(1,Math.round(xp*(1+mb.xp)));ouro=Math.max(1,Math.round(ouro*(1+mb.ouro)));let roubo=0;if(vgAtiva()){roubo=Math.max(1,Math.round(xp*.1));xp-=roubo}
