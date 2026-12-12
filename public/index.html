@@ -9422,8 +9422,8 @@ function tipHtml(slot,it,rod,eqCmp){
   document.addEventListener('mousemove',e=>{
     const t=e.target.closest?e.target.closest('[data-tid],[data-tmat],[data-tpot]'):null;
     if(!t){if(!e.target.closest||!e.target.closest('#eq'))tp.hidden=true;return}
-    // linhas de loja/leilão/ferreiro ocupam a largura toda: só mostra com o mouse exatamente sobre o ícone ou o nome do item
-    if(t.classList.contains('item')&&!e.target.closest('.ico,.it-t>b')){tp.hidden=true;return}
+    // linhas de loja/leilão/ferreiro: mostra em qualquer ponto da linha, menos sobre os botões
+    if(t.classList.contains('item')&&e.target.closest('button,input,select,a')){tp.hidden=true;return}
     tpEl=t;tp2.hidden=true;
     let k,html;
     if(t.dataset.tid){const it=ITENS[t.dataset.tid];if(!it){tp.hidden=true;return}
