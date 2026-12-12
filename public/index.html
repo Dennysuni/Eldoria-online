@@ -6092,7 +6092,7 @@ function dgRenderLobby(){
       h+='<div class="item"><div class="ico" style="font-size:30px">'+d.ic+'</div><div class="it-t"><b>'+d.nome+'</b> <span class="pill">Nível '+d.min+'+</span><p class="mut">Boss: '+d.boss.n+'. '+(d.rec?'<span class="warn">⚠️ '+d.rec+'</span> ':'')+'Recompensa: '+'total dividido entre o grupo: '+(d.xp?d.xp.toLocaleString('pt-BR')+' XP, ':'')+d.ouro[5].toLocaleString('pt-BR')+' ouro (grupo de 5) ou '+d.ouro[6].toLocaleString('pt-BR')+' (grupo de 6), poções para cada um ('+dgPotTxt(d.pot)+'), e para cada um '+(d.rar[0]===1?'item +1 garantido (35% de item +2)':d.rar[0]===2?'item +2 garantido (40% de item raro de raridade 3)':'item raro de raridade 3 garantido (40% de chance de um segundo)')+'. '+(lock?'<span class="warn">Recompensa de hoje já recebida.</span>':'Uma recompensa por dia.')+'</p></div><div class="buy"><button data-dg="'+k+'"'+(trav?' disabled':'')+'>'+(trav?'🔒 Nv '+d.min:'Entrar no saguão')+'</button></div></div>'}
     h+='<div class="sec" style="margin-top:12px">Dungeons solo</div><div class="mut" style="font-size:12px">Para 1 personagem, sem grupo. Dificuldade reduzida, 1 vitória por dia em cada. O Boss final pode soltar a <b>arma única</b> da sua classe (só se você ainda não tiver uma). Sem XP quando o personagem está 3 níveis acima da dungeon.</div>';
     for(const k of Object.keys(SOLO)){const d=SOLO[k],trav=S.lvl<d.min,lock=S.dg&&S.dg[d.id]===dgHoje(),semXp=S.lvl>=d.min+3;
-      h+='<div class="item"><div class="ico" style="font-size:30px">'+d.ic+'</div><div class="it-t"><b>'+d.nome+'</b> <span class="pill">Solo · Nível '+d.min+'</span><p class="mut">Boss: '+d.boss.n+'. '+(d.rec?'<span class="warn">⚠️ '+d.rec+'</span> ':'')+'Recompensa: '+(semXp?'<s>'+d.xp.toLocaleString('pt-BR')+' XP</s> (nível alto demais), ':d.xp.toLocaleString('pt-BR')+' XP, ')+d.ouro.toLocaleString('pt-BR')+' ouro, poções ('+dgPotTxt(d.pot)+') e '+Math.round(d.drop*100)+'% de chance da arma única. '+(lock?'<span class="warn">Vitória de hoje já registrada.</span>':'')+'</p></div><div class="buy"><button data-solo="'+k+'"'+(trav||lock?' disabled':'')+'>'+(trav?'🔒 Nv '+d.min:lock?'Feita hoje':'Entrar')+'</button></div></div>'}
+      h+='<div class="item"><div class="ico" style="font-size:30px">'+d.ic+'</div><div class="it-t"><b>'+d.nome+'</b> <span class="pill">Solo · Nível '+d.min+'</span><p class="mut">Boss: '+d.boss.n+'. '+(d.rec?'<span class="warn">⚠️ '+d.rec+'</span> ':'')+'Recompensa: '+(semXp?'<s>'+d.xp.toLocaleString('pt-BR')+' XP</s> (nível alto demais), ':d.xp.toLocaleString('pt-BR')+' XP, ')+d.ouro.toLocaleString('pt-BR')+' ouro, poções ('+dgPotTxt(d.pot)+') e '+Math.round(d.drop*100)+'% de chance da arma única. '+(lock?'<span class="warn">Vitória de hoje já registrada.'+(S.inv.chavedg>0?' Use uma 🗝️ Chave de Dungeon Solo para entrar de novo.':'')+'</span>':'')+'</p></div><div class="buy"><button data-solo="'+k+'"'+(trav||(lock&&!(S.inv.chavedg>0))?' disabled':'')+'>'+(trav?'🔒 Nv '+d.min:lock?(S.inv.chavedg>0?'🗝️ Usar chave ('+S.inv.chavedg+')':'Feita hoje'):'Entrar')+'</button></div></div>'}
     h+='<div class="mut" style="font-size:11px;margin-top:8px">Se houver um paladino com a <b>Vingadora Sagrada</b> equipada, a dungeon fica 20% mais difícil. Dentro da dungeon ninguém pode trocar de equipamento, só usar poções e habilidades. Habilidades usadas automaticamente pelo bot; durante a luta você pode forçar qualquer uma pelos botões.</div>';
   }else{
     const d=DUNGEONS[dgLobbyD],m=dgPeersLobby();if(!m.some(x=>x.eu))m.unshift({id:dgMeuId(),n:S.nome,c:S.classe,l:S.lvl,eu:true});
@@ -6129,7 +6129,8 @@ function dgIniciar(teste){
   setTimeout(dgComecar,teste?300:3300);
 }
 function dgIniciarSolo(k){
-  const def=SOLO[k];if(!def||DG||S.lvl<def.min||(S.dg&&S.dg[def.id]===dgHoje()))return;
+  const def=SOLO[k];if(!def||DG||S.lvl<def.min)return;
+  if(S.dg&&S.dg[def.id]===dgHoje()){if(!(S.inv.chavedg>0))return;S.inv.chavedg--;log('🗝️ Você usa uma Chave de Dungeon Solo para entrar de novo hoje.')}
   const eu=dgMeuId();DG={g:Math.random().toString(36).slice(2,8),d:def.id,lider:eu,eu,roster:[eu],teste:false,solo:true,snaps:{[eu]:dgSane(snapHeroi())},sim:null,snap:null,premiado:false,ult:Date.now(),log:{},log2:[]};
   dgPres={d:def.id,g:DG.g};$('dgov').hidden=true;dgTelaAbrir();dgDesenha('Entrando...');setTimeout(dgComecar,300);
 }
@@ -6647,19 +6648,31 @@ const rcNeed=()=>S.lvl<MAXLVL?XPT[S.lvl]-XPT[S.lvl-1]:0;
 function rcXpn(pct){return S.lvl<MAXLVL?{xp:Math.floor(rcNeed()*pct/100)}:{ouro:Math.round((XPT[MAXLVL-1]-XPT[MAXLVL-2])*pct/10000)*10}}   // nível máximo: o XP vira ouro
 const PERG_PCT={free:.20,vip:.30};
 // conteúdo dos baús: ouro (× 1+0,1·nível), poções, chance de item mágico +1 da classe (n=quantidade garantida), pergaminho
+// armaduras de raridade 3 (+3): só saem de baús; a arma +3 é a "_r3f"/"_r3p" de core.js
+for(const id of Object.keys(ITENS).filter(k=>ITENS[k].tipo==='armadura'&&!ITENS[k].mag)){const b=ITENS[id],m=Object.assign({},b,{id:id+'_r3',base:id,n:b.n+' +3',mag:true,rar:3,ca:b.ca+3,nv:b.nv+1,preco:Math.round((4000+b.preco*3)/10)*10});m.txt=(b.txt||'').replace('CA '+b.ca,'CA '+m.ca)+' · +3 (raro)';ITENS[m.id]=m}
+// conteúdo dos baús (3 níveis: free, vip, premium). ouro × (1+5%·nível); pots = quantidades finais; mats: c=comuns, i=incomuns;
+// ch = chaves de dungeon solo; mag = itens +1 da classe; a3/p3 = arma +3 / peito +3; bf = pergaminhos [tipo,%,segundos]
+const _B=(n,ic,ouro,pots,x)=>Object.assign({n,ic,ouro,pots},x||{});
+const H1=3600,H15=5400,H2=7200;
 const BAUS={
- free:{comum:{n:'Baú Comum',ic:'📦',ouro:[150,300],pots:{cura:2},mag:0},
-  incomum:{n:'Baú Incomum',ic:'🎁',ouro:[300,600],pots:{cura:2,maior:1},mag:.10},
-  raro:{n:'Baú Raro',ic:'💙',ouro:[700,1200],pots:{maior:3},mag:.40},
-  epico:{n:'Baú Épico',ic:'💜',ouro:[1500,2500],pots:{maior:2,superior:2},mag:1},
-  lendario:{n:'Baú Lendário',ic:'👑',ouro:[3500,5500],pots:{superior:2,suprema:2},mag:1,perg:true}},
- vip:{comum:{n:'Baú Comum',ic:'📦',ouro:[250,450],pots:{cura:3},mag:.05},
-  incomum:{n:'Baú Incomum',ic:'🎁',ouro:[500,900],pots:{maior:2},mag:.20},
-  raro:{n:'Baú Raro',ic:'💙',ouro:[1000,1700],pots:{maior:4,superior:1},mag:.60},
-  epico:{n:'Baú Épico',ic:'💜',ouro:[2200,3500],pots:{superior:3},mag:1.25},
-  lendario:{n:'Baú Lendário',ic:'👑',ouro:[5000,8000],pots:{superior:3,suprema:3},mag:2,perg:true}}};
-// economia v80: ouro dos baús reduzido e mais poções
-for(const t of ['free','vip'])for(const k in BAUS[t]){const b=BAUS[t][k];b.ouro=b.ouro.map(v=>Math.round(v*OURO_K/10)*10);for(const p in b.pots)b.pots[p]=Math.ceil(b.pots[p]*POT_K)}
+ free:{comum:_B('Baú Comum','📦',[150,300],{cura:15},{mats:{c:[2,2]}}),
+  incomum:_B('Baú Incomum','🎁',[300,600],{cura:30,maior:2},{mats:{i:[4,5]}}),
+  raro:_B('Baú Raro','💙',[700,1200],{maior:25},{ch:1}),
+  epico:_B('Baú Épico','💜',[1500,2500],{maior:53,superior:10},{mag:1,a3:1,ch:2,bf:[['xp',.05,H1]]}),
+  lendario:_B('Baú Lendário','👑',[3500,5500],{superior:25,suprema:10},{p3:1,ch:3,bf:[['xp',.10,H1]]})},
+ vip:{comum:_B('Baú Comum','📦',[250,450],{cura:23},{mats:{c:[3,3]}}),
+  incomum:_B('Baú Incomum','🎁',[500,900],{cura:45,maior:3},{mats:{i:[6,7]}}),
+  raro:_B('Baú Raro','💙',[1000,1700],{maior:38},{ch:2}),
+  epico:_B('Baú Épico','💜',[2200,3500],{maior:80,superior:15},{mag:2,a3:1,ch:3,bf:[['xp',.08,H15]]}),
+  lendario:_B('Baú Lendário','👑',[5000,8000],{superior:38,suprema:15},{p3:1,a3:1,ch:5,bf:[['xp',.15,H15],['loot',.10,H15]]})},
+ premium:{comum:_B('Baú Comum','📦',[350,600],{cura:30},{mats:{c:[4,4]}}),
+  incomum:_B('Baú Incomum','🎁',[700,1250],{cura:60,maior:4},{mats:{i:[8,10]}}),
+  raro:_B('Baú Raro','💙',[1400,2300],{maior:50},{ch:3}),
+  epico:_B('Baú Épico','💜',[3000,4800],{maior:106,superior:20},{mag:3,a3:1,ch:4,bf:[['xp',.10,H2],['ouro',.10,H2]]}),
+  lendario:_B('Baú Lendário','👑',[7000,11000],{superior:50,suprema:20},{p3:1,a3:1,ch:6,bf:[['xp',.20,H2],['loot',.15,H2],['ouro',.15,H2]]})}};
+const bauTier=v=>v==='premium'?'premium':v?'vip':'free';
+// economia v80: ouro dos baús reduzido
+for(const t of ['free','vip','premium'])for(const k in BAUS[t]){const b=BAUS[t][k];b.ouro=b.ouro.map(v=>Math.round(v*OURO_K/10)*10)}
 const recMes=()=>diaHoje().slice(0,7),recDiaNum=()=>+diaHoje().slice(8,10);
 const recDiasNoMes=()=>{const [a,m]=recMes().split('-').map(Number);return new Date(Date.UTC(a,m,0)).getUTCDate()};
 let recAtiv=performance.now(),recKey='';
@@ -6692,7 +6705,7 @@ function recLongo(r,vip){
   if(r.t==='mat')return r.v+' × '+MATS[r.id].n+' (material do Ferreiro)';
   if(r.t==='titulo')return 'Título: '+r.id;
   if(r.t==='aura')return 'Aura exclusiva da temporada (efeito visual no seu personagem)';
-  return BAUS[vip?'vip':'free'][r.id].n}
+  return BAUS[bauTier(vip)][r.id].n}
 function recXp(n){S.xp+=n;while(S.lvl<MAXLVL&&S.xp>=XPT[S.lvl])subirNivel()}
 function rcAplicar(r,vip,L){
   switch(r.t){
@@ -6705,25 +6718,40 @@ function rcAplicar(r,vip,L){
     case'mat':S.bag[r.id]=(S.bag[r.id]||0)+r.v;L.push((MATS[r.id].ic||'🔩')+' '+r.v+' × '+MATS[r.id].n);break;
     case'titulo':{if(!Array.isArray(S.tits))S.tits=[];if(!S.tits.includes(r.id))S.tits.push(r.id);if(!S.titulo)S.titulo=r.id;L.push('🏷️ Título conquistado: '+r.id+' (escolha no Perfil)');break}
     case'aura':S.aura=true;if(S.auraOn==null)S.auraOn=true;L.push('🌟 Aura exclusiva da temporada (ative no Perfil)');break;
-    default:{const b=BAUS[vip?'vip':'free'][r.id];L.push('Abriu: '+b.ic+' '+b.n);recBau(r.id,vip,L)}
+    default:{const b=BAUS[bauTier(vip)][r.id];L.push('Abriu: '+b.ic+' '+b.n);recBau(r.id,vip,L)}
   }
 }
 const rcTemBau=r=>r.t==='multi'?r.l.some(rcTemBau):r.t==='bau';
 function recItemMagico(){
   const c=cls(),pool=c.fav.map(i=>i+'_m1').filter(i=>ITENS[i]);if(c.arm.includes('escudo')&&ITENS.escudo_m1)pool.push('escudo_m1','escudo_m1');
   return pool[Math.floor(Math.random()*pool.length)]}
+const BUFF_NOME={xp:['📜','XP'],loot:['🍀','Loot'],ouro:['💰','Ouro']};
+function recMatAleat(r,n){const pool=Object.keys(MATS).filter(k=>MATS[k].r===r&&!MATS[k].esp);if(!pool.length)return[];const out=[];for(let i=0;i<n;i++)out.push(pool[Math.floor(Math.random()*pool.length)]);return out}
+function recItemR3(tipo){
+  const c=cls();
+  if(tipo==='peito'&&S.classe!=='monge'){
+    const l=Object.keys(ITENS).filter(k=>ITENS[k].tipo==='armadura'&&!ITENS[k].mag&&c.arm.includes(ITENS[k].cat)&&ITENS[k+'_r3']);
+    if(l.length){l.sort((x,y)=>ITENS[x].nv-ITENS[y].nv);const ok=l.filter(k=>ITENS[k].nv<=Math.max(1,S.lvl));return(ok.length?ok[ok.length-1]:l[0])+'_r3'}
+  }
+  const l=c.fav.flatMap(f=>[f+'_r3f',f+'_r3p']).filter(k=>ITENS[k]);
+  return l.length?l[Math.floor(Math.random()*l.length)]:null}
 function recBau(id,vip,linhas){
-  const b=BAUS[vip?'vip':'free'][id],m=1+S.lvl*.05,ouro=Math.round(rnd(b.ouro[0],b.ouro[1])*m/10)*10;
+  const b=BAUS[bauTier(vip)][id],m=1+S.lvl*.05,ouro=Math.round(rnd(b.ouro[0],b.ouro[1])*m/10)*10;
   S.gold+=ouro;linhas.push('💰 '+ouro.toLocaleString('pt-BR')+' moedas de ouro');
-  for(const k in b.pots){S.inv[k]+=b.pots[k];linhas.push('🧪 '+b.pots[k]+' × '+POCOES.find(p=>p.id===k).n)}
-  let n=Math.floor(b.mag),f=b.mag-n;if(Math.random()<f)n++;
-  for(let i=0;i<n;i++){const it=recItemMagico();S.itens.push(it);linhas.push('⚔️ '+ITENS[it].n+' (vai para a Bolsa)')}
-  if(b.perg){const need=S.lvl<MAXLVL?XPT[S.lvl]-XPT[S.lvl-1]:0,x=Math.floor(need*PERG_PCT[vip?'vip':'free']);if(x>0){recXp(x);linhas.push('📜 Pergaminho de Experiência: +'+x.toLocaleString('pt-BR')+' XP')}}
+  for(const k in b.pots){S.inv[k]=(S.inv[k]||0)+b.pots[k];linhas.push('🧪 '+b.pots[k]+' × '+POCOES.find(p=>p.id===k).n)}
+  if(b.mats)for(const r of ['c','i']){const q=b.mats[r];if(!q)continue;const n=q[0]+Math.floor(Math.random()*(q[1]-q[0]+1)),got={};
+    recMatAleat(r==='c'?'comum':'incomum',n).forEach(k=>{got[k]=(got[k]||0)+1;S.bag[k]=(S.bag[k]||0)+1});
+    for(const k in got)linhas.push((MATS[k].ic||'🔩')+' '+got[k]+' × '+MATS[k].n)}
+  if(b.ch){S.inv.chavedg=(S.inv.chavedg||0)+b.ch;linhas.push('🗝️ '+b.ch+' × Chave de Dungeon Solo')}
+  for(let i=0;i<(b.mag||0);i++){const it=recItemMagico();S.itens.push(it);linhas.push('⚔️ '+ITENS[it].n+' (vai para a Bolsa)')}
+  for(let i=0;i<(b.a3||0);i++){const it=recItemR3('arma');if(it){S.itens.push(it);linhas.push('🌟 '+ITENS[it].n+' (vai para a Bolsa)')}}
+  for(let i=0;i<(b.p3||0);i++){const it=recItemR3('peito');if(it){S.itens.push(it);linhas.push('🌟 '+ITENS[it].n+' (vai para a Bolsa)')}}
+  for(const [t,pc,seg] of (b.bf||[])){buffDar(t,pc,seg);linhas.push(BUFF_NOME[t][0]+' Pergaminho de '+BUFF_NOME[t][1]+': +'+Math.round(pc*100)+'% por '+(seg>=7200?'2 h':seg>=5400?'1 h 30 min':'1 h')+' (conta só caçando)')}
 }
 const rcFichas=()=>{recGaranta();return Math.max(0,Math.floor(recFeitos()/7)-(S.rd.fu||0))};   // 1 Ficha de Reposição a cada 7 prêmios do mês
 function recPremioDia(dia){
-  const vip=rcVip();let r=(vip?REC_VIP:REC_FREE)[dia],linhas=[],nota='';
-  if(dia===31&&recFeitos()<10){r=_b('epico');nota='Você completou só '+recFeitos()+' dias neste mês (mínimo 10 para o baú lendário): recebeu um Baú Épico.'}
+  const vip=S.premium?'premium':rcVip();let r=(vip?REC_VIP:REC_FREE)[dia],linhas=[],nota='';
+  if(dia===31&&recFeitos()<10){r=_b('raro');nota='Você completou só '+recFeitos()+' dias neste mês (mínimo 10 para o baú lendário): recebeu um Baú Raro.'}
   rcAplicar(r,vip,linhas);
   if(rcTemBau(r))somFx('bau');
   const bx=r.t==='bau'?r:(r.l||[]).find(x=>x.t==='bau');
@@ -6763,6 +6791,34 @@ function recIcone(r,vip){
   return{ic:bauImg(r.id),q:''};
 }
 function recProx(){const t=new Date(Date.now()-3*3600e3),s=86400-(t.getUTCHours()*3600+t.getUTCMinutes()*60+t.getUTCSeconds());return Math.floor(s/3600)+'h'+String(Math.floor(s%3600/60)).padStart(2,'0')}
+// ----- caixinha do item ao passar o mouse (calendário e Passe) -----
+const RC_TIPS={};
+function rcBauLinhas(id,tier){
+  const b=BAUS[tier][id],m=1+(S?S.lvl:1)*.05,L=[];
+  L.push('💰 '+(Math.round(b.ouro[0]*m/10)*10).toLocaleString('pt-BR')+' a '+(Math.round(b.ouro[1]*m/10)*10).toLocaleString('pt-BR')+' de ouro (cresce com o nível)');
+  for(const k in b.pots)L.push('🧪 '+b.pots[k]+' × '+POCOES.find(p=>p.id===k).n);
+  if(b.mats)for(const r of ['c','i']){const q=b.mats[r];if(q)L.push('🔩 '+(q[0]===q[1]?q[0]:q[0]+' a '+q[1])+' × materiais '+(r==='c'?'básicos':'incomuns')+' de profissão (aleatórios)')}
+  if(b.ch)L.push('🗝️ '+b.ch+' × Chave de Dungeon Solo (entrar de novo no mesmo dia)');
+  if(b.mag)L.push('⚔️ '+b.mag+' × item mágico +1 da sua classe');
+  if(b.a3)L.push('🌟 '+b.a3+' × arma +3 (raridade 3) da sua classe');
+  if(b.p3)L.push('🌟 '+b.p3+' × peitoral +3 (raridade 3) da sua classe');
+  for(const [t,pc,seg] of (b.bf||[]))L.push(BUFF_NOME[t][0]+' Pergaminho de '+BUFF_NOME[t][1]+' +'+Math.round(pc*100)+'% por '+(seg>=7200?'2 h':seg>=5400?'1 h 30 min':'1 h')+' (só conta caçando)');
+  return L}
+function rcTipHtml(titulo,r,vip){
+  const tier=bauTier(vip),ic=recIcone(r,vip).ic;let h='<div class="rt-h"><span class="rt-i">'+ic+'</span><div><b>'+esc(titulo)+'</b></div></div>';
+  for(const a of (r.t==='multi'?r.l:[r])){
+    if(a.t==='bau')h+='<div class="rt-b">'+bauImg(a.id,1.1)+' <b>'+BAUS[tier][a.id].n+'</b></div><ul>'+rcBauLinhas(a.id,tier).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+    else h+='<div class="rt-l">'+esc(recLongo(a,vip))+'</div>'}
+  return h}
+(function(){
+  const css=document.createElement('style');css.textContent='#rctip{position:fixed;z-index:99999;max-width:330px;padding:10px 12px;border-radius:12px;border:2px solid #b8893a;background:linear-gradient(180deg,#2a1d13,#160e08);color:#f1e2c0;font-size:12.5px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.65);pointer-events:none}#rctip[hidden]{display:none}#rctip .rt-h{display:flex;gap:8px;align-items:center;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid rgba(184,137,58,.4)}#rctip .rt-i{font-size:26px}#rctip .rt-h b{color:#ffe08a;font-size:13.5px}#rctip .rt-b{margin-top:4px;color:#ffe08a}#rctip ul{margin:3px 0 4px;padding-left:2px;list-style:none}#rctip li{margin:1px 0}#rctip .rt-l{margin:2px 0}';
+  document.head.appendChild(css);
+  const el=document.createElement('div');el.id='rctip';el.hidden=true;document.body.appendChild(el);
+  const pos=e=>{const w=el.offsetWidth,h=el.offsetHeight;let x=e.clientX+16,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-16;if(y+h>innerHeight-8)y=Math.max(8,innerHeight-h-8);el.style.left=Math.max(8,x)+'px';el.style.top=y+'px'};
+  document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){el.hidden=true;return}const h=RC_TIPS[t.dataset.tip];if(!h){el.hidden=true;return}el.innerHTML=h;el.hidden=false;pos(e)});
+  document.addEventListener('mousemove',e=>{if(!el.hidden)pos(e)});
+  document.addEventListener('mouseleave',()=>{el.hidden=true});
+})();
 function recRender(force){
   if(!S||$('recomp').hidden)return;recGaranta();
   const seg=Math.floor(S.rd.seg),dia=recDiaNum(),vipTab=recAba==='vip';
@@ -6774,15 +6830,16 @@ function recRender(force){
   h+='<p class="rdesc">Fique <b>30 min</b> conectado por dia para liberar o prêmio de <b>'+mes+'</b>. O tempo só conta com a aba aberta e você ativo.</p>';
   h+='<div class="rgrade">';
   for(let d=1;d<=recDiasNoMes();d++){const r=t2[d],ok=S.rd.ok[d],ic=recIcone(r,vv);
+    RC_TIPS['c'+d]=rcTipHtml('Dia '+d+(d===dia?' (hoje)':''),r,vipTab?'vip':(S.premium?'premium':vv))+(!ok&&d<dia&&d!==31&&fi>0?'<div class="rt-l" style="color:#9fd89f">Clique para usar uma Ficha de Reposição.</div>':'');
     const c='rc'+(d===dia?' hoje'+(pronto?' pronto':''):'')+(ok?' ok':d<dia?' perd':'')+(d===31?' lend':'')+([7,14,21,28].includes(d)?' marco':'')+(!ok&&d<dia&&d!==31&&fi>0?' rep':'');
-    h+='<div class="'+c+'"'+(!ok&&d<dia&&d!==31&&fi>0?' data-rf="'+d+'"':'')+' title="'+esc('Dia '+d+': '+recLongo(r,vv)+(!ok&&d<dia&&d!==31&&fi>0?' — clique para usar uma Ficha de Reposição':''))+'"><small>'+d+'</small><span class="ri">'+ic.ic+'</span>'+(ic.q?'<b>'+ic.q+'</b>':'')+(ok?'<em>✓</em>':'')+'</div>'}
+    h+='<div class="'+c+'"'+(!ok&&d<dia&&d!==31&&fi>0?' data-rf="'+d+'"':'')+' data-tip="c'+d+'"><small>'+d+'</small><span class="ri">'+ic.ic+'</span>'+(ic.q?'<b>'+ic.q+'</b>':'')+(ok?'<em>✓</em>':'')+'</div>'}
   h+='</div>';
   h+='<div class="rfoot"><button id="rres"'+(pronto?'':' disabled')+'>'+(feito?'✔ Resgatada':pronto?'🎁 Resgatar':'🔒 Resgatar')+'</button>';
   h+='<div class="rtp"><div class="rbar"><i style="width:'+Math.min(100,seg/REC_MIN*100)+'%"></i></div><div class="rtempo">'+(feito?'✅ Prêmio de hoje já resgatado. Volte amanhã!':pronto?'🎉 Prêmio liberado!':recAtivo()?'⏳ Contando · <b>'+fmtT(seg)+' / 30:00</b>':'⏸ Pausado, mova o mouse · <b>'+fmtT(seg)+' / 30:00</b>')+'</div></div></div>';
   if(recMsg)h+='<div class="rmsg">'+(recMsg.bau?'<div class="rbau"><span>'+bauImg(recMsg.bauId||'comum',1.4)+'</span></div>':'')+'<b>🎉 Recompensa recebida!</b><br>'+recMsg.linhas.map(esc).join('<br>')+(recMsg.nota?'<br><i class="mut">'+esc(recMsg.nota)+'</i>':'')+'</div>';
   const marco=[7,14,21,28,31].find(d=>d>=dia&&!S.rd.ok[d]);
   h+='<div class="rmarco">🎟️ Fichas de Reposição: <b>'+fi+'</b> <small>(1 a cada 7 prêmios do mês; clique num dia perdido destacado)</small>'+(marco?'<br>⭐ Próximo marco: <b>dia '+marco+'</b> · '+esc(recCurto(t2[marco]))+'':'')+'</div>';
-  h+='<div class="rnota">Dias concluídos no mês: <b>'+recFeitos()+'</b> · o baú lendário do dia 31 exige 10 dias (senão vem um Baú Épico). Passe o mouse num dia para ver o prêmio.'+(vipTab?' A lista VIP rende mais ouro, XP, poções, baús e materiais.':'')+' Ouro e XP crescem com o seu nível. Os dias 7, 14, 21 e 28 são marcos com Peças e Essências para o Ferreiro.'+'</div>';
+  h+='<div class="rnota">Dias concluídos no mês: <b>'+recFeitos()+'</b> · o baú lendário do dia 31 exige 10 dias (senão vem um Baú Raro). Passe o mouse num dia para ver o prêmio.'+(vipTab?' A lista VIP rende mais ouro, XP, poções, baús e materiais.':'')+' Ouro e XP crescem com o seu nível. Os dias 7, 14, 21 e 28 são marcos com Peças e Essências para o Ferreiro.'+'</div>';
   h+='<label class="rvip"><input type="checkbox" id="rvip"'+(S.vip?' checked':'')+'> Testar como VIP (provisório, será removido quando houver assinatura)</label>';
   $('rbody').innerHTML=h;
 }
@@ -6858,7 +6915,7 @@ function passeAplicar(r,vip,linhas){rcAplicar(r,vip,linhas);if(rcTemBau(r))somFx
 function passeResgatar(aba,n){
   passeGaranta();const r=PASSE_R[aba][n];
   if(!r||!passeLib(aba)||n>passeNivel()||S.pass.ok[aba][n])return false;
-  const l=[];passeAplicar(r,aba!=='gratis',l);S.pass.ok[aba][n]=1;passeKey='';
+  const l=[];passeAplicar(r,aba==='premium'?'premium':aba!=='gratis',l);S.pass.ok[aba][n]=1;passeKey='';
   log('🏆 Passe de batalha, nível '+n+' ('+PASSE_ABAS.find(a=>a[0]===aba)[1]+'): '+l.join(' · '));return true;
 }
 function passePendentes(aba){let c=0;const nv=passeNivel();for(let n=1;n<=nv;n++)if(PASSE_R[aba][n]&&!S.pass.ok[aba][n])c++;return c}
@@ -6877,7 +6934,8 @@ function passeRender(force){
   for(let n=1;n<=PASSE_NIV;n++){
     const r=PASSE_R[passeAba][n],ok=S.pass.ok[passeAba][n],atingido=n<=nv,ic=r?recIcone(r,vip):null;
     h+='<div class="pz-col'+(n===nv?' atual':'')+'"><div class="pz-n'+(atingido?' ok':'')+'"><span>'+n+'</span></div>';
-    h+='<div class="pz-c'+(r?'':' vazio')+(ok?' pego':'')+(r&&atingido&&lib&&!ok?' pronto':'')+(lib?'':' lock')+'"'+(r?' data-pr="'+n+'" title="'+esc('Nível '+n+': '+recLongo(r,vip))+'"':' title="Recompensa a definir"')+'>';
+    if(r)RC_TIPS['p'+passeAba+n]=rcTipHtml('Nível '+n+' do Passe ('+PASSE_ABAS.find(x=>x[0]===passeAba)[1]+')',r,passeAba==='premium'?'premium':passeAba!=='gratis');
+    h+='<div class="pz-c'+(r?'':' vazio')+(ok?' pego':'')+(r&&atingido&&lib&&!ok?' pronto':'')+(lib?'':' lock')+'"'+(r?' data-pr="'+n+'" data-tip="p'+passeAba+n+'"':' title="Recompensa a definir"')+'>';
     h+=r?'<span class="ri">'+ic.ic+'</span>'+(ic.q?'<b>'+ic.q+'</b>':''):'<span class="ri">·</span>';
     h+=(ok?'<em>✓</em>':!lib?'<u>🔒</u>':'')+'</div></div>';
   }
@@ -6927,6 +6985,9 @@ const CX_NOMES=[
  {id:'prata',n:'Prata',p:120,c:'#e6ecf5'},{id:'violeta',n:'Violeta',p:120,c:'#c9a0ff'}];
 const CX_TITULOS=[
  {id:'Coração de Diamante',p:250},{id:'Lenda Azul',p:250},{id:'Senhor das Estrelas',p:350}];
+const CX_ACESSO=[
+ {id:'vip',n:'Pergaminho VIP',p:100,ic:'📜',d:'Torna você VIP: calendário VIP, aba VIP do Passe e baús VIP.'},
+ {id:'premium',n:'Pergaminho Premium',p:200,ic:'👑',d:'Torna você Premium: libera as três abas do Passe, baús Premium e +10% de PP.'}];
 const CX_PACKS=[ // ouro de verdade só entra quando o pagamento for ligado
  {d:100,b:0,brl:5,usd:1},{d:200,b:10,brl:10,usd:2},{d:500,b:15,brl:25,usd:5},{d:1000,b:20,brl:50,usd:10},{d:2500,b:30,brl:125,usd:25}];
 const cxBonus=(v,m)=>{const t=m==='usd'?[[25,30],[10,20],[5,15],[2,10]]:[[125,30],[50,20],[25,15],[10,10]];for(const[a,b]of t)if(v>=a)return b;return 0};
@@ -6990,6 +7051,9 @@ function cxRender(){
   h+='<div class="cx-sec">🏷️ Títulos exclusivos</div><div class="cx-grid">'+CX_TITULOS.map(t=>{const tem=!!c.own['t:'+t.id],eq=S.titulo===t.id;
    let bt;if(tem)bt='<button class="cx-btn'+(eq?' sec':'')+'" data-cxeq="t:'+esc(t.id)+'">'+(eq?'Tirar':'Usar')+'</button>';else bt='<button class="cx-btn'+(cxConf==='t:'+t.id?' conf':'')+'" data-cxbuy="t:'+esc(t.id)+'"'+(c.d<t.p?' disabled title="Diamantes insuficientes"':'')+'>'+(cxConf==='t:'+t.id?'Confirmar?':'Comprar')+'</button>';
    return'<div class="cx-card'+(eq?' sel':'')+'"><div class="cx-prev" style="color:#ffd24d;font-style:italic">『'+esc(t.id)+'』</div><b>'+esc(t.id)+'</b><small>Aparece abaixo do seu nome.</small><div class="cx-price">'+(tem?(eq?'✅ Em uso':'✔ Comprado'):CX_GEM.replace('class="cxg"','class="cxg" style="width:16px;height:16px"')+' '+cxFmt(t.p))+'</div>'+bt+'</div>'}).join('')+'</div>';
+  h+='<div class="cx-sec">👑 Pergaminhos de Acesso</div><div class="cx-grid">'+CX_ACESSO.map(v=>{const tem=v.id==='vip'?!!(S.vip||S.premium):!!S.premium,k='v:'+v.id;
+   const bt=tem?'<button class="cx-btn sec" disabled>Ativo</button>':'<button class="cx-btn'+(cxConf===k?' conf':'')+'" data-cxbuy="'+k+'"'+(c.d<v.p?' disabled title="Diamantes insuficientes"':'')+'>'+(cxConf===k?'Confirmar?':'Comprar')+'</button>';
+   return'<div class="cx-card'+(tem?' sel':'')+'"><div class="cx-prev" style="font-size:34px">'+v.ic+'</div><b>'+v.n+'</b><small>'+v.d+'</small><div class="cx-price">'+(tem?'✔ Ativo':CX_GEM.replace('class="cxg"','class="cxg" style="width:16px;height:16px"')+' '+cxFmt(v.p))+'</div>'+bt+'</div>'}).join('')+'</div>';
  }else{
   const m=cxMoeda,sy=m==='usd'?'US$':'R$';
   h+='<div class="cx-moeda"><button data-cxm="brl" class="'+(m==='brl'?'on':'')+'">R$ Real</button><button data-cxm="usd" class="'+(m==='usd'?'on':'')+'">US$ Dólar</button></div>';
@@ -7006,9 +7070,12 @@ function cxAbrir(){cxEnsure();cxInit();cxMsg='';cxConf='';cxRender();$('cash').h
 function cxFechar(){if($('cash'))$('cash').hidden=true}
 function cxComprar(key){
  const c=cxInit();let p=0;
- if(key.startsWith('a:'))p=(CX_AURAS.find(x=>x.id===key.slice(2))||{}).p;else if(key.startsWith('n:'))p=(CX_NOMES.find(x=>x.id===key.slice(2))||{}).p;else if(key.startsWith('t:'))p=(CX_TITULOS.find(x=>x.id===key.slice(2))||{}).p;
+ if(key.startsWith('a:'))p=(CX_AURAS.find(x=>x.id===key.slice(2))||{}).p;else if(key.startsWith('n:'))p=(CX_NOMES.find(x=>x.id===key.slice(2))||{}).p;else if(key.startsWith('t:'))p=(CX_TITULOS.find(x=>x.id===key.slice(2))||{}).p;else if(key.startsWith('v:'))p=(CX_ACESSO.find(x=>x.id===key.slice(2))||{}).p;
+ if(key==='v:vip'&&(S.vip||S.premium))return false;if(key==='v:premium'&&S.premium)return false;
  if(!p||c.own[key]||c.d<p)return false;
  c.d-=p;c.own[key]=1;
+ if(key==='v:vip'){S.vip=true;try{passeKey='';recKey=''}catch(e){}}
+ if(key==='v:premium'){S.premium=true;try{passeKey='';recKey=''}catch(e){}}
  if(key.startsWith('t:')){if(!Array.isArray(S.tits))S.tits=[];if(!S.tits.includes(key.slice(2)))S.tits.push(key.slice(2))}
  salvar();return true}
 function cxEquipar(key){
@@ -7229,6 +7296,15 @@ setInterval(()=>{if(!S)return;pfGaranta();pfSubscrever();pfDmLigar();const b=$('
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v98',data:'12/12/2026',titulo:'Baús novos, pergaminhos ativos, VIP na loja e mais',itens:[
+  {ic:'📦',t:'Baús com conteúdo novo (normal, VIP e Premium)',antes:'Os baús davam ouro, poções e às vezes um item +1.',agora:'Agora dão <b>poções em quantidade, materiais de profissão, Chaves de Dungeon Solo, itens +1 e +3, e pergaminhos de XP/loot/ouro</b>. O VIP dá mais que o normal e o Premium mais que o VIP. No dia 31 sem os 10 dias, vem um Baú Raro.'},
+  {ic:'🗝️',t:'Chave de Dungeon Solo',antes:'',agora:'Cada dungeon solo valia 1 vitória por dia. Com uma chave você entra de novo no mesmo dia.'},
+  {ic:'📜',t:'Pergaminhos ativos no canto da tela',antes:'Só aparecia um texto pequeno no painel.',agora:'No canto superior esquerdo do jogo aparecem os pergaminhos ativos (XP, loot, ouro). Passe o mouse para ver o bônus e o tempo restante. <b>O tempo só corre enquanto você caça.</b>'},
+  {ic:'💎',t:'Pergaminho VIP e Premium na Cash Shop',antes:'',agora:'Pergaminho VIP por 100 💎 e Premium por 200 💎.'},
+  {ic:'🌙',t:'O jogo continua com a aba minimizada',antes:'Ao trocar de aba ou minimizar, o jogo parava.',agora:'O personagem continua caçando em segundo plano.'},
+  {ic:'📋',t:'Aba Ficha renovada',antes:'Texto corrido.',agora:'Cartões de combate, salvaguardas e profissão, no mesmo estilo das outras abas.'},
+  {ic:'🎁',t:'Caixinha do prêmio no calendário e no Passe',antes:'Só aparecia uma dica pequena do navegador.',agora:'Ao passar o mouse numa recompensa, uma caixinha mostra tudo o que ela dá, inclusive o conteúdo do baú.'}
+ ]},
  {id:'v97',data:'12/12/2026',titulo:'Baús com arte nova',itens:[
   {ic:'📦',t:'Os 5 baús ganharam arte própria',antes:'Os baús eram emojis (📦 🎁 💙 💜 👑).',agora:'<b>Comum, Incomum, Raro, Épico e Lendário</b> têm um desenho cada: no calendário diário, no Passe, no Catálogo, na Bolsa e na animação ao abrir.'}
  ]},
@@ -8986,14 +9062,28 @@ const LAD_FIXOS=['colar_arvore','anel_regen'];
 const invN=id=>(S&&S.inv&&S.inv[id])|0;
 
 // ----- efeitos -----
+const BF_CAMPO={xp:'xpb',loot:'lootb',ouro:'ourob'};
+// dá um pergaminho temporário: fica o mais forte; o tempo vira o maior entre o restante e o novo
+function buffDar(t,m,seg){const k=BF_CAMPO[t];if(!k||!S)return;const a=S[k]&&S[k].t>0?S[k]:null;
+  S[k]={m:a?Math.max(a.m,m):m,t:a?Math.max(a.t,seg):seg};try{bfxHud(true)}catch(e){}}
+const lootPerg=()=>(S&&S.lootb&&S.lootb.t>0)?1+S.lootb.m:1;
+const ouroPerg=()=>(S&&S.ourob&&S.ourob.t>0)?1+S.ourob.m:1;
+// os bônus de loot e ouro entram só na hora de ganhar o abate
+let _gAtivo=false;
+{const _mb0=mundoBonus,_g0=ganhar;
+ mundoBonus=function(){const b=_mb0();if(!_gAtivo)return b;return Object.assign({},b,{ouro:(1+b.ouro)*ouroPerg()-1,drop:(1+b.drop)*lootPerg()-1})};
+ ganhar=function(m){_gAtivo=true;try{return _g0(m)}finally{_gAtivo=false}}}
 function xpPerg(){return(typeof S!=='undefined'&&S&&S.xpb&&S.xpb.t>0)?1+S.xpb.m:1}
 function colarCA(){return(typeof S!=='undefined'&&S&&S.equip&&S.equip.colar==='colar_arvore'&&S.col&&S.col.t>0)?5:0}
 const temRegen=()=>!!(S&&S.equip&&S.equip.anel==='anel_regen');
-const itmFmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const itmFmt=s=>{s=Math.max(0,Math.ceil(s));if(s>=3600)return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 let bfxTxt=null;
 function itmTick(dt){
   if(!S)return;
-  if(S.xpb&&S.xpb.t>0){S.xpb.t-=dt;if(S.xpb.t<=0){S.xpb=null;log('📜 O efeito do pergaminho de experiência terminou.')}}
+  // pergaminhos (XP, loot, ouro): o tempo só corre enquanto você caça numa área de caça
+  if(S.local==='hunt'&&!(typeof DG!=='undefined'&&DG)){
+    for(const [k,nm] of [['xpb','experiência'],['lootb','loot'],['ourob','ouro']])if(S[k]&&S[k].t>0){S[k].t-=dt;if(S[k].t<=0){S[k]=null;log('📜 O efeito do pergaminho de '+nm+' terminou.')}}
+  }
   // Colar da Pele de Árvore: conjura e recarrega sozinho
   if(S.equip&&S.equip.colar==='colar_arvore'){
     const c=S.col=S.col||{t:0,cd:0};
@@ -9005,13 +9095,29 @@ function itmTick(dt){
   if(temRegen()&&S.hp>0){const mx=maxhp();if(S.hp<mx)S.hp=Math.min(mx,S.hp+RENEG_PS*dt)}
   bfxRender();
 }
+// indicador no canto superior esquerdo do jogo: pergaminhos ativos; passe o mouse para ver bônus e tempo
+const BF_INFO=[['xpb','📜','XP','XP por monstro'],['lootb','🍀','Loot','chance de drops'],['ourob','💰','Ouro','ouro por monstro']];
+let bfhKey='';
+function bfxHud(force){
+  const gw=document.querySelector('.gw');if(!gw||!S)return;
+  let el=document.getElementById('bfh');
+  if(!el){
+    const st=document.createElement('style');st.textContent='#bfh{position:absolute;left:10px;top:10px;z-index:5;display:flex;gap:6px}#bfh[hidden]{display:none}#bfh .bf{position:relative;display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:10px;border:2px solid #b8893a;background:linear-gradient(180deg,rgba(74,52,32,.92),rgba(40,28,18,.92));color:#ffe9b0;font-weight:800;font-size:12px;cursor:default;box-shadow:0 2px 10px rgba(0,0,0,.5)}#bfh .bf.par{opacity:.6;filter:grayscale(.4)}#bfh .bf i{font-style:normal;font-size:15px}#bfh .bf .tp{display:none;position:absolute;left:0;top:calc(100% + 6px);min-width:200px;padding:8px 10px;border-radius:10px;border:2px solid #b8893a;background:#1d140c;color:#f1e2c0;font-size:12px;font-weight:600;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.6)}#bfh .bf:hover .tp{display:block}#bfh .tp b{color:#ffe08a}#bfh .tp small{display:block;color:#a8946b;font-weight:500;font-size:11px;margin-top:2px}';
+    document.head.appendChild(st);el=document.createElement('div');el.id='bfh';gw.appendChild(el)}
+  const ca=S.local==='hunt'&&!(typeof DG!=='undefined'&&DG);
+  const h=BF_INFO.filter(([k])=>S[k]&&S[k].t>0).map(([k,ic,nm,desc])=>{const b=S[k];
+    return'<div class="bf'+(ca?'':' par')+'"><i>'+ic+'</i>+'+Math.round(b.m*100)+'% '+nm+'<div class="tp"><b>Pergaminho de '+nm+'</b><br>Você ganha <b>+'+Math.round(b.m*100)+'%</b> de '+desc+'.<br>Tempo restante: <b class="bft" data-k="'+k+'">'+itmFmt(b.t)+'</b><small>'+(ca?'O tempo está correndo (você está caçando).':'Parado: o tempo só conta enquanto você caça numa área de caça.')+'</small></div></div>'}).join('');
+  const key=h.replace(/<b class="bft"[^>]*>[^<]*<\/b>/g,'')+ca;
+  if(force||key!==bfhKey){bfhKey=key;el.innerHTML=h;el.hidden=!h}
+  else el.querySelectorAll('.bft').forEach(b=>{const x=S[b.dataset.k];if(x)b.textContent=itmFmt(x.t)});
+}
 function bfxRender(){
   let el=$('bfx');
   if(!el){const ref=$('xpb');if(!ref||!ref.parentNode)return;el=document.createElement('div');el.id='bfx';el.className='fc-t';el.style.cssText='margin-top:2px;color:#ffe08a';ref.parentNode.insertAdjacentElement('afterend',el)}
   const p=[];
-  if(S.xpb&&S.xpb.t>0)p.push('📜 +'+Math.round(S.xpb.m*100)+'% XP · '+itmFmt(S.xpb.t));
   if(S.equip&&S.equip.colar==='colar_arvore'&&S.col)p.push(S.col.t>0?'🌳 +5 CA · '+itmFmt(S.col.t):'🌳 recarga '+itmFmt(S.col.cd));
   const t=p.join('   ');if(t!==bfxTxt){bfxTxt=t;el.textContent=t}
+  bfxHud(false)
 }
 
 // ----- uso -----
@@ -9333,7 +9439,16 @@ function hud(){
   $('xpb').style.width=prox?((S.xp-base)/(prox-base)*100)+'%':'100%';
   $('inv').textContent='💰 '+S.gold+' po   🧪 '+nPocoes()+' poções'+(S.local==='hunt'&&!refuIlim()?'   🏕️ '+refuRest()+'/'+REFU_MAX:'');
   const w=statsArma(),dano=w.q?w.q+'d'+w.f+sg(w.m):String(w.m);
-  $('der').innerHTML=(racaInfo()?'<b>'+racaInfo().ic+' '+racaInfo().n+'</b> · '+racaInfo().tr.map(t=>t[0]).join(', ')+'<br>':'')+'Proficiência +'+prof(S.lvl)+' · Ataque '+sg(w.b)+' ('+w.n+(w.pf===false?', sem proficiência: sem bônus de ataque e mais lento':'')+') · Dano '+dano+(critMin()<20?' · Crítico '+critMin()+'–20':'')+(cls().cast?'<br>CD de magia '+dcMagia()+' · Ataque de magia '+sg(bonusMagia()):'')+'<br>Iniciativa '+sg(mod(S.A.DES))+' · Salvaguardas: '+cls().sv.map(k=>k+' '+sg(bonusSalva(k))).join(', ');
+  {const ri=racaInfo(),cr=critMin(),mg=!!cls().cast,tile=(ic,t,v,sub)=>'<div class="fh-t"><i>'+ic+'</i><b>'+v+'</b><small>'+t+(sub?' · '+sub:'')+'</small></div>';
+   const sal=cls().sv.map(k=>'<span class="fh-sv"><em>'+k+'</em> '+sg(bonusSalva(k))+'</span>').join('');
+   $('der').innerHTML='<div class="fh">'
+    +'<div class="fh-id"><div class="fh-nm">'+esc(S.nome)+'</div><div class="fh-sub">'+(ri?ri.ic+' '+ri.n+' · ':'')+cls().ic+' '+cls().n+' · Nível '+S.lvl+'</div>'+(ri?'<div class="fh-tr">'+ri.tr.map(t=>'<span>'+t[0]+'</span>').join('')+'</div>':'')+'</div>'
+    +'<div class="fh-sec">⚔️ Combate</div><div class="fh-g">'
+    +tile('🛡️','Classe de Armadura',calcCA())+tile('❤️','Pontos de Vida',Math.ceil(S.hp)+'/'+maxhp())+tile('🎯','Ataque',sg(w.b),esc(w.n)+(w.pf===false?' (sem proficiência)':''))+tile('💥','Dano',dano)
+    +tile('⭐','Proficiência','+'+prof(S.lvl))+tile('⚡','Iniciativa',sg(mod(S.A.DES)))+(cr<20?tile('🔥','Crítico',cr+'–20'):'')
+    +(mg?tile('✨','CD de magia',dcMagia())+tile('🔮','Ataque de magia',sg(bonusMagia())):'')+'</div>'
+    +'<div class="fh-sec">🛡️ Salvaguardas</div><div class="fh-svs">'+sal+'</div>'
+    +'</div>'}
   {const b=$('botBtn');if(b){const em=b.querySelector('em');if(em)em.textContent=S.bot?'ON':'';b.classList.toggle('botOn',!!S.bot)}if(typeof botRender==='function'&&$('botm')&&!$('botm').hidden)botRender()}
 }
 function attrsRender(){
@@ -9663,6 +9778,7 @@ function bolsaSlots(){
     L.push({k:'m:'+id,aba:m.esp?'esp':'mats',n:m.n,ic:m.ic,q:S.bag[id],cor:RAR[m.r].cor,lock:false,ord:m.esp?3:2,tmat:id})}
   if(S.bau)for(const id of Object.keys(S.bau).filter(k=>S.bau[k]>0&&BAUS.free[k])){const b=BAUS.free[id];
     L.push({k:'b:'+id,aba:'esp',n:b.n,ic:bauImg(id,1.3),q:S.bau[id],cor:{comum:'#b9a47a',incomum:'#6fcf6f',raro:'#4aa3ff',epico:'#b36bff',lendario:'#ffd24d'}[id],lock:false,ord:4,tbau:id})}
+  if(S.inv.chavedg>0)L.push({k:'chv',aba:'esp',n:'Chave de Dungeon Solo',ic:'🗝️',q:S.inv.chavedg,cor:'#ffd24d',lock:false,ord:5});
   return L;
 }
 // abre um baú da Bolsa: ouro, poções e chance de item mágico (+1) caem na hora
@@ -9724,6 +9840,21 @@ function frame(now){
   if(S&&$('criar').hidden){tick(dt);recTick(dt);recHud(dt);desenhar(now);hud();presencaSync();chatEstado();acSalvar+=dt;if(acSalvar>4){acSalvar=0;salvar();pagosSync()}}
   requestAnimationFrame(frame);
 }
+// segundo plano: com a aba oculta/minimizada o navegador para o requestAnimationFrame; um relógio em Web Worker
+// (que não é freado) continua rodando a simulação, para o personagem seguir caçando.
+let bgAc=0;
+function bgPasso(){
+  if(!document.hidden||!S||!$('criar').hidden)return;
+  const agora=performance.now();let el=Math.min(120,(agora-ult)/1000);ult=agora;
+  while(el>0.0001){const d=Math.min(.1,el);dtG=d;try{tick(d);recTick(d)}catch(e){}el-=d;bgAc+=d}
+  if(bgAc>4){bgAc=0;try{salvar();pagosSync()}catch(e){}}
+}
+try{
+  const w=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(1)},250)'],{type:'text/javascript'})));
+  w.onmessage=bgPasso;
+}catch(e){}
+setInterval(bgPasso,1000);   // reserva, caso o Worker seja bloqueado (a 1 passo por segundo; o passo usa o tempo real decorrido)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ult=performance.now()});
 function iniciarJogo(){
   if(carregar()){$('criar').hidden=true;$('raca').hidden=true;if(S.local==='cidade')entrarCidade(true);else entrar(S.hunt,true);log('📜 Bem-vindo de volta, '+S.nome+'.')}else criarAbrir();
 }
@@ -9836,6 +9967,17 @@ html.skin #ladoScroll .box+.box{border-top:1px solid rgba(110,80,30,.4)!importan
 html.skin #ladoScroll .box>b{font-family:var(--hf);font-size:16px;color:#2a1a0a}
 html.skin #ladoScroll .mut,html.skin #ladoScroll small{color:#6f5733}
 html.skin #ladoScroll .sec{color:#5a4326;font-family:var(--hf);letter-spacing:.06em}
+html.skin #ladoScroll .fh{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+html.skin .fh-id{padding:10px 12px;border-radius:12px;border:2px solid #8c6a30;background:linear-gradient(180deg,rgba(255,244,205,.55),rgba(214,178,108,.35));box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+html.skin .fh-nm{font-family:var(--hf);font-weight:800;font-size:17px;color:#2a1a0a;letter-spacing:.04em}
+html.skin .fh-sub{font-size:13px;font-weight:700;color:#5a4326;margin-top:2px}
+html.skin .fh-tr{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}html.skin .fh-tr span{font-size:11px;font-weight:700;color:#4a3318;background:rgba(90,67,38,.14);border:1px solid rgba(90,67,38,.35);border-radius:999px;padding:1px 8px}
+html.skin .fh-sec{font-family:var(--hf);font-weight:800;font-size:13px;letter-spacing:.08em;color:#5a4326;text-transform:uppercase;border-bottom:2px solid rgba(90,67,38,.35);padding-bottom:3px;margin-top:2px}
+html.skin .fh-g{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+html.skin .fh-t{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:7px 9px;border-radius:10px;border:1px solid #8c6a30;background:linear-gradient(180deg,#3a2816,#241709);color:#f3e5c4;box-shadow:0 1px 0 rgba(255,255,255,.12) inset}
+html.skin .fh-t i{grid-row:1/3;font-style:normal;font-size:20px}html.skin .fh-t b{font-family:var(--hf);font-size:18px;color:#ffe08a;line-height:1.1}html.skin .fh-t small{font-size:10.5px;color:#cdb886;font-weight:600;line-height:1.2}
+html.skin .fh-svs{display:flex;flex-wrap:wrap;gap:6px}html.skin .fh-sv{padding:4px 10px;border-radius:999px;border:1px solid #8c6a30;background:linear-gradient(180deg,#3a2816,#241709);color:#ffe08a;font-family:var(--hf);font-weight:800;font-size:13px}html.skin .fh-sv em{font-style:normal;color:#cdb886;font-size:11px;margin-right:3px}
+html.skin #ofFicha{margin-top:10px!important;padding:9px 11px;border-radius:10px;border:1px solid #8c6a30;background:rgba(255,244,205,.35);color:#3a2814!important;font-size:12.5px!important}
 html.skin #ladoScroll #der{color:#3a2814}
 html.skin #ladoScroll .tag{background:rgba(110,80,30,.18);color:#5a4326}
 html.skin #ladoScroll button{background:linear-gradient(#3f6e32,#24481d);color:#f4ffe0;border:1px solid #0e0703;box-shadow:0 0 0 1px #9a7330,inset 0 1px 0 rgba(255,255,255,.22)}
