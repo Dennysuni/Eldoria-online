@@ -1458,7 +1458,7 @@ function tick(dt){
   }else if(!mons.length){spawn();S_vazio=0}else S_vazio=0;
   hero.cd-=dt;hero.mov=false;hero.cast=Math.max(0,hero.cast-dt);const hpmax=maxhp();
   hero.pcd=Math.max(0,(hero.pcd||0)-dt);
-  if(S.botPot!==false&&S.hp<=hpmax*.6&&hero.pcd<=0&&(dist(hero,camp)>=SAFE||!refugioOk())&&melhorPocao()){beber();hero.pcd=2}
+  if(S.botPot!==false&&S.hp<=hpmax*((S.potPct||60)/100)&&hero.pcd<=0&&(dist(hero,camp)>=SAFE||!refugioOk())&&melhorPocao()){beber();hero.pcd=2}
   if(S.bot){
     if(!refugioOk()&&S.hp<=hpmax*.3&&!melhorPocao()){S.bot=false;hero.alvo=null;log('⛺ Sem refúgio e sem poções: o bot foi desligado para proteger você. Volte à cidade e compre poções.')}
     if(!hero.desc&&precisaDescanso())hero.desc=true;
@@ -6701,7 +6701,7 @@ function recLongo(r,vip){
   if(r.t==='pot')return r.v+' × '+POCOES.find(p=>p.id===r.id).n;
   if(r.t==='xp')return r.v.toLocaleString('pt-BR')+' pontos de experiência';
   if(r.t==='xpn'){const q=S?rcXpn(r.v):{xp:0};return r.v+'% do XP do nível atual'+(q.xp!=null?' (≈ '+q.xp.toLocaleString('pt-BR')+' XP)':' (nível máximo: vira ouro)')}
-  if(r.t==='perg')return 'Pergaminho de Experiência (+'+Math.round(PERG_PCT[vip?'vip':'free']*100)+'% do XP do nível atual)';
+  if(r.t==='perg')return 'Pergaminho de Experiência: bônus de XP por 1 hora, só enquanto você caça (12: +10%, 19: +15%, 26: +20%; VIP +5%, Premium +10%)';
   if(r.t==='mat')return r.v+' × '+MATS[r.id].n+' (material do Ferreiro)';
   if(r.t==='titulo')return 'Título: '+r.id;
   if(r.t==='aura')return 'Aura exclusiva da temporada (efeito visual no seu personagem)';
@@ -6713,8 +6713,10 @@ function rcAplicar(r,vip,L){
     case'ouro':{const v=rcOuro(r.v);S.gold+=v;L.push('💰 '+v.toLocaleString('pt-BR')+' moedas de ouro');break}
     case'pot':S.inv[r.id]=(S.inv[r.id]||0)+r.v;L.push('🧪 '+r.v+' × '+POCOES.find(p=>p.id===r.id).n);break;
     case'xp':recXp(r.v);L.push('✨ '+r.v.toLocaleString('pt-BR')+' XP');break;
-    case'xpn':case'perg':{const pct=r.t==='xpn'?r.v:Math.round(PERG_PCT[vip?'vip':'free']*100),q=rcXpn(pct);
-      if(q.xp!=null){recXp(q.xp);L.push((r.t==='perg'?'📜 ':'✨ ')+'+'+q.xp.toLocaleString('pt-BR')+' XP')}else{S.gold+=q.ouro;L.push('💰 '+q.ouro.toLocaleString('pt-BR')+' ouro (XP convertido: nível máximo)')}break}
+    case'perg':{const dia=window._rcDia||0,base={12:.10,19:.15,26:.20}[dia]||.10,m=base+(vip==='premium'?.10:vip?.05:0);
+      buffDar('xp',m,3600);L.push('📜 Pergaminho de Experiência ativado: +'+Math.round(m*100)+'% de XP por 1 hora (o tempo só corre enquanto você caça)');break}
+    case'xpn':{const pct=r.v,q=rcXpn(pct);
+      if(q.xp!=null){recXp(q.xp);L.push('✨ +'+q.xp.toLocaleString('pt-BR')+' XP')}else{S.gold+=q.ouro;L.push('💰 '+q.ouro.toLocaleString('pt-BR')+' ouro (XP convertido: nível máximo)')}break}
     case'mat':S.bag[r.id]=(S.bag[r.id]||0)+r.v;L.push((MATS[r.id].ic||'🔩')+' '+r.v+' × '+MATS[r.id].n);break;
     case'titulo':{if(!Array.isArray(S.tits))S.tits=[];if(!S.tits.includes(r.id))S.tits.push(r.id);if(!S.titulo)S.titulo=r.id;L.push('🏷️ Título conquistado: '+r.id+' (escolha no Perfil)');break}
     case'aura':S.aura=true;if(S.auraOn==null)S.auraOn=true;L.push('🌟 Aura exclusiva da temporada (ative no Perfil)');break;
@@ -6752,7 +6754,7 @@ const rcFichas=()=>{recGaranta();return Math.max(0,Math.floor(recFeitos()/7)-(S.
 function recPremioDia(dia){
   const vip=S.premium?'premium':rcVip();let r=(vip?REC_VIP:REC_FREE)[dia],linhas=[],nota='';
   if(dia===31&&recFeitos()<10){r=_b('raro');nota='Você completou só '+recFeitos()+' dias neste mês (mínimo 10 para o baú lendário): recebeu um Baú Raro.'}
-  rcAplicar(r,vip,linhas);
+  window._rcDia=dia;rcAplicar(r,vip,linhas);window._rcDia=0;
   if(rcTemBau(r))somFx('bau');
   const bx=r.t==='bau'?r:(r.l||[]).find(x=>x.t==='bau');
   return {linhas,nota,bau:rcTemBau(r),bauId:bx&&bx.id};
@@ -9626,7 +9628,8 @@ function botRender(){
   const pocs=nPocoes();
   const html=
    '<div class="bt-lin"><div><b>⚔️ Bot de ataque</b><small>Escolhe o alvo, ataca e usa as habilidades sozinho'+(hunt?'.':'. Disponível só nas hunts.')+'</small></div><button data-bt="atk" class="'+(S.bot?'on':'')+'">'+(S.bot?'LIGADO':'DESLIGADO')+'</button></div>'
-  +'<div class="bt-lin"><div><b>🧪 Bot de poção</b><small>Bebe uma poção sozinho quando seu PV chega a 60% ou menos (usa a que melhor se encaixa no que falta).</small></div><button data-bt="pot" class="'+(pr?'on':'')+'">'+(pr?'LIGADO':'DESLIGADO')+'</button></div>'
+  +'<div class="bt-lin"><div><b>🧪 Bot de poção</b><small>Bebe uma poção sozinho quando seu PV chega à porcentagem escolhida abaixo (usa a que melhor se encaixa no que falta).</small></div><button data-bt="pot" class="'+(pr?'on':'')+'">'+(pr?'LIGADO':'DESLIGADO')+'</button></div>'
+  +'<div class="bt-lin"><div><b>🎚️ Beber com quanto de PV?</b><small>O bot de poção bebe quando o PV cair até esse valor.</small></div><select id="botpct">'+[20,30,40,50,60,70,80,90].map(v=>'<option value="'+v+'"'+(v===(S.potPct||60)?' selected':'')+'>'+v+'%</option>').join('')+'</select></div>'
   +'<div class="bt-lin"><div><b>🧪 Beber poção agora</b><small>Você tem '+pocs+' poç'+(pocs===1?'ão':'ões')+'.</small></div><button data-bt="now"'+(pocs&&hunt?'':' disabled')+'>Beber</button></div>'
   +'<div class="bt-nota">'+(hunt&&!refuIlim()?'🏕️ Refúgio: <b>'+refuRest()+'/'+REFU_MAX+'</b> usos restantes nesta ida à hunt. O bot só volta ao refúgio com cerca de 30% de PV.':'🏕️ Com o bot de ataque ligado, ele só volta ao refúgio com cerca de 30% de PV.')+'</div>';
   if(html!==botHtml){botHtml=html;el.innerHTML=html}
@@ -9641,6 +9644,7 @@ function botCriar(){
    +'#botb .bt-lin b{display:block;color:#ffe9b0;font-size:13.5px}#botb .bt-lin small{display:block;margin-top:2px;font-size:11px;line-height:1.35;color:#b9a47a}'
    +'#botb .bt-lin button{margin:0;flex:0 0 108px;padding:8px 6px;border-radius:9px;border:1px solid #8c6a30;background:rgba(0,0,0,.35);color:#b9a47a;font-weight:800;font-size:12px;letter-spacing:.5px;cursor:pointer}'
    +'#botb .bt-lin button.on{background:linear-gradient(180deg,#ffe49a,#c98f27);color:#2a1a08;border-color:#ffe08a;box-shadow:0 0 10px rgba(255,200,80,.35)}'
+   +'#botb select{flex:0 0 108px;padding:8px 6px;border-radius:9px;border:1px solid #8c6a30;background:#25190f;color:#ffe9b0;font-weight:800;font-size:13px}'
    +'#botb .bt-lin button:disabled{opacity:.4;cursor:not-allowed}#botb .bt-nota{font-size:11px;color:#b9a47a;line-height:1.45;padding:2px 4px}#botb .bt-nota b{color:#ffe08a}'
    +'#menu .tab.botOn{color:#7be08a}#menu .tab.botOn i{border-color:rgba(123,224,138,.7);box-shadow:0 0 10px rgba(123,224,138,.4)}';
   document.head.appendChild(st);
@@ -9651,6 +9655,7 @@ function botCriar(){
     const b=t.closest('[data-bt]');if(!b||b.disabled)return;const k=b.dataset.bt;
     if(k==='atk')botAtkAlt();else if(k==='pot'){S.botPot=S.botPot===false;salvar()}else if(k==='now')beber();
     hud();botRender()});
+  d.addEventListener('change',e=>{if(e.target.id==='botpct'){S.potPct=+e.target.value||60;salvar();botHtml='';botRender()}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!d.hidden)d.hidden=true});
 }
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#botBtn'))return;
