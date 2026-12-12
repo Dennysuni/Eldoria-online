@@ -7106,6 +7106,13 @@ setInterval(()=>{if(!S)return;pfGaranta();pfSubscrever();pfDmLigar();const b=$('
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v93',data:'12/12/2026',titulo:'Visual novo: heróis humanos, primeira hunt e cards',itens:[
+  {ic:'🧑‍🎤',t:'Heróis Humanos com desenho novo',antes:'Todos os personagens usavam o mesmo boneco simples.',agora:'Os <b>12 humanos</b> (um por classe) agora têm desenhos novos, feitos à mão, e se mexem no jogo: respiram, andam e avançam ao atacar. As outras raças ainda usam o desenho antigo e vão ganhar os novos aos poucos. <i>Por enquanto o desenho humano não mostra o equipamento vestido (ele continua valendo nos números e nos slots).</i>'},
+  {ic:'🗺️',t:'Cenário novo na primeira hunt',antes:'',agora:'A <b>Pradaria de Avel</b> ganhou um mapa novo e muito mais bonito, com acampamento, trilha, lagoa e árvores.'},
+  {ic:'🎴',t:'Cards de raça e classe',antes:'Os cards usavam bonecos pequenos e emojis.',agora:'Na criação de personagem, as <b>9 raças</b> e as <b>12 classes</b> aparecem com a arte nova.'},
+  {ic:'💡',t:'Botão de Sugestões no topo',antes:'Ficava escondido dentro do Perfil.',agora:'Agora está sempre visível no topo da tela, ao lado do contador de jogadores online. Use também para avisar de problemas.'},
+  {ic:'🛡️',t:'Confirmação ao Recomeçar',antes:'',agora:'Antes de apagar o personagem, o jogo pergunta se você tem certeza.'},
+  {ic:'🔒',t:'Profissões só a partir do nível 10',antes:'',agora:'O Mestre das Profissões só ensina a partir do <b>nível 10</b>, junto com as Caçadas Sombrias.'}]},
  {id:'v92',data:'12/12/2026',titulo:'4 novas raças, 4 novas classes e profissões',itens:[
   {ic:'🧬',t:'Raças: Draconato, Gnomo, Meio-Elfo e Tiefling',antes:'',agora:'Agora existem as <b>9 raças básicas</b> do D&D. <b>Draconato</b>: Sopro Dracônico de fogo e resistência a fogo. <b>Gnomo</b>: +2 nas salvaguardas mentais e poções curam 15% a mais. <b>Meio-Elfo</b>: +2 em Sabedoria nas salvaguardas e proficiência com rapieira, espada curta e arco curto. <b>Tiefling</b>: resistência a fogo e Repreensão Infernal.'},
   {ic:'🎭',t:'Classes: Bardo, Bruxo, Feiticeiro e Monge',antes:'',agora:'Agora existem as <b>12 classes básicas</b>. <b>Bardo</b>: magias sonoras, curas e Inspiração. <b>Bruxo</b>: espaços de pacto que voltam sozinhos e Rajada Mística. <b>Feiticeiro</b>: Pontos de Feitiçaria e Metamagia. <b>Monge</b>: artes marciais, Ki, Rajada de Golpes e Golpe Atordoante. Cada uma tem 3 Caminhos, magias ou manobras escolhíveis, arma única e habilidades nas dungeons.'},
