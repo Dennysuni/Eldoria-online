@@ -2872,14 +2872,14 @@ let COLG=null;const COLW=CW/2,COLH=CH/2;
 function colGridBuild(){
   COLG=new Uint8Array(COLW*COLH);
   for(const [rx,ry,rw,rh] of SOL){
-    const i0=Math.max(0,Math.floor((rx-8)/2)),i1=Math.min(COLW-1,Math.ceil((rx+rw+8)/2)),j0=Math.max(0,Math.floor((ry-4)/2)),j1=Math.min(COLH-1,Math.ceil((ry+rh+14)/2));
-    for(let j=j0;j<=j1;j++){const y=j*2;if(!(y>ry-4&&y<ry+rh+14))continue;for(let i=i0;i<=i1;i++){const x=i*2;if(x>rx-8&&x<rx+rw+8)COLG[j*COLW+i]=1}}
+    const i0=Math.max(0,Math.floor((rx-8)/2)),i1=Math.min(COLW-1,Math.ceil((rx+rw+8)/2)),j0=Math.max(0,Math.floor((ry-4)/2)),j1=Math.min(COLH-1,Math.ceil((ry+rh+4)/2));
+    for(let j=j0;j<=j1;j++){const y=j*2;if(!(y>ry-4&&y<ry+rh+4))continue;for(let i=i0;i<=i1;i++){const x=i*2;if(x>rx-8&&x<rx+rw+8)COLG[j*COLW+i]=1}}
   }
 }
 function bate(x,y){
   if(x<16||x>CW-16||y<34||y>CH-18)return true;
   if(COLG)return COLG[(y>>1)*COLW+(x>>1)]===1;
-  for(const [rx,ry,rw,rh] of SOL)if(x>rx-8&&x<rx+rw+8&&y>ry-4&&y<ry+rh+14)return true;
+  for(const [rx,ry,rw,rh] of SOL)if(x>rx-8&&x<rx+rw+8&&y>ry-4&&y<ry+rh+4)return true;
   return false;
 }
 // ----- caminho por A* na grade de 8 px (clique para andar contorna prédios e fonte) -----
@@ -10576,7 +10576,7 @@ window.GUARDA_IMG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAA+CAYAAAC
   g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,fy-1,12,4,0,0,7);g.fill();
   g.save();g.translate(Math.round(x),Math.round(fy+bob));if(f<0)g.scale(-1,1);g.imageSmoothingEnabled=false;
   g.drawImage(img,-W/2,-H,W,H);g.restore();
-  if(n.k!==1)rotulo(n.k===0?'🛡️ Guarda de Ferro':'🛡️ Guarda',n.k===0?480:x,fy-H-3,'#cfd5db');
+  if(n.k!==1)rotulo(n.k===0?'🛡️ Guarda de Ferro':'🛡️ Guarda',x,fy-H-3,'#cfd5db');
  };
 })();
 
@@ -10609,6 +10609,16 @@ window.CITY_IMG={dragao:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
    const n=M.npcs.find(q=>q.id==='mestreprof');if(n)mov(n,700,628,642);
    M.sol=M.sol.filter(s=>!((s[0]===894&&s[1]===602&&s[2]===132)||(s[0]===942&&s[1]===520&&s[2]===36)));   // fonte central: colisão antiga era maior e mais abaixo
    M.sol.push([908,548,104,52],[946,492,28,56]);                                                          // bacia e estátua, do tamanho do desenho
+   // bases dos prédios e barracas da arte nova ficam mais acima que as da arte antiga
+   const bx=(x,y,nb,ny)=>{const r=M.sol.find(s=>Math.round(s[0])===x&&Math.round(s[1])===y);if(r){if(ny!==undefined)r[1]=ny;r[3]=nb-r[1]}};
+   bx(730,494,524);bx(1120,520,556);bx(1280,540,558,512);bx(832,528,545);bx(1036,548,546,520);
+   [30,150,270].forEach(x=>{bx(x,727,775);bx(x,857,892)});
+   [516,660,806].forEach(x=>bx(x,744,798));
+   [1028,1154,1280].forEach(x=>bx(x,730,768));
+   bx(1556,722,778);bx(1040,832,868);bx(1170,838,868);bx(1264,846,884);
+   // guardas na frente dos portões: sul (flanqueando a passagem) e oeste/leste (um de cada lado da abertura)
+   const GP=[[934,950,1],[990,950,-1],[508,560,1],[508,628,1],[1412,560,-1],[1412,628,-1]];
+   M.guardas.forEach((gd,i)=>{const p=GP[i];if(!p)return;gd.x=p[0];gd.y=p[1];gd.f=p[2];gd.ix=p[0]+(p[2]>0?20:-20);gd.iy=p[1]+4;gd.rect=[p[0]-12,p[1]-30,24,46]});
    M.sol.push([442,255,38,300],[442,665,38,300],[1442,255,40,300],[1442,665,40,300],[440,282,1050,34]);   // muralha interna (não dá mais para andar em cima)
   }else{
    const dy={446:388,586:528,826:745,836:745};
@@ -10630,6 +10640,14 @@ window.CITY_IMG={dragao:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
  mapaConstruir=function(id){
   const M=MAPAS[id],primeira=M&&!M.built;orig(id);
   if(primeira&&IM[id]){try{ajusta(id,M)}catch(e){console.warn('city',e)}pintar(id)}
+ };
+ const oc=mapaCarregar,feitos={};
+ mapaCarregar=function(id){
+  oc(id);const M=MAPAS[id];if(!M||feitos[id]||!IM[id])return;feitos[id]=1;
+  // ponto de atendimento: logo à frente do balcão/porta, no primeiro espaço livre abaixo do NPC
+  const ponto=n=>{if(typeof n.ix!=='number')return;let y=n.y+10;for(;y<n.y+110;y+=2)if(!bate(n.ix,y))break;n.iy=bate(n.ix,y+8)?y:y+8};
+  M.npcs.forEach(n=>{ponto(n)});
+  if(id==='dragao')[PORTA,PORTA2].forEach(ponto);
  };
  for(const id in MAPAS)if(MAPAS[id].built&&IM[id]){try{ajusta(id,MAPAS[id])}catch(e){}}
 })();
