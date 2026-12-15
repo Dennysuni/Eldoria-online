@@ -8,3 +8,8 @@ Jogo de RPG idle no navegador, baseado no SRD 5.1 de D&D (CC-BY 4.0).
 - `supabase/migrations/`: SQL do banco (tabelas, regras de acesso, funções).
 
 Nunca coloque neste repositório: senha do banco, `service_role` key, tokens da Cloudflare. A chave `sb_publishable_...` é pública por design.
+
+
+## Licença
+
+© 2026 Eldória Online. Todos os direitos reservados — veja o arquivo `LICENSE`. Regras derivadas do SRD 5.1 (CC-BY 4.0, Wizards of the Coast).
