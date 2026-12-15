@@ -807,12 +807,12 @@ const POCOES=[
  // q = nº de dados, dd = lados do dado (padrão 4), b = bônus; tier = cor da borda (0 = sem borda)
  {id:'cura',n:'Poção de Cura simples',q:2,b:0,dd:4,med:5,nv:1,preco:50,pack:3,tier:0,cor:'#d9d4c7'},
  {id:'maior',n:'Poção de Cura',q:4,b:0,dd:4,med:10,nv:3,preco:150,pack:3,tier:1,cor:'#4cd964'},
- {id:'superior',n:'Poção de Cura Maior',q:6,b:2,dd:4,med:17,nv:5,preco:450,pack:5,tier:2,cor:'#ff9a1f'},
- {id:'suprema',n:'Poção de Cura Superior',q:8,b:2,dd:4,med:22,nv:9,preco:1350,pack:5,tier:3,cor:'#ffe14d'},
+ {id:'superior',n:'Poção de Cura Maior',q:6,b:2,dd:4,med:17,nv:5,preco:280,pack:5,tier:2,cor:'#ff9a1f'},
+ {id:'suprema',n:'Poção de Cura Superior',q:8,b:2,dd:4,med:22,nv:9,preco:700,pack:5,tier:3,cor:'#ffe14d'},
  // níveis 20+ (v84)
- {id:'lendaria',n:'Poção de Cura Lendária',q:12,b:4,dd:4,med:34,nv:20,preco:2500,pack:10,tier:4,cor:'#3d8bff'},
- {id:'divina',n:'Poção de Cura Divina',q:12,b:6,dd:6,med:48,nv:28,preco:5000,pack:10,tier:5,cor:'#ff3b3b'},
- {id:'celestial',n:'Poção de Cura Suprema',q:16,b:10,dd:6,med:66,nv:36,preco:12000,pack:10,tier:6,cor:'#b36bff'}
+ {id:'lendaria',n:'Poção de Cura Lendária',q:12,b:4,dd:4,med:34,nv:20,preco:1200,pack:10,tier:4,cor:'#3d8bff'},
+ {id:'divina',n:'Poção de Cura Divina',q:12,b:6,dd:6,med:48,nv:28,preco:2200,pack:10,tier:5,cor:'#ff3b3b'},
+ {id:'celestial',n:'Poção de Cura Suprema',q:16,b:10,dd:6,med:66,nv:36,preco:5000,pack:10,tier:6,cor:'#b36bff'}
 ];
 const potTxt=p=>p.q+'d'+(p.dd||4)+(p.b?'+'+p.b:'');
 const itTier=it=>(!it||!it.mag)?0:Math.max(1,Math.min(5,it.rar||1));
@@ -7545,6 +7545,9 @@ const CHANGELOG=[
  {id:'v127',data:'15/12/2026',titulo:'Humano Mago com visual novo e animado',itens:[
   {ic:'🧙',t:'Humano Mago redesenhado',antes:'Figura parada, que só balançava.',agora:'Desenho novo (chapéu torto, túnica azul e cajado de cristal) com animação parado, andando, atacando, levando dano e caindo.'},
   {ic:'🔮',t:'Poses de magia do Mago',antes:'',agora:'Magias de ataque erguem o cajado e disparam um orbe, magias de proteção abrem uma bolha arcana e curas têm pose própria.'}
+ ]},
+ {id:'v129',data:'15/12/2026',titulo:'Poções mais baratas',itens:[
+  {ic:'🧪',t:'Novos preços dos packs de poção',antes:'Cura Maior 450 · Superior 1350 · Lendária 2500 · Divina 5000 · Suprema 12000.',agora:'Cura Maior <b>280</b> · Superior <b>700</b> · Lendária <b>1200</b> · Divina <b>2200</b> · Suprema <b>5000</b>.'}
  ]},
  {id:'v128',data:'15/12/2026',titulo:'Painel de buffs no canto da tela',itens:[
   {ic:'🛡️',t:'Buffs de magia e manobra aparecem na tela',antes:'Só os pergaminhos apareciam no canto superior esquerdo.',agora:'Bônus de CA, dano e PV (manobras como Escudo da Fé e Bênção Divina, Armadura Arcana, Fúria, Forma Selvagem, Marca do Caçador, Arma Espiritual, Guardiões, Cântico, Escudo da Luz, Colar da Pele de Árvore e PV temporários) aparecem como ícones pequenos azuis ao lado dos pergaminhos. Passe o mouse no ícone para ver o nome, o bônus e o tempo restante.'}
