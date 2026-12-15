@@ -7542,6 +7542,12 @@ document.head.appendChild(s)})();
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v131',data:'15/12/2026',titulo:'NPCs e Rei Tálion com visual novo e animado',itens:[
+  {ic:'👑',t:'Rei Tálion anda de verdade',antes:'O rei tinha arte nova, mas era uma imagem parada que só deslizava pela cidade.',agora:'O <b>Rei Tálion Aurathar</b> foi redesenhado no visual novo (dragonato de armadura dourada, coroa, capa vermelha, escudo e a espada Aurathar brilhando) e caminha com passos, capa e braços em movimento. Parado, respira.'},
+  {ic:'🏰',t:'NPCs da Cidade do Dragão',antes:'Os NPCs usavam o desenho antigo, pequeno e parado.',agora:'Dunara (agora orc de pele cinza, como no lore), Dunstan, Eadric, Mestre Martelo, Bram, o Ladino Mascarado, Arauto Valdemar, Brakka, Odo e o Mestre das Profissões ganharam o visual novo, cada um com roupa e ferramenta próprias. Eles respiram e se viram para você quando você chega perto.'},
+  {ic:'💂',t:'Guarda de Ferro',antes:'Imagem parada.',agora:'Os guardas agora usam armadura de ferro completa no visual novo, com lança, e também respiram.'},
+  {ic:'🌙',t:'Lunare e Taverna',antes:'',agora:'Vigia da Torre, Sacerdotisa Selene, Astrônomo Elwin e Zafir, em Lunare, e Grosh, Fennick e o Encapuzado, na Taverna do Troll Caolho, também ganharam o visual novo.'}
+ ]},
  {id:'v130',data:'15/12/2026',titulo:'Visual novo para todas as raças e classes',itens:[
   {ic:'🧝',t:'9 raças e 12 classes redesenhadas',antes:'Fora os humanos, os personagens eram bonecos simples e quase iguais entre si.',agora:'Cada raça tem corpo, rosto e detalhes próprios (barba trançada do Anão, focinho e cauda do Draconato, chifres do Tiefling...) e cada classe tem roupa própria.'},
   {ic:'🏃',t:'Movimentos completos',antes:'A figura só balançava.',agora:'Todos andam, atacam, lançam magia, levam dano e caem. O golpe muda com a arma: corte, estocada, flecha, soco ou magia.'},
@@ -11960,6 +11966,124 @@ if(typeof racaRender==='function'){const oR=racaRender,oC=criarRender;
     document.querySelectorAll('#cclasses .cls').forEach(b=>{const c=b.dataset.c,im=b.querySelector('.sheetimg,.ci');if(im&&usa({r,c}))im.replaceWith(cartao(r,c,76,92))});
     const par=$('craca')&&$('craca').querySelector('.sheetpar');if(par&&CR.classe&&usa({r,c:CR.classe})){par.innerHTML='';par.appendChild(cartao(r,CR.classe,62,76))}}catch(e){console.error('kr classe',e)}};
   try{if(!$('raca').hidden)racaRender();if(!$('criar').hidden)criarRender()}catch(e){}}
+})();
+
+
+// ===================== NPCs KR (v131): NPCs da cidade, da taverna e o Rei Tálion no mesmo visual animado dos personagens (skin_kr) =====================
+// Cada NPC vira um "boneco" do KR com raça e roupa próprias. Parados respiram (idle de 4 quadros); o Rei anda com os 8 quadros de caminhada.
+(function(){
+if(!window.KR||!KR.quadro||!KR.RC||!KR.CL)return;
+const RC=KR.RC,CL=KR.CL;
+const raca=(k,base,o)=>{RC[k]=Object.assign({},RC[base],o)};
+const roupa=(k,base,o)=>{CL[k]=Object.assign({},CL[base],o)};
+const BR={placa:'placa',tunica:'manga',couro:'couro',gibao:'bufante',nu:'nu',gi:'ataduras'};
+// ---------- raças próprias dos NPCs ----------
+raca('n_dunara','meioorc',{pele:'#9a9c94',cab_c:'#2b2631',olho:'#e0a23a'});            // orc de pele cinza
+raca('n_armeiro','humano',{pele:'#c99468',cab_c:'#6b3f22',barba:'cheia'});
+raca('n_eadric','humano',{pele:'#8a5a3a',cab_c:'#222',barba:'cheia',careca:1});
+raca('n_martelo','humano',{pele:'#e8c39e',cab_c:'#2a2a2a',barba:'ponta'});
+raca('n_bram','humano',{pele:'#e8c39e',cab_c:'#6b3f22',barba:'rala'});
+raca('n_valdemar','humano',{pele:'#e8c39e',cab_c:'#c8923a',barba:null});
+raca('n_brakka','meioorc',{pele:'#7f9a55',cab_c:'#1d1a22'});
+raca('n_odo','humano',{pele:'#c99468',cab_c:'#a9a79e',barba:'longa'});
+raca('n_prof','humano',{pele:'#e8c39e',cab_c:'#5a3b22',barba:'cavanhaque'});
+raca('n_vigia','tiefling',{pele:'#9b7fc4',cab_c:'#1d1230',olho:'#ff4fd8'});
+raca('n_selene','elfo',{pele:'#f6dcc0',cab_c:'#e8e8f4'});
+raca('n_elwin','humano',{pele:'#e8c39e',cab_c:'#e8e8e8',barba:'longa'});
+raca('n_zafir','gnomo',{cab_c:'#e0a040'});
+raca('n_grosh','meioorc',{pele:'#6f8f7a',cab_c:'#3a3a2a',esc:[1.34,1.2],cab:1.02});   // troll caolho
+raca('n_fennick','meioelfo',{cab_c:'#b5652d'});
+raca('n_encap','humano',{pele:'#c9a27e',cab_c:'#1a1420',barba:'rala'});
+raca('n_guarda','humano',{pele:'#8d96a5',cab_c:'#8d96a5',barba:null,olho:'#101418',careca:1});   // rosto coberto pelo elmo de ferro
+raca('n_rei','draconato',{pele:'#c8452f',olho:'#ffd23e',chifre_c:'#f0c860',esc:[1.2,1.17]});
+// ---------- roupas próprias ----------
+roupa('n_alq','mago',{c1:'#5d3f94',c2:'#9ad86a',c3:'#3a2a5a',capa:'#3f2a66',cabeca:'capuz',mag:'#7fe0a0'});
+roupa('n_arm','guerreiro',{c1:'#8ea3c2',c2:'#7a4b28',c3:'#c9a227',esc:'#7a4b28',mag:'#ffb347'});
+roupa('n_fer','guerreiro',{corpo:'couro',brac:BR.couro,c1:'#3a2a20',c2:'#c0553a',c3:'#9ba1ab',calca:'#4a3322',bota:'#3b2616',luva:'#3b2616',capa:null,cabeca:'faixa',esc:null});
+roupa('n_lei','bardo',{c1:'#a8322a',c2:'#f4efe0',c3:'#1b1b22',calca:'#2a2a2a',capa:'#1b1b22',cabeca:'boina',alaude:0});
+roupa('n_mer','bardo',{c1:'#4f8a3c',c2:'#d9462f',c3:'#7a4b28',calca:'#5a3b22',capa:'#3a6a2c',cabeca:'boina',alaude:0});
+roupa('n_lad','ladino',{c1:'#2f2a3a',c2:'#1b1824',c3:'#6b2a3a',capa:'#231f2e'});
+roupa('n_ara','bardo',{c1:'#2c4a8a',c2:'#ffd23d',c3:'#e63a3a',calca:'#2b2b3a',capa:'#1f3566',cabeca:'boina',alaude:0});
+roupa('n_are','guerreiro',{c1:'#8a8f98',c2:'#a8322a',c3:'#c9a227',capa:'#a8322a',esc:'#a8322a',mag:'#ff6a4a'});
+roupa('n_car','patrulheiro',{c1:'#8a6a3a',c2:'#6b4a2b',c3:'#e8d8a8',calca:'#5a4a35',capa:'#6b4a2b',cabeca:'capuz',aljava:0,mag:'#e8d8a8'});
+roupa('n_pro','ladino',{c1:'#c9822a',c2:'#6b4a2b',c3:'#7a8a3c',calca:'#3a3a4a',capa:null,cabeca:'boina',mag:'#ffd27a'});
+roupa('n_vig','bruxo',{c1:'#2a1a4a',c2:'#7a55bd',c3:'#3a2468',capa:'#3a2468',mag:'#c97bff'});
+roupa('n_sac','clerigo',{c1:'#dfe6ff',c2:'#8a96e0',c3:'#ffd23d',capa:'#aab6e6',cabeca:'diadema',mag:'#cfe0ff'});
+roupa('n_ast','mago',{c1:'#1f3a6a',c2:'#ffd23d',c3:'#16305f',capa:'#14284a',cabeca:'chapeu',mag:'#7fd0ff'});
+roupa('n_art','mago',{c1:'#3b94e8',c2:'#e8c14a',c3:'#2468b5',capa:'#2468b5',cabeca:'chapeu',mag:'#9ad0ff'});
+roupa('n_gro','barbaro',{c1:'#6b4a30',c2:'#d8cfb8',c3:'#8a5a34',calca:'#4a3322',cabeca:'nada'});
+roupa('n_bar','bardo',{});
+roupa('n_enc','bruxo',{c1:'#2a2238',c2:'#3b3050',c3:'#15101e',capa:'#1d1728',mag:'#8f7ab8'});
+roupa('n_gua','guerreiro',{c1:'#8d96a5',c2:'#5d6675',c3:'#aab3c0',calca:'#5d6675',bota:'#6c7584',luva:'#8d96a5',capa:'#5d6675',esc:null,mag:'#cfd8e6'});
+roupa('n_rei','paladino',{c1:'#e2ad36',c2:'#b52c40',c3:'#fff1b0',calca:'#7a1f24',bota:'#e2ad36',luva:'#e2ad36',capa:'#b52c40',cabeca:'tiara',esc:'#e2ad36',mag:'#ffe27a'});
+
+const A=(t,mg)=>({t,mg:!!mg});
+// id do NPC -> [raça, roupa, arma, escudo]
+const NPC={
+ alquimista:['n_dunara','n_alq',A('cajado',1),null],
+ armeiro:['n_armeiro','n_arm',A('espada'),{mg:false}],
+ ferreiro:['n_eadric','n_fer',A('martelo'),null],
+ leiloeiro:['n_martelo','n_lei',A('martelo'),null],
+ mercador:['n_bram','n_mer',A('punho'),null],
+ ladino:['halfling','n_lad',A('adaga',1),null],
+ arauto:['n_valdemar','n_ara',A('lanca'),null],
+ mestrearena:['n_brakka','n_are',A('espadao'),null],
+ caravaneiro:['n_odo','n_car',A('cajado'),null],
+ mestreprof:['n_prof','n_pro',A('martelo'),null],
+ vigia:['n_vigia','n_vig',A('cajado',1),null],
+ sacerdotisa:['n_selene','n_sac',A('cajado',1),null],
+ astronomo:['n_elwin','n_ast',A('cajado',1),null],
+ artifice:['n_zafir','n_art',A('martelo'),null],
+ grosh:['n_grosh','n_gro',A('punho'),null],
+ bardo:['n_fennick','n_bar',A('rapieira'),null],
+ encap:['n_encap','n_enc',A('adaga'),null],
+ guarda:['n_guarda','n_gua',A('lanca'),null],
+ rei:['n_rei','n_rei',A('espada',1),{mg:true}]
+};
+const chave=n=>n&&n.n==='Astrônomo Elwin'?'astronomo':n&&n.id;
+const fase=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0)%1000/1000};
+// desenha um boneco KR com os pés em (x,fy); devolve a altura do topo
+function pinta(k,x,fy,t,face,mov,ph){
+ const d=NPC[k];const m=mov?'walk':'idle',i=mov?Math.floor(t/95+ph*8)%8:Math.floor(t/260+ph*4)%4;
+ const q=KR.quadro(d[0],d[1],d[2],d[3],m,i);
+ const X0=Math.round(x),Y0=Math.round(fy)-q.ay;
+ g.save();g.imageSmoothingEnabled=false;
+ if(face<0){g.translate(X0,0);g.scale(-1,1);g.drawImage(q.cv,-q.ax,Y0)}else g.drawImage(q.cv,X0-q.ax,Y0);
+ g.restore();return Y0}
+const olhaHeroi=n=>{try{if(typeof hero!=='undefined'&&hero&&Math.abs(hero.x-n.x)<140&&Math.abs(hero.y-n.y)<110)return hero.x<n.x?-1:1}catch(e){}return n.f||n.face||1};
+const sombra=(x,y,rx)=>{g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(x,y,rx,4,0,0,7);g.fill()};
+const pode=k=>!!NPC[k];
+
+// ---------- NPCs da cidade (Dragão e Lunare) ----------
+if(typeof npcSprite==='function'){const orig=npcSprite;
+ npcSprite=function(n,t){const k=chave(n);if(!pode(k)||k==='guarda'||k==='rei')return orig(n,t);
+  try{const fy=n.y+14;sombra(n.x,fy,12);const top=pinta(k,n.x,fy,t,olhaHeroi(n),false,fase(n.n||k));
+   if(typeof rotulo==='function'&&n.n)rotulo(n.n,n.x,top-3,n.cor||'#ffe9a8')}catch(e){console.warn('npc kr',k,e);return orig(n,t)}};
+}
+// ---------- Guarda de Ferro ----------
+if(typeof guardaSprite==='function'){const orig=guardaSprite;
+ guardaSprite=function(n,t){try{const fy=n.y+17;sombra(n.x,fy,12);const top=pinta('guarda',n.x,fy,t,n.f||1,false,(n.k||0)%1);
+   if(typeof rotulo==='function')rotulo('🛡️ Guarda de Ferro',n.x,top-3,'#dfe6ee')}catch(e){console.warn('guarda kr',e);return orig(n,t)}};
+}
+// ---------- Taverna ----------
+const tav=(nome,k)=>{if(typeof window[nome]!=='function')return;const orig=window[nome];
+ window[nome]=function(n,t){try{const fy=n.y+14;sombra(n.x,fy,k==='grosh'?15:11);pinta(k,n.x,fy,t,olhaHeroi(n),false,fase(k))}catch(e){console.warn('tav kr',k,e);return orig(n,t)}}};
+tav('trollSprite','grosh');tav('bardoSprite','bardo');tav('encapSprite','encap');
+// ---------- Rei Tálion Aurathar: anda de verdade (8 quadros) e respira parado ----------
+if(typeof reiSprite==='function'&&typeof reiEstado==='function'){const orig=reiSprite;
+ reiSprite=function(t){try{
+  const st=reiEstado(Date.now()),x=st.x,fy=st.y+19,pul=.5+.5*Math.sin(t/260);
+  g.fillStyle='rgba(255,215,110,'+(.10+.05*pul)+')';g.beginPath();g.arc(x,fy-34,34+pul*3,0,7);g.fill();
+  sombra(x,fy,17);
+  const top=pinta('rei',x,fy,t,st.face||1,!!st.mov,.3);
+  for(let i=0;i<3;i++){const a=t/380+i*2.1,px=x+(st.face||1)*(18+Math.cos(a)*6),py=fy-48+Math.sin(a*1.4+i)*14;g.globalAlpha=.4+.5*Math.abs(Math.sin(a*2));g.fillStyle='#fff1a8';g.fillRect(Math.round(px),Math.round(py),2,2);g.globalAlpha=1}
+  if(typeof rotulo==='function')rotulo('👑 Rei Tálion Aurathar',x,top-14,'#ffd24d');
+  g.font='9px sans-serif';g.textAlign='center';g.fillStyle='#fff3d0';g.lineWidth=2;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText('Paladino Sagrado · Luz Eterna',x,top-3);g.fillText('Paladino Sagrado · Luz Eterna',x,top-3);
+ }catch(e){console.warn('rei kr',e);return orig(t)}};
+}
+// pré-aquece os quadros (evita engasgo na primeira vez que a cidade aparece)
+setTimeout(()=>{try{for(const k in NPC){const d=NPC[k];for(let i=0;i<4;i++)KR.quadro(d[0],d[1],d[2],d[3],'idle',i)}for(let i=0;i<8;i++){const d=NPC.rei;KR.quadro(d[0],d[1],d[2],d[3],'walk',i)}}catch(e){}},1200);
+window.NPCKR={NPC,pinta};
 })();
 
 </script>
