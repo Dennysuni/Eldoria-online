@@ -523,7 +523,7 @@ h1{text-shadow:0 1px 0 rgba(255,255,255,.4);letter-spacing:.3px}
 <div id="loja" class="ov" hidden>
  <div class="shop" role="dialog" aria-label="Loja de Eldória">
   <div class="sh-top"><div><b id="ltit">🛒 Loja</b><small id="lsub"></small></div><div class="gold" id="lg">💰 0</div><button class="x" id="lx" aria-label="Fechar">✕</button></div>
-  <div class="tabs2"><button id="ta1" class="on">🧰 Itens</button><button id="ta2">✨ Mágicos</button><button id="ta3">💰 Vender</button></div>
+  <div class="tabs2"><button id="ta1" class="on">🧰 Itens</button><button id="ta3">💰 Vender</button></div>
   <div id="llista" class="lst"></div>
  </div>
 </div>
@@ -622,8 +622,9 @@ h1{text-shadow:0 1px 0 rgba(255,255,255,.4);letter-spacing:.3px}
 // Monstros: números oficiais do SRD 5.1 (CA, PV, ataques, XP, ND).
 // =====================================================================
 // ===== ECONOMIA (v80): ouro reduzido em todas as fontes; preços de equipamento proporcionais; poções em maior quantidade =====
+const MAT_K=1.35;                      // v125: valor de venda dos materiais comuns (que só servem para vender) +35%
 const OURO_K=.16;                       // multiplicador de TODO ganho de ouro (caça, dungeons, missões, baús, conquistas, venda de materiais)
-const POT_K=1.5;                        // multiplicador das poções recebidas em recompensas/baús
+const POT_K=1.9;                        // multiplicador das poções recebidas em recompensas/baús
 const POT_DROP=.12;                     // chance de uma poção cair de cada monstro comum (chefe: sempre 2)
 const PRECO_NV={1:1.5,2:2,3:3,4:4,5:5,6:6.5,7:8,8:10,9:11,10:12};
 const pMult=nv=>PRECO_NV[Math.min(10,Math.max(1,nv))];
@@ -875,7 +876,7 @@ for(let i=RITMO.length;i<HUNTS.length;i++){
 HUNTS[HUNTS.length-1].max=MAXLVL+1;   // a última caça nunca é 'superada': quem está no nível máximo continua farmando XP/ouro/drops nela
 HUNTS.forEach((h,i)=>{const r=RITMO[i];h.fx=r[0];h.fg=r[1];h.fm=r[2];
   h.ids.forEach(id=>{for(const k of DROPS[id]){MATS[k].v=Math.max(1,Math.round(MATS[k].v*r[2]))}})});
-for(const k in MATS){const m=MATS[k];if(m.v>1&&!m.esp)m.v=Math.max(1,Math.round(m.v*OURO_K))}   // venda de materiais também rende menos
+for(const k in MATS){const m=MATS[k];if(m.v>1&&!m.esp)m.v=Math.max(1,Math.round(m.v*OURO_K*MAT_K))}   // venda de materiais também rende menos (v125: um pouco mais, MAT_K)
 
 
 // ===================== ESTADO DO PERSONAGEM =====================
@@ -7541,6 +7542,11 @@ document.head.appendChild(s)})();
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v126',data:'15/12/2026',titulo:'Mercado sem aba Mágicos, materiais valem mais, mais poções nas recompensas',itens:[
+  {ic:'🏪',t:'Aba "Mágicos" removida do Mercado',antes:'O Dunstan vendia itens mágicos +1 numa aba própria.',agora:'A aba saiu. A tela de Itens avisa que os itens mágicos são vendidos na Cidade do Dragão pelo Ladino Mascarado (poucas peças por dia).'},
+  {ic:'💰',t:'Materiais comuns valem mais',antes:'',agora:'O valor de venda dos materiais que caem dos monstros subiu cerca de 35%.'},
+  {ic:'🧪',t:'Mais poções nas recompensas',antes:'',agora:'Missões da campanha, conquistas, baús, calendário, Passe, dungeons, Caçada Sombria, Torneio e Torre dão mais poções (em média, de 25% a 90% a mais, dependendo da fonte).'}
+ ]},
  {id:'v125',data:'15/12/2026',titulo:'Paladino humano com poses de habilidade',itens:[
   {ic:'🛡️',t:'Paladino humano animado (espada e martelo)',antes:'Figura parada.',agora:'Anima parado, andando, atacando, levando dano e morrendo. Com martelo equipado usa a animação do martelo; com qualquer outra arma, a da espada.'},
   {ic:'✨',t:'Poses ao usar habilidade',antes:'',agora:'Golpe Abençoado ergue a arma, Onda de Luz gira/golpeia o chão, Escudo da Fé levanta o escudo, Bênção Divina abre a bolha e Mãos Consagradas ajoelha em oração.'},
@@ -8333,7 +8339,7 @@ function torrePremio(sn){
       t.a=f;t.ta=Date.now();if(f>(t.tot||0))t.tot=f;
       const ouro=Math.round((60+f*40)*(1+S.lvl*.03)*OURO_K/10)*10;S.gold+=ouro;linhas.push('💰 '+fmtN(ouro)+' moedas de ouro');
       {const us=POCOES.filter(p=>S.lvl>=p.nv),pm=us[us.length-1],pq=us[Math.max(0,us.length-2)];
-       const add=(p,n)=>{if(p&&n){S.inv[p.id]=(S.inv[p.id]||0)+n;linhas.push('🧪 '+n+' × '+p.n)}};
+       const add=(p,n)=>{if(p&&n){n=potR(n);S.inv[p.id]=(S.inv[p.id]||0)+n;linhas.push('🧪 '+n+' × '+p.n)}};
        if(f%10===0){add(pm,2);add(pq,2)}else if(f%5===0){add(pm,1);add(pq,2)}else add(pq,1)}
       const xp=Math.round(f*S.lvl*15);if(S.lvl<MAXLVL){recXp(xp);linhas.push('✨ '+fmtN(xp)+' XP')}
       if(f%10===0){const g=passePP('ds',150);if(g)linhas.push('🏆 +'+g+' PP do Passe de Batalha')}
@@ -8764,6 +8770,21 @@ document.addEventListener('click',e=>{
 });
 setInterval(()=>{try{if(S&&S.lvl){campPend();const el=document.getElementById('campanha');if(el&&!el.hidden)campRender();
   if(document.getElementById('desafios')&&!document.getElementById('desafios').hidden&&typeof desRender==='function')desRender()}}catch(e){}},5000);
+
+// ===================== v125: um pouco mais de poções nas recompensas =====================
+// Missões da campanha, conquistas, baús, dungeons (grupo e solo), Caçada Sombria e Torneio têm os números ajustados aqui (a tela mostra o mesmo valor que é entregue).
+// Calendário e Passe usam o POT_K (core.js). A Torre usa potR direto no prêmio.
+const POT_R=1.25,potR=n=>n>0?Math.max(n+1,Math.round(n*POT_R)):n;
+(function(){
+ const obj=o=>{if(o)for(const k in o)if(typeof o[k]==='number')o[k]=potR(o[k])};
+ try{CS_Z.forEach(z=>obj(z.pot))}catch(e){}
+ try{for(const k in DUNGEONS)obj(DUNGEONS[k].pot)}catch(e){}
+ try{for(const k in SOLO)obj(SOLO[k].pot)}catch(e){}
+ try{ACH.forEach(a=>{if(a.pot)a.pot=potR(a.pot)})}catch(e){}
+ try{for(const g in BAUS)for(const k in BAUS[g])obj(BAUS[g][k].pots)}catch(e){}
+ try{for(const k in TORN_PREMIOS)if(TORN_PREMIOS[k].pot)TORN_PREMIOS[k].pot=potR(TORN_PREMIOS[k].pot)}catch(e){}
+ try{const vis=new Set(),w=o=>{if(!o||typeof o!=='object'||vis.has(o))return;vis.add(o);if(o.t==='pot'&&typeof o.v==='number'){o.v=potR(o.v);return}for(const k in o)w(o[k])};w(CAMP)}catch(e){}
+})();
 
 // ===================== SUBCLASSES (CAMINHOS) =====================
 // A partir do nível 5 o personagem escolhe um Caminho (subclasse). Cada classe tem 3. O primeiro é o "padrão": quem nunca escolheu usa o padrão
@@ -9994,10 +10015,11 @@ function lojaRender(){
   const key=lojaModo+lojaAba+vendaOk()+'|'+S.gold+'|'+S.lvl+'|'+JSON.stringify(S.inv)+JSON.stringify(S.itens)+JSON.stringify(S.bag)+JSON.stringify(S.equip);
   if(key===lojaKey)return;lojaKey=key;
   $('lg').textContent='💰 '+S.gold;
-  $('ta1').className=lojaAba==='normal'?'on':'';$('ta2').className=lojaAba==='magico'?'on':'';$('ta3').className=lojaAba==='vender'?'on':'';
+  $('ta1').className=lojaAba==='normal'?'on':'';$('ta3').className=lojaAba==='vender'?'on':'';
   let h='';
   if(lojaAba==='normal'){
     const mostraP=lojaModo==='estrada'||lojaModo==='alquimista',mostraE=lojaModo==='estrada'||lojaModo==='armeiro',lim=lojaModo==='estrada';
+    if(lojaModo==='armeiro'||lim)h+='<div class="rmsg" style="margin:6px 0">✨ <b>Itens mágicos</b> não são vendidos aqui. Na <b>Cidade do Dragão</b>, o <b>Ladino Mascarado</b> vende itens mágicos (poucas peças por dia).</div>';
     if(lim)h+='<div class="mut" style="font-size:12px;padding:0 2px">🏰 Armas, armaduras e poções avançadas (nível 3+) só são vendidas no <b>Mercado da Cidade do Dragão</b>.</div>';
     if(lojaModo==='mercador')h+='<div class="vazio-l mut">Aqui eu só compro seus materiais. Procure Dunstan (equipamentos) e Dunara (poções).</div>';
     if(mostraP)h+='<div class="sec">Poções</div>';
@@ -10011,16 +10033,6 @@ function lojaRender(){
       for(const i of l){const trav=S.lvl<i.nv,sem=S.gold<i.preco,tem=S.equip[i.s]===i.id||S.itens.includes(i.id);
         h+='<div class="item" data-tid="'+i.id+'" data-tf="Clique em Comprar para adquirir"><div class="ico" style="font-size:30px">'+i.ic+'</div><div class="it-t"><b>'+i.n+'</b>'+profTag(i)+'<span class="tag">nv '+i.nv+'</span><p class="mut">'+i.txt+'</p></div><div class="buy"><div class="preco">💰 '+i.preco.toLocaleString('pt-BR')+'</div><button data-i="'+i.id+'"'+(trav||sem?' disabled':'')+'>'+(trav?'🔒 Nv '+i.nv:tem?'Comprar outro':'Comprar')+'</button></div></div>'}
     }
-  }else if(lojaAba==='magico'){
-    if(lojaModo!=='armeiro'&&lojaModo!=='estrada')h='<div class="vazio-l mut">✨ Os itens mágicos são vendidos por <b>Dunstan, o Armeiro</b>.</div>';
-    else if(lojaModo==='estrada')h='<div class="vazio-l mut">✨ Itens mágicos só são vendidos no <b>Mercado da Cidade do Dragão</b>, com Dunstan, o Armeiro.</div>';
-    else{
-      h+='<div class="mut" style="font-size:12px;padding:0 2px">✨ Cada item mágico é a versão <b>+1</b> do equipamento comum: <b>+1 de dano</b> nas armas (só com proficiência) e <b>+1 de CA</b> em armaduras, escudos e peças.</div>';
-      for(const [tit,tp] of [['Armas +1','arma'],['Armaduras +1','armadura'],['Escudo +1','escudo'],['Capacetes, luvas, calças e calçados +1','peca']]){
-        const l=Object.values(ITENS).filter(i=>i.tipo===tp&&i.mag&&/_m1$/.test(i.id)&&classeOk(i)).sort((a,b)=>a.nv-b.nv||a.preco-b.preco);
-        if(!l.length)continue;h+='<div class="sec">'+tit+(tp==='arma'?' · ★ = proficiência da sua classe':'')+'</div>';
-        for(const i of l){const trav=S.lvl<i.nv,sem=S.gold<i.preco,tem=S.equip[i.s]===i.id||S.itens.includes(i.id);
-          h+='<div class="item" data-tid="'+i.id+'" data-tf="Clique em Comprar para adquirir"><div class="ico" style="font-size:30px;'+(itTier(i)?'border:2px solid '+itCor(i)+';box-shadow:0 0 8px '+itCor(i)+';border-radius:9px':'')+'">'+i.ic+'</div><div class="it-t"><b style="color:'+(itCor(i)||'#7fc8ff')+'">'+i.n+'</b>'+profTag(i)+'<span class="tag">nv '+i.nv+'</span><p class="mut">'+i.txt+'</p></div><div class="buy"><div class="preco">💰 '+i.preco.toLocaleString('pt-BR')+'</div><button data-i="'+i.id+'"'+(trav||sem?' disabled':'')+'>'+(trav?'🔒 Nv '+i.nv:tem?'Comprar outro':'Comprar')+'</button></div></div>'}}}
   }else{
     const mats=Object.keys(S.bag).filter(id=>S.bag[id]>0&&MATS[id]&&!MATS[id].esp);
     if(!vendaOk())h+='<div class="rmsg" style="margin:6px 0">🔒 <b>Vender em plena caça é exclusivo para VIP e Premium.</b><br><small class="mut">Jogadores free vendem seus itens e materiais na Cidade do Dragão.</small></div>';
@@ -10045,7 +10057,6 @@ $('llista').onclick=e=>{
   lojaKey='';lojaRender();salvar();
 };
 $('ta1').onclick=()=>{lojaAba='normal';lojaKey='';lojaRender()};
-$('ta2').onclick=()=>{lojaAba='magico';lojaKey='';lojaRender()};
 $('ta3').onclick=()=>{lojaAba='vender';lojaKey='';lojaRender()};
 $('lx').onclick=lojaFechar;
 
