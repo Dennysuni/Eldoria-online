@@ -7542,6 +7542,9 @@ document.head.appendChild(s)})();
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v133',data:'15/12/2026',titulo:'Rei Tálion com a arte própria, agora animado',itens:[
+  {ic:'👑',t:'O Rei volta à arte dele',antes:'Na v131 o Rei Tálion tinha virado um boneco no estilo dos jogadores, mais genérico.',agora:'O Rei voltou à arte própria (coroa, capa de arminho, túnica verde e espada) e agora se mexe de verdade: dá passos ao andar, a capa balança, a espada acompanha o movimento e ele respira quando para. A joia da coroa brilha de vez em quando.'}
+ ]},
  {id:'v132',data:'15/12/2026',titulo:'Nova tela: Diárias',itens:[
   {ic:'📅',t:'5 missões diárias fixas',antes:'',agora:'Botão <b>Diárias</b> no menu. São 5 missões sempre iguais, cada uma 1 vez por dia (zeram à meia-noite): abater 60 monstros, caçar 10 minutos, beber 2 poções, abater 200 monstros e, por fim, concluir as 4 anteriores. Pagam <b>PP do Passe</b>, <b>ouro</b>, <b>poções</b> e <b>Essência da Magia</b> (a 5ª). Resgate pelo botão verde; o progresso só conta enquanto você caça.'}
  ]},
@@ -12048,7 +12051,7 @@ if(typeof racaRender==='function'){const oR=racaRender,oC=criarRender;
   try{if(!$('raca').hidden)racaRender();if(!$('criar').hidden)criarRender()}catch(e){}}
 })();
 
-// ===================== NPCs KR (v131): NPCs da cidade, da taverna e o Rei Tálion no mesmo visual animado dos personagens (skin_kr) =====================
+// ===================== NPCs KR (v131): NPCs da cidade e da taverna no mesmo visual animado dos personagens (skin_kr); Rei Tálion com a arte própria animada =====================
 // Cada NPC vira um "boneco" do KR com raça e roupa próprias. Parados respiram (idle de 4 quadros); o Rei anda com os 8 quadros de caminhada.
 (function(){
 if(!window.KR||!KR.quadro||!KR.RC||!KR.CL)return;
@@ -12074,7 +12077,6 @@ raca('n_grosh','meioorc',{pele:'#6f8f7a',cab_c:'#3a3a2a',esc:[1.34,1.2],cab:1.02
 raca('n_fennick','meioelfo',{cab_c:'#b5652d'});
 raca('n_encap','humano',{pele:'#c9a27e',cab_c:'#1a1420',barba:'rala'});
 raca('n_guarda','humano',{pele:'#8d96a5',cab_c:'#8d96a5',barba:null,olho:'#101418',careca:1});   // rosto coberto pelo elmo de ferro
-raca('n_rei','draconato',{pele:'#c8452f',olho:'#ffd23e',chifre_c:'#f0c860',esc:[1.2,1.17]});
 // ---------- roupas próprias ----------
 roupa('n_alq','mago',{c1:'#5d3f94',c2:'#9ad86a',c3:'#3a2a5a',capa:'#3f2a66',cabeca:'capuz',mag:'#7fe0a0'});
 roupa('n_arm','guerreiro',{c1:'#8ea3c2',c2:'#7a4b28',c3:'#c9a227',esc:'#7a4b28',mag:'#ffb347'});
@@ -12094,7 +12096,6 @@ roupa('n_gro','barbaro',{c1:'#6b4a30',c2:'#d8cfb8',c3:'#8a5a34',calca:'#4a3322',
 roupa('n_bar','bardo',{});
 roupa('n_enc','bruxo',{c1:'#2a2238',c2:'#3b3050',c3:'#15101e',capa:'#1d1728',mag:'#8f7ab8'});
 roupa('n_gua','guerreiro',{c1:'#8d96a5',c2:'#5d6675',c3:'#aab3c0',calca:'#5d6675',bota:'#6c7584',luva:'#8d96a5',capa:'#5d6675',esc:null,mag:'#cfd8e6'});
-roupa('n_rei','paladino',{c1:'#e2ad36',c2:'#b52c40',c3:'#fff1b0',calca:'#7a1f24',bota:'#e2ad36',luva:'#e2ad36',capa:'#b52c40',cabeca:'tiara',esc:'#e2ad36',mag:'#ffe27a'});
 
 const A=(t,mg)=>({t,mg:!!mg});
 // id do NPC -> [raça, roupa, arma, escudo]
@@ -12116,8 +12117,7 @@ const NPC={
  grosh:['n_grosh','n_gro',A('punho'),null],
  bardo:['n_fennick','n_bar',A('rapieira'),null],
  encap:['n_encap','n_enc',A('adaga'),null],
- guarda:['n_guarda','n_gua',A('lanca'),null],
- rei:['n_rei','n_rei',A('espada',1),{mg:true}]
+ guarda:['n_guarda','n_gua',A('lanca'),null]
 };
 const chave=n=>n&&n.n==='Astrônomo Elwin'?'astronomo':n&&n.id;
 const fase=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0)%1000/1000};
@@ -12148,20 +12148,49 @@ if(typeof guardaSprite==='function'){const orig=guardaSprite;
 const tav=(nome,k)=>{if(typeof window[nome]!=='function')return;const orig=window[nome];
  window[nome]=function(n,t){try{const fy=n.y+14;sombra(n.x,fy,k==='grosh'?15:11);pinta(k,n.x,fy,t,olhaHeroi(n),false,fase(k))}catch(e){console.warn('tav kr',k,e);return orig(n,t)}}};
 tav('trollSprite','grosh');tav('bardoSprite','bardo');tav('encapSprite','encap');
-// ---------- Rei Tálion Aurathar: anda de verdade (8 quadros) e respira parado ----------
-if(typeof reiSprite==='function'&&typeof reiEstado==='function'){const orig=reiSprite;
- reiSprite=function(t){try{
-  const st=reiEstado(Date.now()),x=st.x,fy=st.y+19,pul=.5+.5*Math.sin(t/260);
-  g.fillStyle='rgba(255,215,110,'+(.10+.05*pul)+')';g.beginPath();g.arc(x,fy-34,34+pul*3,0,7);g.fill();
-  sombra(x,fy,17);
-  const top=pinta('rei',x,fy,t,st.face||1,!!st.mov,.3);
-  for(let i=0;i<3;i++){const a=t/380+i*2.1,px=x+(st.face||1)*(18+Math.cos(a)*6),py=fy-48+Math.sin(a*1.4+i)*14;g.globalAlpha=.4+.5*Math.abs(Math.sin(a*2));g.fillStyle='#fff1a8';g.fillRect(Math.round(px),Math.round(py),2,2);g.globalAlpha=1}
-  if(typeof rotulo==='function')rotulo('👑 Rei Tálion Aurathar',x,top-14,'#ffd24d');
-  g.font='9px sans-serif';g.textAlign='center';g.fillStyle='#fff3d0';g.lineWidth=2;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText('Paladino Sagrado · Luz Eterna',x,top-3);g.fillText('Paladino Sagrado · Luz Eterna',x,top-3);
- }catch(e){console.warn('rei kr',e);return orig(t)}};
-}
+// ---------- Rei Tálion Aurathar: mantém a arte própria (pixel art) e ganha animação de verdade ----------
+// A arte é recortada em partes (pernas, capa, corpo, espada) e cada parte se move: passos, capa ao vento, espada balançando, respiração.
+(function(){
+ if(typeof reiSprite!=='function'||typeof reiEstado!=='function'||!window.REI_IMG)return;
+ const orig=reiSprite,img=new Image();let P=null;
+ img.onload=()=>{try{P=corta(img)}catch(e){P=null}};img.src=window.REI_IMG;
+ function corta(im){const W=im.width,H=im.height,sc=document.createElement('canvas');sc.width=W;sc.height=H;const sx=sc.getContext('2d');sx.drawImage(im,0,0);
+  const src=sx.getImageData(0,0,W,H).data;
+  const mk=f=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),d=x.createImageData(W,H);
+   for(let y=0;y<H;y++)for(let X=0;X<W;X++)if(f(X,y)){const i=(y*W+X)*4;for(let k=0;k<4;k++)d.data[i+k]=src[i+k]}
+   x.putImageData(d,0,0);return c};
+  // pernas começam acima da barra da túnica e o corpo cobre o topo delas (sem frestas quando o corpo sobe);
+  // a capa é desenhada atrás do corpo inteiro, então só a borda dela balança, sem abrir buraco.
+  const esp=(X,y)=>X>=49&&y<=55,capa=(X,y)=>X<=21&&y>=24&&y<66;
+  return{W,H,pE:mk((X,y)=>y>=58&&X<33),pD:mk((X,y)=>y>=58&&X>=33),capa:mk(capa),
+   esp:mk(esp),corpo:mk((X,y)=>y<64&&!esp(X,y))}}
+ reiSprite=function(t){
+  if(!P)return orig(t);
+  try{
+   const st=reiEstado(Date.now()),f=st.face||1,mv=!!st.mov,W=P.W,H=P.H,x=Math.round(st.x),fy=Math.round(st.y+19),pul=.5+.5*Math.sin(t/260);
+   g.fillStyle='rgba(255,215,110,'+(.10+.05*pul)+')';g.beginPath();g.arc(x,fy-H*.5,H*.5+pul*3,0,7);g.fill();
+   g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,fy-1,17,5,0,0,7);g.fill();
+   let lE=[0,0],lD=[0,0],cor=0,cap=[0,0],ang=0;
+   if(mv){const ph=t/105,w=Math.sin(ph);
+    lE=[Math.round(w*2),-Math.round(Math.max(0,w)*2)];lD=[Math.round(-w*2),-Math.round(Math.max(0,-w)*2)];
+    cor=-Math.round(Math.abs(w));cap=[Math.round(-1-Math.abs(w)*1.5),0];ang=-w*6}
+   else{const br=Math.floor(t/700)%2;cor=br;cap=[Math.round(Math.sin(t/800)-.4),br];ang=Math.sin(t/900)*3}
+   g.save();g.translate(x,fy);if(f<0)g.scale(-1,1);g.imageSmoothingEnabled=false;
+   const ox=-Math.round(W/2),oy=-H;
+   g.drawImage(P.pE,ox+lE[0],oy+lE[1]);g.drawImage(P.pD,ox+lD[0],oy+lD[1]);
+   g.drawImage(P.capa,ox+cap[0],oy+cor+cap[1]);
+   g.drawImage(P.corpo,ox,oy+cor);
+   g.save();g.translate(ox+53,oy+cor+48);g.rotate(ang*Math.PI/180);g.drawImage(P.esp,-53,-48);g.restore();
+   // brilho na joia da coroa
+   if(Math.floor(t/180)%9===0){g.fillStyle='#fff6c8';g.fillRect(ox+35,oy+cor+6,2,2)}
+   g.restore();
+   for(let i=0;i<3;i++){const a=t/380+i*2.1,px=x+f*(16+Math.cos(a)*6),py=fy-H*.8+Math.sin(a*1.4+i)*14;g.globalAlpha=.4+.5*Math.abs(Math.sin(a*2));g.fillStyle='#fff1a8';g.fillRect(Math.round(px),Math.round(py),2,2);g.globalAlpha=1}
+   if(typeof rotulo==='function')rotulo('👑 Rei Tálion Aurathar',x,fy-H-17,'#ffd24d');
+   g.font='9px sans-serif';g.textAlign='center';g.fillStyle='#fff3d0';g.lineWidth=2;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText('Paladino Sagrado · Luz Eterna',x,fy-H-6);g.fillText('Paladino Sagrado · Luz Eterna',x,fy-H-6);
+  }catch(e){console.warn('rei anim',e);return orig(t)}};
+})();
 // pré-aquece os quadros (evita engasgo na primeira vez que a cidade aparece)
-setTimeout(()=>{try{for(const k in NPC){const d=NPC[k];for(let i=0;i<4;i++)KR.quadro(d[0],d[1],d[2],d[3],'idle',i)}for(let i=0;i<8;i++){const d=NPC.rei;KR.quadro(d[0],d[1],d[2],d[3],'walk',i)}}catch(e){}},1200);
+setTimeout(()=>{try{for(const k in NPC){const d=NPC[k];for(let i=0;i<4;i++)KR.quadro(d[0],d[1],d[2],d[3],'idle',i)}}catch(e){}},1200);
 window.NPCKR={NPC,pinta};
 })();
 
