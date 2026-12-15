@@ -7542,61 +7542,64 @@ document.head.appendChild(s)})();
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
- {id:'v133',data:'15/12/2026',titulo:'Rei Tálion com a arte própria, agora animado',itens:[
-  {ic:'👑',t:'O Rei volta à arte dele',antes:'Na v131 o Rei Tálion tinha virado um boneco no estilo dos jogadores, mais genérico.',agora:'O Rei voltou à arte própria (coroa, capa de arminho, túnica verde e espada) e agora se mexe de verdade: dá passos ao andar, a capa balança, a espada acompanha o movimento e ele respira quando para. A joia da coroa brilha de vez em quando.'}
+ {id:'0.134',data:'15/12/2026',titulo:'Nova numeração de versões (rumo ao 1.0)',itens:[
+  {ic:'🔢',t:'Versões 0.x até o piloto',antes:'As atualizações eram numeradas v1, v2 … v132.',agora:'Agora todas as versões são <b>0.x</b>, e o <b>1.0</b> será a versão piloto (testes e open beta). A numeração anterior virou 0.69 … 0.132 (por exemplo, a antiga v131 é a <b>0.131</b>). A versão atual aparece pequena no canto inferior esquerdo da tela.'}
  ]},
- {id:'v132',data:'15/12/2026',titulo:'Nova tela: Diárias',itens:[
+ {id:'0.133',data:'15/12/2026',titulo:'Rei Tálion com a arte própria, agora animado',itens:[
+  {ic:'👑',t:'O Rei volta à arte dele',antes:'Na 0.131 o Rei Tálion tinha virado um boneco no estilo dos jogadores, mais genérico.',agora:'O Rei voltou à arte própria (coroa, capa de arminho, túnica verde e espada) e agora se mexe de verdade: dá passos ao andar, a capa balança, a espada acompanha o movimento e ele respira quando para. A joia da coroa brilha de vez em quando.'}
+ ]},
+ {id:'0.132',data:'15/12/2026',titulo:'Nova tela: Diárias',itens:[
   {ic:'📅',t:'5 missões diárias fixas',antes:'',agora:'Botão <b>Diárias</b> no menu. São 5 missões sempre iguais, cada uma 1 vez por dia (zeram à meia-noite): abater 60 monstros, caçar 10 minutos, beber 2 poções, abater 200 monstros e, por fim, concluir as 4 anteriores. Pagam <b>PP do Passe</b>, <b>ouro</b>, <b>poções</b> e <b>Essência da Magia</b> (a 5ª). Resgate pelo botão verde; o progresso só conta enquanto você caça.'}
  ]},
- {id:'v131',data:'15/12/2026',titulo:'NPCs e Rei Tálion com visual novo e animado',itens:[
+ {id:'0.131',data:'15/12/2026',titulo:'NPCs e Rei Tálion com visual novo e animado',itens:[
   {ic:'👑',t:'Rei Tálion anda de verdade',antes:'O rei tinha arte nova, mas era uma imagem parada que só deslizava pela cidade.',agora:'O <b>Rei Tálion Aurathar</b> foi redesenhado no visual novo (dragonato de armadura dourada, coroa, capa vermelha, escudo e a espada Aurathar brilhando) e caminha com passos, capa e braços em movimento. Parado, respira.'},
   {ic:'🏰',t:'NPCs da Cidade do Dragão',antes:'Os NPCs usavam o desenho antigo, pequeno e parado.',agora:'Dunara (agora orc de pele cinza, como no lore), Dunstan, Eadric, Mestre Martelo, Bram, o Ladino Mascarado, Arauto Valdemar, Brakka, Odo e o Mestre das Profissões ganharam o visual novo, cada um com roupa e ferramenta próprias. Eles respiram e se viram para você quando você chega perto.'},
   {ic:'💂',t:'Guarda de Ferro',antes:'Imagem parada.',agora:'Os guardas agora usam armadura de ferro completa no visual novo, com lança, e também respiram.'},
   {ic:'🌙',t:'Lunare e Taverna',antes:'',agora:'Vigia da Torre, Sacerdotisa Selene, Astrônomo Elwin e Zafir, em Lunare, e Grosh, Fennick e o Encapuzado, na Taverna do Troll Caolho, também ganharam o visual novo.'}
  ]},
- {id:'v130',data:'15/12/2026',titulo:'Visual novo para todas as raças e classes',itens:[
+ {id:'0.130',data:'15/12/2026',titulo:'Visual novo para todas as raças e classes',itens:[
   {ic:'🧝',t:'9 raças e 12 classes redesenhadas',antes:'Fora os humanos, os personagens eram bonecos simples e quase iguais entre si.',agora:'Cada raça tem corpo, rosto e detalhes próprios (barba trançada do Anão, focinho e cauda do Draconato, chifres do Tiefling...) e cada classe tem roupa própria.'},
   {ic:'🏃',t:'Movimentos completos',antes:'A figura só balançava.',agora:'Todos andam, atacam, lançam magia, levam dano e caem. O golpe muda com a arma: corte, estocada, flecha, soco ou magia.'},
   {ic:'⚔️',t:'A arma equipada aparece na mão',antes:'',agora:'São 16 tipos de arma desenhados, além do escudo. Itens mágicos têm brilho. (Humano Guerreiro e Humano Paladino mantêm a arte própria deles.)'},
   {ic:'🖼️',t:'Criação de personagem',antes:'Os cartões de classe mostravam sempre um humano.',agora:'Ao escolher a raça, os cartões de classe mostram como ela fica em cada classe.'}
  ]},
- {id:'v129',data:'15/12/2026',titulo:'Poções mais baratas',itens:[
+ {id:'0.129',data:'15/12/2026',titulo:'Poções mais baratas',itens:[
   {ic:'🧪',t:'Novos preços dos packs de poção',antes:'Cura Maior 450 · Superior 1350 · Lendária 2500 · Divina 5000 · Suprema 12000.',agora:'Cura Maior <b>280</b> · Superior <b>700</b> · Lendária <b>1200</b> · Divina <b>2200</b> · Suprema <b>5000</b>.'}
  ]},
- {id:'v128',data:'15/12/2026',titulo:'Painel de buffs no canto da tela',itens:[
+ {id:'0.128',data:'15/12/2026',titulo:'Painel de buffs no canto da tela',itens:[
   {ic:'🛡️',t:'Buffs de magia e manobra aparecem na tela',antes:'Só os pergaminhos apareciam no canto superior esquerdo.',agora:'Bônus de CA, dano e PV (manobras como Escudo da Fé e Bênção Divina, Armadura Arcana, Fúria, Forma Selvagem, Marca do Caçador, Arma Espiritual, Guardiões, Cântico, Escudo da Luz, Colar da Pele de Árvore e PV temporários) aparecem como ícones pequenos azuis ao lado dos pergaminhos. Passe o mouse no ícone para ver o nome, o bônus e o tempo restante.'}
  ]},
- {id:'v127',data:'15/12/2026',titulo:'Humano Mago com visual novo e animado',itens:[
+ {id:'0.127',data:'15/12/2026',titulo:'Humano Mago com visual novo e animado',itens:[
   {ic:'🧙',t:'Humano Mago redesenhado',antes:'Figura parada, que só balançava.',agora:'Desenho novo (chapéu torto, túnica azul e cajado de cristal) com animação parado, andando, atacando, levando dano e caindo.'},
   {ic:'🔮',t:'Poses de magia do Mago',antes:'',agora:'Magias de ataque erguem o cajado e disparam um orbe, magias de proteção abrem uma bolha arcana e curas têm pose própria.'}
  ]},
- {id:'v126',data:'15/12/2026',titulo:'Mercado sem aba Mágicos, materiais valem mais, mais poções nas recompensas',itens:[
+ {id:'0.126',data:'15/12/2026',titulo:'Mercado sem aba Mágicos, materiais valem mais, mais poções nas recompensas',itens:[
   {ic:'🏪',t:'Aba "Mágicos" removida do Mercado',antes:'O Dunstan vendia itens mágicos +1 numa aba própria.',agora:'A aba saiu. A tela de Itens avisa que os itens mágicos são vendidos na Cidade do Dragão pelo Ladino Mascarado (poucas peças por dia).'},
   {ic:'💰',t:'Materiais comuns valem mais',antes:'',agora:'O valor de venda dos materiais que caem dos monstros subiu cerca de 35%.'},
   {ic:'🧪',t:'Mais poções nas recompensas',antes:'',agora:'Missões da campanha, conquistas, baús, calendário, Passe, dungeons, Caçada Sombria, Torneio e Torre dão mais poções (em média, de 25% a 90% a mais, dependendo da fonte).'}
  ]},
- {id:'v125',data:'15/12/2026',titulo:'Paladino humano com poses de habilidade',itens:[
+ {id:'0.125',data:'15/12/2026',titulo:'Paladino humano com poses de habilidade',itens:[
   {ic:'🛡️',t:'Paladino humano animado (espada e martelo)',antes:'Figura parada.',agora:'Anima parado, andando, atacando, levando dano e morrendo. Com martelo equipado usa a animação do martelo; com qualquer outra arma, a da espada.'},
   {ic:'✨',t:'Poses ao usar habilidade',antes:'',agora:'Golpe Abençoado ergue a arma, Onda de Luz gira/golpeia o chão, Escudo da Fé levanta o escudo, Bênção Divina abre a bolha e Mãos Consagradas ajoelha em oração.'},
   {ic:'🩹',t:'Correção: tremor da habilidade não parece mais dano',antes:'Ao usar uma habilidade o herói animado mostrava a pose de dano por um instante.',agora:'A pose de dano só aparece quando você realmente leva dano.'}
  ]},
- {id:'v124',data:'15/12/2026',titulo:'Novo visual das caças: Tundra, Deserto e Vulcão',itens:[
+ {id:'0.124',data:'15/12/2026',titulo:'Novo visual das caças: Tundra, Deserto e Vulcão',itens:[
   {ic:'❄️',t:'Tundra Gélida redesenhada',antes:'Cenário simples, com formas geométricas e chão quadriculado.',agora:'Mapa ilustrado: pinheiros nevados, lagos congelados, cristais de gelo e estrada de terra.'},
   {ic:'🏜️',t:'Deserto de Cinzas redesenhado',antes:'Cenário simples.',agora:'Mapa ilustrado: dunas, cactos floridos, ossadas, colunas em ruínas e manchas de cinza.'},
   {ic:'🌋',t:'Ruínas Vulcânicas redesenhadas',antes:'Cenário simples.',agora:'Mapa ilustrado: poços de lava, espinhos de basalto e ruínas antigas.'}
  ]},
- {id:'v123',data:'15/12/2026',titulo:'2 personagens por conta e ouro dos monstros',itens:[
+ {id:'0.123',data:'15/12/2026',titulo:'2 personagens por conta e ouro dos monstros',itens:[
   {ic:'🧙',t:'Segundo personagem na mesma conta',antes:'Cada conta tinha só 1 personagem.',agora:'Em Perfil › Aventureiro você vê seus personagens (até 2), cria o segundo e escolhe com qual jogar. Cada um tem nível, itens e ouro próprios. "Recomeçar" apaga só o personagem atual.'},
   {ic:'💰',t:'Todo monstro dropa ouro, de 0 a X',antes:'O ouro por morte era quase sempre 1.',agora:'Cada morte sorteia de 0 a um máximo que cresce com o nível do monstro (de 0–2 nos mais fracos até 0–87 nos mais fortes). Chefes dão até o triplo, e sempre pelo menos 1.'}
  ]},
- {id:'v122',data:'15/12/2026',titulo:'Itens mágicos escalonados, Ferreiro quebra itens presos, destaque de habilidades',itens:[
+ {id:'0.122',data:'15/12/2026',titulo:'Itens mágicos escalonados, Ferreiro quebra itens presos, destaque de habilidades',itens:[
   {ic:'⚔️',t:'+1 < +2 < +3 < +4 < +5, sempre',antes:'Alguns itens +3 davam menos dano que o +2, e as armas únicas valiam menos que um +1.',agora:'Cada nível de bônus dá mais dano que o anterior, na mesma arma, mesmo que os dados mudem. Armas únicas valem +4. Escudos seguem a mesma regra em CA e PV.'},
   {ic:'🕳️',t:'Dungeons dão itens mais fortes quanto mais difíceis',antes:'Nv 30 e 40 davam os mesmos itens.',agora:'Nv 10: +1/+2 · Nv 20: +2/+3 · Nv 30: +3/+4 · Nv 40: +4/+5.'},
   {ic:'🎒',t:'Itens repetidos se acumulam na Bolsa',antes:'Se você já tinha a arma única, ela não podia cair de novo.',agora:'A arma única pode cair de novo e fica guardada na Bolsa.'},
   {ic:'♻️',t:'Ferreiro quebra item preso em Essência da Magia',antes:'',agora:'Na aba "Quebrar item preso" do Eadric, cada arma única guardada na Bolsa vira 3 Essências da Magia.'},
   {ic:'✨',t:'Destaque ao usar habilidade',antes:'Difícil perceber quando o personagem usava uma habilidade.',agora:'Faixa com o nome, aura colorida, som e um leve tremor da tela.'}
  ]},
- {id:'v119',data:'14/12/2026',titulo:'Cores de itens e poções, Passe por PP, ouro menor e dungeons mais duras',itens:[
+ {id:'0.119',data:'14/12/2026',titulo:'Cores de itens e poções, Passe por PP, ouro menor e dungeons mais duras',itens:[
   {ic:'🎨',t:'Bordas por força do item e da poção',antes:'Brilho diferente por item.',agora:'Comum sem borda · +1 verde · +2 laranja · +3 amarelo · +4 azul · +5 vermelho · roxo para a poção mais forte. As poções seguem a mesma sequência.'},
   {ic:'🧪',t:'Poções de cura com novos dados',antes:'',agora:'Simples 2d4 · Cura 4d4 · Maior 6d4+2 · Superior 8d4+2 · Lendária 12d4+4 · Divina 12d6+6 · Suprema 16d6+10.'},
   {ic:'💰',t:'Menos ouro, mais poções',antes:'Ouro farto em todas as instâncias.',agora:'Ganhos de ouro reduzidos em todas as instâncias e mais poções caindo para compensar.'},
@@ -7607,7 +7610,7 @@ const CHANGELOG=[
   {ic:'🏪',t:'Vender em plena caça',antes:'',agora:'Só VIP e Premium vendem no mercado de estrada; free vende na cidade.'},
   {ic:'⚔️',t:'Ícones de armas, armaduras e escudos',antes:'Emojis.',agora:'Mais itens usam as artes das folhas de referência.'}
  ]},
- {id:'v98',data:'12/12/2026',titulo:'Baús novos, pergaminhos ativos, VIP na loja e mais',itens:[
+ {id:'0.98',data:'12/12/2026',titulo:'Baús novos, pergaminhos ativos, VIP na loja e mais',itens:[
   {ic:'📦',t:'Baús com conteúdo novo (normal, VIP e Premium)',antes:'Os baús davam ouro, poções e às vezes um item +1.',agora:'Agora dão <b>poções em quantidade, materiais de profissão, Chaves de Dungeon Solo, itens +1 e +3, e pergaminhos de XP/loot/ouro</b>. O VIP dá mais que o normal e o Premium mais que o VIP. No dia 31 sem os 10 dias, vem um Baú Raro.'},
   {ic:'🗝️',t:'Chave de Dungeon Solo',antes:'',agora:'Cada dungeon solo valia 1 vitória por dia. Com uma chave você entra de novo no mesmo dia.'},
   {ic:'📜',t:'Pergaminhos ativos no canto da tela',antes:'Só aparecia um texto pequeno no painel.',agora:'No canto superior esquerdo do jogo aparecem os pergaminhos ativos (XP, loot, ouro). Passe o mouse para ver o bônus e o tempo restante. <b>O tempo só corre enquanto você caça.</b>'},
@@ -7617,21 +7620,21 @@ const CHANGELOG=[
   {ic:'🪙',t:'Ícones novos para os itens',antes:'Ouro, poções, pergaminho de XP, peças de arma e essência eram emojis.',agora:'Agora têm arte própria no calendário, no Passe e na Bolsa.'},
   {ic:'🎁',t:'Caixinha do prêmio no calendário e no Passe',antes:'Só aparecia uma dica pequena do navegador.',agora:'Ao passar o mouse numa recompensa, uma caixinha mostra tudo o que ela dá, inclusive o conteúdo do baú.'}
  ]},
- {id:'v97',data:'12/12/2026',titulo:'Baús com arte nova',itens:[
+ {id:'0.97',data:'12/12/2026',titulo:'Baús com arte nova',itens:[
   {ic:'📦',t:'Os 5 baús ganharam arte própria',antes:'Os baús eram emojis (📦 🎁 💙 💜 👑).',agora:'<b>Comum, Incomum, Raro, Épico e Lendário</b> têm um desenho cada: no calendário diário, no Passe, no Catálogo, na Bolsa e na animação ao abrir.'}
  ]},
- {id:'v96',data:'12/12/2026',titulo:'Missões em hunts superadas e Guerreiro animado',itens:[
+ {id:'0.96',data:'12/12/2026',titulo:'Missões em hunts superadas e Guerreiro animado',itens:[
   {ic:'📜',t:'Missões contam em hunts já superadas',antes:'Ao passar do nível máximo da hunt, os monstros mortos não contavam para as missões.',agora:'Agora cada monstro (e Chefe) morto continua contando para as missões diárias. Você ganha só <b>2 a 4 XP</b> por monstro e nenhum loot.'},
   {ic:'🗡️',t:'Novas conquistas: Abata Monstros',antes:'',agora:'4 conquistas novas para quem abate <b>100, 500, 5.000 e 50.000 monstros</b> em qualquer área de caça. Dão XP, poções e ouro (veja em Catálogo → Conquistas).'},
   {ic:'⚔️',t:'Guerreiro humano com animação nova',antes:'O desenho inteiro balançava.',agora:'Parado ele respira e anda de verdade: pernas, espada e escudo se mexem separados.'}
  ]},
- {id:'v95',data:'12/12/2026',titulo:'Cash Shop, NPCs novos e áreas de contato',itens:[
+ {id:'0.95',data:'12/12/2026',titulo:'Cash Shop, NPCs novos e áreas de contato',itens:[
   {ic:'💎',t:'Cash Shop com Diamantes Azuis',antes:'',agora:'Novo botão <b>Cash Shop</b> no menu. Só vende <b>visual</b>: auras coloridas, cor do nome e títulos exclusivos. Nada de poder, XP ou ouro. Os pagamentos (PIX e cartão) ainda não estão ativados.'},
   {ic:'🧙',t:'Todos os NPCs com arte nova',antes:'Os NPCs eram bonecos de blocos.',agora:'Dunara, Dunstan, Eadric, Mestre Martelo, Bram, Arauto, Brakka, Odo, Mestre das Profissões, Vigia, Selene, Elwin, Zafir e as forjas ganharam o mesmo estilo do Rei e dos Guardas.'},
   {ic:'📍',t:'Áreas de contato ajustadas',antes:'Com o mapa novo, vários pontos de contato e guardas ficaram deslocados.',agora:'Guardas nos portões, NPCs, portas e colisões foram reencaixados em ambas as cidades.'},
   {ic:'🔢',t:'Preços com o mesmo formato',antes:'Dunstan mostrava 1.250 e o Ladino/Leilão 1250.',agora:'Os valores agora aparecem no mesmo formato nas três lojas. Os preços dos itens mágicos já eram iguais.'}
  ]},
- {id:'v94',data:'12/12/2026',titulo:'Bolsa no painel, novo Rei e cenários',itens:[
+ {id:'0.94',data:'12/12/2026',titulo:'Bolsa no painel, novo Rei e cenários',itens:[
   {ic:'🎒',t:'Bolsa sempre aberta',antes:'A Bolsa era um botão no menu e abria numa janela.',agora:'A <b>Bolsa</b> ficou fixa no painel da direita, <b>embaixo dos Equipamentos</b>, já aberta e sem botão. O menu ganhou espaço.'},
   {ic:'🤖',t:'Bot liga com um clique',antes:'Era preciso abrir uma janela e clicar de novo para ligar o bot.',agora:'Agora o botão <b>Bot</b> liga e desliga o bot de ataque direto. As opções (bot de poção, beber poção) ficam no <b>⚙</b> do botão ou no botão direito.'},
   {ic:'🏰',t:'Cidades com mapa novo',antes:'As duas cidades usavam um mapa simples, desenhado por blocos.',agora:'A <b>Cidade do Dragão</b> e <b>Lunare</b> ganharam mapas novos e bem mais detalhados. Casas, muros, lago, fontes e estradas foram reencaixados para você andar sem travar, e as casas da Estalagem, Taverna, Capela e Leilão ganharam placas.'},
@@ -7639,33 +7642,33 @@ const CHANGELOG=[
   {ic:'👑',t:'Novo Rei Tálion',antes:'O rei era um boneco pequeno de blocos.',agora:'O <b>Rei Tálion Aurathar</b> agora é um rei dragonato com coroa, capa e espada, e patrulha a Cidade do Dragão.'},
   {ic:'🗺️',t:'Mais cenários novos',antes:'',agora:'A <b>Cripta</b>, a <b>Floresta Sombria</b>, o <b>Pântano</b>, as <b>Ruínas de Thar-Gul</b> e as <b>Cavernas de Cristal</b> ganharam mapas novos.'}
  ]},
- {id:'v93',data:'12/12/2026',titulo:'Visual novo: heróis humanos, primeira hunt e cards',itens:[
+ {id:'0.93',data:'12/12/2026',titulo:'Visual novo: heróis humanos, primeira hunt e cards',itens:[
   {ic:'🧑‍🎤',t:'Heróis Humanos com desenho novo',antes:'Todos os personagens usavam o mesmo boneco simples.',agora:'Os <b>12 humanos</b> (um por classe) agora têm desenhos novos, feitos à mão, e se mexem no jogo: respiram, andam e avançam ao atacar. As outras raças ainda usam o desenho antigo e vão ganhar os novos aos poucos. <i>Por enquanto o desenho humano não mostra o equipamento vestido (ele continua valendo nos números e nos slots).</i>'},
   {ic:'🗺️',t:'Cenário novo na primeira hunt',antes:'',agora:'A <b>Pradaria de Avel</b> ganhou um mapa novo e muito mais bonito, com acampamento, trilha, lagoa e árvores.'},
   {ic:'🎴',t:'Cards de raça e classe',antes:'Os cards usavam bonecos pequenos e emojis.',agora:'Na criação de personagem, as <b>9 raças</b> e as <b>12 classes</b> aparecem com a arte nova.'},
   {ic:'💡',t:'Botão de Sugestões no topo',antes:'Ficava escondido dentro do Perfil.',agora:'Agora está sempre visível no topo da tela, ao lado do contador de jogadores online. Use também para avisar de problemas.'},
   {ic:'🛡️',t:'Confirmação ao Recomeçar',antes:'',agora:'Antes de apagar o personagem, o jogo pergunta se você tem certeza.'},
   {ic:'🔒',t:'Profissões só a partir do nível 10',antes:'',agora:'O Mestre das Profissões só ensina a partir do <b>nível 10</b>, junto com as Caçadas Sombrias.'}]},
- {id:'v92',data:'12/12/2026',titulo:'4 novas raças, 4 novas classes e profissões',itens:[
+ {id:'0.92',data:'12/12/2026',titulo:'4 novas raças, 4 novas classes e profissões',itens:[
   {ic:'🧬',t:'Raças: Draconato, Gnomo, Meio-Elfo e Tiefling',antes:'',agora:'Agora existem as <b>9 raças básicas</b> do D&D. <b>Draconato</b>: Sopro Dracônico de fogo e resistência a fogo. <b>Gnomo</b>: +2 nas salvaguardas mentais e poções curam 15% a mais. <b>Meio-Elfo</b>: +2 em Sabedoria nas salvaguardas e proficiência com rapieira, espada curta e arco curto. <b>Tiefling</b>: resistência a fogo e Repreensão Infernal.'},
   {ic:'🎭',t:'Classes: Bardo, Bruxo, Feiticeiro e Monge',antes:'',agora:'Agora existem as <b>12 classes básicas</b>. <b>Bardo</b>: magias sonoras, curas e Inspiração. <b>Bruxo</b>: espaços de pacto que voltam sozinhos e Rajada Mística. <b>Feiticeiro</b>: Pontos de Feitiçaria e Metamagia. <b>Monge</b>: artes marciais, Ki, Rajada de Golpes e Golpe Atordoante. Cada uma tem 3 Caminhos, magias ou manobras escolhíveis, arma única e habilidades nas dungeons.'},
   {ic:'🏹',t:'Armas de longo alcance',antes:'Arqueiros corriam até o monstro.',agora:'Quem usa arco atira de longe, com a flecha voando até o alvo.'},
   {ic:'📜',t:'Mestre das Profissões',antes:'Qualquer personagem usava os três ofícios.',agora:'Cada personagem aprende <b>1 profissão</b> com o Mestre das Profissões (Cidade do Dragão), <b>a partir do nível 10</b>. 10 itens do Tier 1 levam ao nível 2 e 10 do Tier 2 ao nível 3.'}]},
- {id:'v91',data:'11/12/2026',titulo:'Caçadas Sombrias e Ofícios (Armeiro, Ferreiro, Joalheiro)',itens:[
+ {id:'0.91',data:'11/12/2026',titulo:'Caçadas Sombrias e Ofícios (Armeiro, Ferreiro, Joalheiro)',itens:[
   {ic:'🌑',t:'Caçadas Sombrias',antes:'',agora:'No novo botão <b>Caçada</b> do menu (e também na tela de Masmorras) você envia o personagem para uma caçada de <b>12 a 15 minutos</b>, sem precisar ficar na tela. Ele volta sozinho com materiais, um pouco de ouro e poções. Você escolhe o <b>foco</b>: armas, armaduras ou joias. Limite de <b>5 por dia</b>. Três locais: Montanha de Gelo (Tier 1, nv 10), Cavernas de Magma (Tier 2, nv 20) e Ermo das Sombras (Tier 3, nv 30).'},
   {ic:'🧙',t:'Oficina do Artífice em Lunare',antes:'',agora:'O mago <b>Zafir Chapéu-Azul</b> e três forjas negras (<b>armas, armaduras e joias</b>) ficam no sul de Lunare. Com os materiais das caçadas você cria equipamento mágico <b>Tier 1, 2 e 3</b>: armas de +3 a +5, armaduras, peças e escudos com CA e PV extras, e anéis e colares.'},
   {ic:'✍️',t:'Nome obrigatório na criação do personagem',antes:'Dava para criar um personagem sem escrever o nome.',agora:'Agora é preciso digitar um nome (mínimo 3 letras ou números) para começar a aventura.'},
   {ic:'⚒️',t:'Três ofícios com nível',antes:'',agora:'<b>Armeiro</b>, <b>Ferreiro</b> e <b>Joalheiro</b> sobem de nível a cada item criado. O nível libera os tiers e aumenta a chance de <b>★ Obra-prima</b> (+1 em todos os bônus).'}
  ]},
- {id:'v90',data:'11/12/2026',titulo:'Salvamento mais seguro (versão do site)',itens:[
+ {id:'0.90',data:'11/12/2026',titulo:'Salvamento mais seguro (versão do site)',itens:[
   {ic:'🛡️',t:'O servidor confere o progresso',antes:'O servidor aceitava qualquer nível, XP ou ouro enviado pelo navegador.',agora:'Agora ele confere se o <b>nível bate com o XP</b> e se o ganho de XP e ouro é compatível com o <b>tempo jogado</b>. Saves impossíveis são recusados e o jogador suspeito some do ranking.'},
   {ic:'💾',t:'Cópias de segurança do personagem',antes:'Se algo desse errado, não havia como voltar o personagem.',agora:'O servidor guarda cópias automáticas do seu personagem (a cada 3 horas nas últimas 36 h e 1 por dia nos últimos 7 dias), para restaurar em caso de erro.'},
   {ic:'⚠️',t:'Aviso de salvamento recusado',antes:'',agora:'Se o servidor não aceitar um salvamento, aparece o aviso “salvamento recusado” e uma mensagem no diário.'}
  ]},
- {id:'v89',data:'11/12/2026',titulo:'Masmorras 35 e 40: só para quem tem equipamento forte',itens:[
+ {id:'0.89',data:'11/12/2026',titulo:'Masmorras 35 e 40: só para quem tem equipamento forte',itens:[
   {ic:'⚠️',t:'Santuário do Solar Caído (35), Covil do Dragão Ancestral (40) e Trono do Dragão Dourado (40, grupo)',antes:'Dava para vencer com equipamento comum.',agora:'Agora são <b>dificuldade extrema</b>: sem armas e equipamentos mágicos de <b>bônus +5</b> ou mais, é praticamente impossível vencer. Um aviso aparece na descrição da masmorra. Esses itens ainda serão adicionados ao jogo.'}
  ]},
- {id:'v88',data:'11/12/2026',titulo:'Masmorras de nível 25 a 40',itens:[
+ {id:'0.88',data:'11/12/2026',titulo:'Masmorras de nível 25 a 40',itens:[
   {ic:'🏺',t:'Sepulcro do Faraó Eterno (solo, nível 25)',antes:'',agora:'Múmias e esfinges guardam o <b>Faraó Ankh-Ra</b>. 1 vitória por dia, com XP, ouro, poções e chance da arma única.'},
   {ic:'🌋',t:'Fornalha do Senhor do Abismo (solo, nível 30)',antes:'',agora:'Diabos e um balor protegem <b>Mal\'Vathor, Senhor do Abismo</b>, o chefe final.'},
   {ic:'🌟',t:'Santuário do Solar Caído (solo, nível 35)',antes:'',agora:'Planetares e um dragão de prata cercam <b>Seraphiel, o Solar Caído</b>.'},
@@ -7673,16 +7676,16 @@ const CHANGELOG=[
   {ic:'🪦',t:'Dungeons de grupo: nível 30 e nível 40',antes:'Só existiam as de nível 10 e 20.',agora:'<b>Cidadela do Lich Sem Nome</b> (nível 30, chefe Morvath) e <b>Trono do Dragão Dourado</b> (nível 40, chefe Solvaryn). Recompensas maiores e item de raridade 3 garantido.'},
   {ic:'🧪',t:'Poções novas valem nas dungeons',antes:'Dentro das dungeons só funcionavam as 4 poções antigas (até Cura Superior).',agora:'<b>Lendária, Divina e Suprema</b> agora também podem ser usadas nas dungeons, pelo bot e pelos botões. As masmorras novas dão essas poções de prêmio.'}
  ]},
- {id:'v87',data:'11/12/2026',titulo:'Dunara, a Alquimista',itens:[
+ {id:'0.87',data:'11/12/2026',titulo:'Dunara, a Alquimista',itens:[
   {ic:'🧪',t:'Dunara, a Alquimista',antes:'A alquimista tinha o nome Grunilda (que na verdade é a dona da Estalagem da Meia Caneca).',agora:'A alquimista agora se chama <b>Dunara</b>, uma orc de <b>pele cinza</b>. Continua vendendo poções, pergaminhos de experiência e a Poção do Esquecimento. <b>Grunilda</b> segue sendo a dona da Estalagem.'}
  ]},
- {id:'v86',data:'11/12/2026',titulo:'Grunilda, títulos da Torre e novos preços',itens:[
+ {id:'0.86',data:'11/12/2026',titulo:'Grunilda, títulos da Torre e novos preços',itens:[
   {ic:'🧪',t:'Grunilda, a Alquimista',antes:'A alquimista se chamava Mirela.',agora:'Agora é <b>Grunilda</b>, uma orc. Vende as poções, os pergaminhos de experiência e a Poção do Esquecimento.'},
   {ic:'🏷️',t:'Títulos da Torre do Esquecimento',antes:'',agora:'Cinco títulos novos, liberados ao alcançar um andar da Torre (vale o melhor andar já alcançado): <b>Aprendiz da Torre</b> (andar 5), <b>Vigia dos Degraus</b> (10), <b>Ceifador de Andares</b> (15), <b>Quebra-Selos</b> (25) e <b>Conquistador da Torre</b> (40). Escolha o seu no <b>Perfil</b> (os bloqueados aparecem com o andar necessário). O título escolhido aparece <b>abaixo do seu nome na Cidade</b>, para todos os jogadores.'},
   {ic:'💍',t:'Colar e Anel mais caros',antes:'Colar 6.000 e Anel 15.000.',agora:'<b>Colar da Pele de Árvore: 11.000</b> e <b>Anel da Regeneração: 20.000</b>, no Ladino Mascarado.'},
   {ic:'🐛',t:'Nível dos outros jogadores na cidade',antes:'O nível mostrado acima dos outros jogadores parava em 20.',agora:'Agora mostra o nível real, até 40.'}
  ]},
- {id:'v85',data:'11/12/2026',titulo:'Poções em packs, pergaminhos de XP, Poção do Esquecimento e joias mágicas',itens:[
+ {id:'0.85',data:'11/12/2026',titulo:'Poções em packs, pergaminhos de XP, Poção do Esquecimento e joias mágicas',itens:[
   {ic:'🧪',t:'Poções renomeadas e vendidas em packs',antes:'Cada poção era comprada uma a uma e havia nomes repetidos entre os níveis.',agora:'Nova ordem: <b>Cura simples</b> (pack de 3 por 50), <b>Cura</b> (3 por 150), <b>Cura Maior</b> (5 por 450), <b>Cura Superior</b> (5 por 1.350), <b>Cura Lendária</b> (10 por 2.500), <b>Cura Divina</b> (10 por 5.000, antes 7.000) e <b>Cura Suprema</b> (10 por 12.000, antes 18.000). O preço é o do pack inteiro. Suas poções guardadas continuam valendo, só com o nome novo.'},
   {ic:'🌀',t:'Poção do Esquecimento (20.000)',antes:'',agora:'Zera todos os seus atributos (incluindo os pontos ganhos por nível) para você redistribuir onde quiser: 27 pontos de compra (8 a 15, como na criação) e os pontos de nível (até o limite do seu nível). Os bônus de raça ficam. Há botões <b>−</b> para desfazer e <b>Confirmar</b> no fim. Vendida pela Dunara.'},
   {ic:'📜',t:'Pergaminhos de Experiência',antes:'',agora:'<b>Pergaminho de Experiência</b> (+10% de XP por monstro, 1.000), <b>Maior</b> (+25%, 2.500) e <b>Superior</b> (+50%, 5.000), cada um por 30 minutos de jogo. À venda com a Dunara; o tempo restante aparece no seu painel.'},
@@ -7690,14 +7693,14 @@ const CHANGELOG=[
   {ic:'💍',t:'Anel da Regeneração (nível 12)',antes:'',agora:'Regenera <b>2 PV por segundo</b>, sempre (caças, cidade e masmorras). Vendido só pelo Ladino Mascarado (20.000).'},
   {ic:'🎭',t:'Ladino Mascarado',antes:'Era chamado de "Sombra".',agora:'Agora é só o <b>Ladino Mascarado</b>, sem nome próprio. Ele passou a ter uma seção <b>Sempre em estoque</b> com o Colar e o Anel, além das peças do dia.'}
  ]},
- {id:'v84',data:'11/12/2026',titulo:'Nível máximo 40, Dádivas Épicas e 10 novas caças',itens:[
+ {id:'0.84',data:'11/12/2026',titulo:'Nível máximo 40, Dádivas Épicas e 10 novas caças',itens:[
   {ic:'⭐',t:'Nível máximo 40',antes:'Os personagens paravam no nível 20.',agora:'Agora vão até o <b>nível 40</b> (a base já está pronta para chegar ao 60). A tabela de XP, o bônus de proficiência (+7 a +11), os pontos de atributo (+2 a cada 4 níveis a partir do 24) e as Características de cada classe foram estendidos. O <b>limite de cada atributo sobe</b>: 20 até o nível 20 e +1 a cada 4 níveis (25 no nível 40).'},
   {ic:'💫',t:'Dádivas Épicas (níveis 21+)',antes:'',agora:'A cada nível acima de 20 o personagem ganha <b>PV extras</b>, <b>mais dano</b> (+5% por nível; Mago e Clérigo +35% e +30%, para acompanhar os ataques extras dos marciais) e <b>+1 de CA a cada 4 níveis</b>. Os monstros das caças novas também ficam um pouco mais fortes a cada caça. Mais ataques por rodada: Guerreiro 5 no nível 30 e 6 no nível 40; Paladino, Bárbaro e Patrulheiro 3 no nível 25 e 4 no nível 38. Conjuradores ganham <b>novos espaços de magia</b> e os truques causam um dado a mais nos níveis 25 e 33.'},
   {ic:'🗺️',t:'10 novas caças (níveis 20–40)',antes:'',agora:'<b>Geleira Eterna</b> (20–22), <b>Selva Esmeralda</b> (22–24), <b>Tumbas da Esfinge</b> (24–26), <b>Cidadela das Nuvens</b> (26–28), <b>Costa Tempestuosa</b> (28–30), <b>Forja Infernal</b> (30–32), <b>Fortaleza das Trevas</b> (32–34), <b>Cânions Dourados</b> (34–36), <b>Santuário Celestial</b> (36–38) e <b>Trono dos Dragões</b> (38–40). Cada uma tem cenário, ambiente sonoro e 2 monstros do SRD (ND 13 a 24): dragões adultos e anciões, diabos, a Esfinge, o Lich e mais. Chefes, drops e materiais próprios em todas.'},
   {ic:'🧪',t:'Poções novas',antes:'',agora:'<b>Cura Lendária</b> (nível 20), <b>Cura Divina</b> (nível 28) e <b>Cura Celestial</b> (nível 36), à venda na Cidade do Dragão e dropadas pelos monstros das caças novas.'},
   {ic:'🏆',t:'Novas conquistas',antes:'',agora:'<b>Herói Épico</b> (nível 30) e <b>Lenda de Eldória</b> (nível 40).'}
  ]},
- {id:'v83',data:'11/12/2026',titulo:'4 novas classes, 2 novas raças e correção do log de atualizações',itens:[
+ {id:'0.83',data:'11/12/2026',titulo:'4 novas classes, 2 novas raças e correção do log de atualizações',itens:[
   {ic:'📜',t:'Log de atualizações parado',antes:'Com o bot ligado a lista de atualizações voltava ao topo sozinha, impedindo a leitura.',agora:'A tela do log não é mais redesenhada enquanto você lê: ela fica <b>parada onde você parou</b>, mesmo com o bot ligado e o personagem subindo de nível. As outras telas do Catálogo também mantêm a posição da rolagem.'},
   {ic:'🪓',t:'Classe: Bárbaro',antes:'',agora:'d12 de vida, armaduras leves/médias e escudo. <b>Fúria</b> (usos por descanso, +dano e metade do dano físico recebido), Defesa sem Armadura (CA = 10 + DES + CON), Ataque Extra no nível 5, Crítico Brutal, Fúria Implacável. Caminhos: <b>Berserker, Guerreiro Totêmico (Urso), Coração de Águia</b>. Manobras próprias.'},
   {ic:'🗡️',t:'Classe: Ladino',antes:'',agora:'d8 de vida, armadura leve e armas de acuidade/arcos. <b>Ataque Furtivo</b> (+1d6 a cada 2 níveis no primeiro golpe de cada rodada), Esquiva Sobrenatural, Evasão, Talento Confiável. Caminhos: <b>Ladrão, Assassino</b> (primeiro golpe de cada luta é crítico), <b>Espadachim</b>.'},
@@ -7706,16 +7709,16 @@ const CHANGELOG=[
   {ic:'🧬',t:'Raças: Meio-Orc e Halfling',antes:'',agora:'<b>Meio-Orc</b> (+2 FOR, +1 CON): visão no escuro, Resistência Implacável (cai a 0 PV e fica com 1, uma vez por descanso), Ataques Selvagens (crítico com dado extra). <b>Halfling</b> (+2 DES, +1 CAR): Sortudo (refaz o 1 natural no ataque), Corajoso (+2 contra Sabedoria), Ágil (+1 CA).'},
   {ic:'🏹',t:'Armas novas',antes:'',agora:'Clava, foice, cimitarra e <b>arcos</b> (curto, longo, composto, élfico, de guerra) com versões mágicas. Quem usa arco ataca à distância. Cada classe nova tem sua <b>arma única</b> nas dungeons solo, as dungeons em grupo têm habilidades das novas classes e o desenho dos personagens ganhou visual próprio para cada classe e raça.'}
  ]},
- {id:'v82',data:'10/12/2026',titulo:'Caminhos (subclasses) e comparação de equipamento',itens:[
+ {id:'0.82',data:'10/12/2026',titulo:'Caminhos (subclasses) e comparação de equipamento',itens:[
   {ic:'🧭',t:'Caminhos (subclasses) a partir do nível 5',antes:'Cada classe tinha um único arquétipo fixo (Campeão, Devoção, Evocação, Vida).',agora:'Cada classe tem <b>3 Caminhos</b> com 8 degraus de poder (níveis 5, 9, 13, 17, 25, 30, 35 e 40). <b>Guerreiro</b>: Campeão, Mestre de Batalha (dados de superioridade) e Guardião Inabalável. <b>Paladino</b>: Devoção, Vingança e Anciões. <b>Mago</b>: Evocação, Abjuração e Necromancia. <b>Clérigo</b>: Vida, Luz e Guerra. Os efeitos são reais no combate: dano, ataque, CA, crítico, PV, redução de dano, regeneração, PV temporários, drenar vida, curas maiores e mais. Abra pelo botão <b>🧭 Caminho</b> no painel de Habilidades. Quem não escolher usa o Caminho padrão da classe (nada se perde). A primeira escolha é grátis; trocar depois custa 200 de ouro × nível.'},
   {ic:'⚖️',t:'Comparação com o item equipado',antes:'Ao passar o mouse num item da Bolsa aparecia só a descrição dele.',agora:'Agora aparece, ao lado, uma segunda caixa verde <b>Equipado agora</b> com o item do mesmo espaço, e no item de cima as <b>diferenças</b> (dano médio, CA, PV, ataque mágico) em verde ou vermelho. Vale também na loja, no leilão e na forja.'}
  ]},
- {id:'v81',data:'10/12/2026',titulo:'Torneio dos Campeões, Campanha (Crônicas de Eldória) e diário de batalha fixo',itens:[
+ {id:'0.81',data:'10/12/2026',titulo:'Torneio dos Campeões, Campanha (Crônicas de Eldória) e diário de batalha fixo',itens:[
   {ic:'📜',t:'Diário de batalha não rola mais sozinho',antes:'O diário mostrava só 8 linhas e a tela se mexia a cada nova mensagem, impedindo a leitura com o bot ligado.',agora:'Agora é uma caixa de altura fixa com rolagem própria e guarda as últimas <b>150 linhas</b>. Se você rolar para ler, a posição fica parada enquanto chegam mensagens novas.'},
   {ic:'🏟️',t:'Torneio dos Campeões (semanal)',antes:'',agora:'Inscreva-se até <b>domingo 18:00</b> (horário de Brasília) com o <b>equipamento do momento</b>, falando com <b>Brakka, Mestre da Arena</b>. Duas categorias: <b>Iniciantes</b> (nível 5 a 10) e <b>Veteranos</b> (11 a 20). A chave sai em mata-mata com duelos automáticos, rodadas reveladas de 30 em 30 minutos; vagas vazias são preenchidas por gladiadores. Prêmio por colocação (baú + poções), e o campeão ganha <b>título</b>. Precisa do modo online.'},
   {ic:'📖',t:'Campanha: As Crônicas de Eldória',antes:'',agora:'História em <b>10 capítulos</b> (nível 1 ao 18), contada pelos NPCs das duas cidades: Arauto Valdemar, Eadric, Berta, Selene, Elwin, Vigia da Torre e Brakka. Cada capítulo tem objetivos (abates, chefes, Lunare, Torre, Torneio) e uma <b>escolha</b> que dá recompensa diferente e muda falas seguintes. O final tem <b>3 desfechos</b> com títulos exclusivos. Abra pelo Arauto nos Jardins Reais ou em Desafios → Campanha. Funciona offline.'}
  ]},
- {id:'v80',data:'10/12/2026',titulo:'Cidade dobrada, Lunare e a Torre do Esquecimento, Guildas, clima e nova economia',itens:[
+ {id:'0.80',data:'10/12/2026',titulo:'Cidade dobrada, Lunare e a Torre do Esquecimento, Guildas, clima e nova economia',itens:[
   {ic:'🗺️',t:'Cidade do Dragão quatro vezes maior',antes:'A cidade era só a área murada, pequena para tantos jogadores.',agora:'O centro murado continua igual, mas agora há <b>bairros fora das muralhas</b>: Jardins Reais (norte, com o Arauto), Lago do Dragão, Bosque Antigo, Bairro dos Artesãos, <b>Arena dos Campeões</b> (leste, com o Mestre da Arena), Quartel, Fazendas, Campo de Arqueiros e o <b>Portão de Lunare</b> ao sul. O mundo tem 1920×1280 (o dobro em cada lado).'},
   {ic:'🌙',t:'Lunare, a Cidade da Lua',antes:'',agora:'Nova cidade, sempre noite, do mesmo tamanho. Chegue pela <b>caravana de Odo</b> (portão sul da Cidade do Dragão, e vice-versa). Tem o Observatório, o Templo da Lua com a Sacerdotisa Selene, o Lago da Lua, casas élficas e, no centro, a <b>Torre do Esquecimento</b>.'},
   {ic:'🗼',t:'Torre do Esquecimento',antes:'',agora:'Sobe andar por andar (a partir do nível 5), sozinho. Cada 10 andares há um Guardião mais forte. Ouro, XP e <b>poções</b> a cada andar, <b>baús de marco</b> nos andares 5, 10, 15, 20, 30, 40 e 50, e <b>ranking semanal</b> com títulos e baús para o top 3. <b>Zera toda segunda-feira.</b> O acesso é só em Lunare (Vigia da Torre).'},
@@ -7725,52 +7728,52 @@ const CHANGELOG=[
   {ic:'💰',t:'Economia: menos ouro, preços proporcionais',antes:'O ouro de dungeons, baús, missões e caça sobrava em relação ao preço dos equipamentos.',agora:'O ganho de ouro caiu <b>35%</b> em todas as fontes (caça, dungeons, baús, calendário/passe, conquistas e venda de materiais). Os equipamentos ficaram mais caros conforme o nível, e a venda de equipamento paga 30% do preço.'},
   {ic:'✨',t:'Itens mágicos +1 à venda',antes:'A aba Mágicos da loja estava vazia.',agora:'Dunstan, o Armeiro, vende a versão <b>+1</b> de armas (+1 de dano), armaduras, escudo e peças (+1 de CA), só na Cidade do Dragão.'},
   {ic:'🧪',t:'Mais poções',antes:'Poções vinham só da loja e de alguns baús.',agora:'Monstros comuns soltam poções (8%), Chefes sempre soltam 2, e as dungeons, a Torre e os baús dão mais poções. Quanto maior seu nível, melhor a poção que cai.'}]},
- {id:'v79',data:'10/12/2026',titulo:'Novas magias ao subir de nível e armas/armaduras reforçadas',itens:[
+ {id:'0.79',data:'10/12/2026',titulo:'Novas magias ao subir de nível e armas/armaduras reforçadas',itens:[
   {ic:'📖',t:'Escolher magias e habilidades reabre ao subir de nível',antes:'Depois de confirmar as escolhas, tudo ficava travado até o dia seguinte, mesmo que você subisse de nível e liberasse magias novas.',agora:'Ao subir de nível, o botão <b>Escolher magias e habilidades</b> fica destacado e abre <b>só o que é novo</b> (magias de nível novo, manobras da nova faixa). O que você já confirmou no dia continua travado até amanhã. Se no dia seguinte você não escolher de novo, o personagem continua com a <b>última escolha</b>, não importa o dia em que foi feita.'},
   {ic:'⚔️',t:'11 armas comuns mais fortes',antes:'As armas comuns paravam em Espada Grande, Machado Grande e Malho.',agora:'Novas na loja do Armeiro (nv 3 a 6): Adaga Serrilhada, Cajado de Carvalho Ferrado, Clava de Ferro, Lança de Guerra, Sabre, Espada Bastarda, Machado Orc, Martelo de Batalha, Montante, Machado Colosso e Malho de Guerra. Cada classe já tem proficiência nas que combinam com ela.'},
   {ic:'🛡️',t:'6 armaduras comuns mais fortes',antes:'A melhor armadura comum era a de Placas (CA 18).',agora:'Novas: Couro Cravejado (13), Couro das Sombras (14), Cota de Escamas (15), Couraça Reforçada (16), Cota de Malha Reforçada (17) e Placas Reforçadas (19).'}]},
- {id:'v78',data:'10/12/2026',titulo:'PV do nível só depois do dado e Passe de Batalha por nível',itens:[
+ {id:'0.78',data:'10/12/2026',titulo:'PV do nível só depois do dado e Passe de Batalha por nível',itens:[
   {ic:'❤️',t:'PV só aumenta depois de rolar o dado',antes:'Ao subir de nível, o PV máximo já aumentava sozinho (o modificador de CON entrava na hora), antes de você rolar o dado.',agora:'Ao subir de nível o PV não muda. Só depois de <b>rolar o dado de vida</b> é somado <b>resultado do dado + modificador de CON</b> (mínimo 1). Níveis ainda não rolados não dão PV nenhum. Vale também para o bônus de PV do Anão.'},
   {ic:'🏆',t:'Passe de Batalha sobe com o nível do personagem',antes:'O nível do passe dependia só dos PP (Pontos de Passe) que você acumulava.',agora:'O nível N do passe libera a recompensa N assim que seu personagem chega ao <b>nível N</b>: no nível 1 você já pode pegar a primeira, no nível 2 a segunda, e assim por diante. Como o personagem para no nível 20, os níveis 21 a 30 do passe vêm dos PP.'}]},
- {id:'v77',data:'10/12/2026',titulo:'Nova Cidade do Dragão e sprites dos monstros',itens:[
+ {id:'0.77',data:'10/12/2026',titulo:'Nova Cidade do Dragão e sprites dos monstros',itens:[
   {ic:'🏰',t:'Cidade do Dragão em 4 ambientes',antes:'A cidade era uma praça única, com o mercado em fila e a taverna no canto de cima.',agora:'Agora há o <b>Castelo</b> ao norte, a <b>Fonte</b> no centro e estradas de terra em cruz. <b>Noroeste:</b> área mágica com cristal, poções e treino de magos. <b>Nordeste:</b> Guarda de Ferro, com Armeiro, Ferreiro, arsenal e bonecos de treino. <b>Sudoeste:</b> Taverna do Troll Caolho, Leilão e Capela. <b>Sudeste:</b> casas, Mercador, Ladino, poço e carroça.'},
   {ic:'🖱️',t:'Clique para andar contorna obstáculos',antes:'Ao clicar no chão o personagem andava em linha reta e parava nos prédios.',agora:'Ele encontra o caminho sozinho, contornando casas, fonte e barracas, e chega até o NPC clicado.'},
   {ic:'👹',t:'Sprites novos: Kobold, Troll, Gigante da Pedra, Gigante do Fogo e Erínia',antes:'O Kobold parecia um goblin, o Troll e os dois Gigantes usavam o mesmo ogro marrom e a Erínia usava o desenho de dragão.',agora:'Cada um tem desenho próprio: o Kobold vermelho com lança, o Troll verde com clava de espinhos, o Gigante da Pedra de rochas, o Gigante do Fogo com lava e cabelo em chamas, e a Erínia de cabelo prateado com cajado de orbe verde.'}]},
- {id:'v76',data:'10/12/2026',titulo:'Atalho de poção, alerta de PV baixo, conquistas e tutorial',itens:[
+ {id:'0.76',data:'10/12/2026',titulo:'Atalho de poção, alerta de PV baixo, conquistas e tutorial',itens:[
   {ic:'🧪',t:'Atalho de poção na tela',antes:'Para beber uma poção você precisava abrir o menu Bot.',agora:'Há um botão <b>🧪</b> no canto da tela da hunt, com a quantidade de poções, e a tecla <b>Q</b> bebe uma poção na hora.'},
   {ic:'❤️',t:'Alerta de PV baixo',antes:'Não havia aviso quando o PV chegava perto de zero.',agora:'Com 30% de PV ou menos, aparece um <b>contorno vermelho pulsante</b> em volta do personagem e um <b>coração batendo</b>. Quanto menos PV, mais rápido ele pulsa e bate.'},
   {ic:'🏅',t:'Estatísticas e conquistas',antes:'Não havia como ver seus números nem medalhas.',agora:'No Catálogo, a aba <b>Conquistas</b> mostra abates, chefes, ouro, poções, quedas, dungeons e tempo jogado, e 21 conquistas com recompensa em ouro.'},
   {ic:'❔',t:'Tutorial para jogadores novos',antes:'Quem chegava ao jogo ficava sem guia.',agora:'Personagens novos veem um guia rápido de 6 passos. Dá para <b>fechar a qualquer momento</b> (botão ✕ ou tecla Esc) e reabrir em Catálogo → Tutorial.'}]},
- {id:'v75',data:'10/12/2026',titulo:'Caixa de informação do item só no item',itens:[
+ {id:'0.75',data:'10/12/2026',titulo:'Caixa de informação do item só no item',itens:[
   {ic:'🖱️',t:'Descrição do item só quando o mouse está sobre ele',antes:'No Mercado (e em outras telas com listas de itens), a caixa de informação aparecia em qualquer ponto da linha do item, e às vezes ficava presa na tela.',agora:'A caixa só aparece quando o mouse está exatamente sobre o <b>ícone ou o nome</b> do item. Sai ao tirar o mouse, rolar, clicar ou fechar a tela. Vale para Mercado, Ferreiro, Leilão, Bolsa, Equipamentos e cartas do Perfil.'}]},
- {id:'v74',data:'10/12/2026',titulo:'Log de atualizações',itens:[
+ {id:'0.74',data:'10/12/2026',titulo:'Log de atualizações',itens:[
   {ic:'📜',t:'Log no Catálogo',antes:'Não havia um lugar para ver o que mudou no jogo.',agora:'O Catálogo ganhou o botão <b>Log</b>. Toda atualização nova aparece aqui, com o que era antes e o que é agora. Um selo vermelho avisa quando há novidade.'}]},
- {id:'v73',data:'10/12/2026',titulo:'Dado de vida, menu Bot e monstros sempre presentes',itens:[
+ {id:'0.73',data:'10/12/2026',titulo:'Dado de vida, menu Bot e monstros sempre presentes',itens:[
   {ic:'🎲',t:'Dado de vida rolado por você',antes:'Ao subir de nível, o PV aumentava sozinho.',agora:'Aparece na tela o botão <b>Rolar dado de vida</b>. Você clica, o dado rola, o resultado fica 3 segundos na tela e então é somado ao seu PV. Conte com a sorte!'},
   {ic:'🤖',t:'Botão Bot no menu',antes:'Os botões “Bot” e “Beber poção” ficavam em cima da tela do jogo.',agora:'Agora há o botão <b>Bot</b> no menu. Ele abre uma caixa para ligar/desligar o <b>bot de ataque</b> e o <b>bot de poção</b>, e para beber uma poção na hora.'},
   {ic:'👾',t:'Sempre há um monstro para matar',antes:'Podia ficar até 8 segundos sem nenhum monstro na tela.',agora:'Quando o último monstro morre, outro aparece em cerca de meio segundo. Nunca falta alvo.'}]},
- {id:'v72',data:'10/12/2026',titulo:'Refúgio limitado',itens:[
+ {id:'0.72',data:'10/12/2026',titulo:'Refúgio limitado',itens:[
   {ic:'🏕️',t:'Só 10 usos do refúgio por ida à hunt',antes:'O refúgio podia ser usado sem limite, e o personagem ficava subindo de nível sozinho.',agora:'Cada descanso completo no refúgio conta 1 uso (contador 🏕️ n/10 no canto da tela). Ao chegar em 10, ele para de curar e o bot não volta mais para lá. Sem poção e com PV baixo, o bot desliga e você precisa voltar à cidade, comprar poções e entrar de novo na hunt para zerar o contador. A primeira hunt (iniciante) continua ilimitada.'}]},
- {id:'v71',data:'10/12/2026',titulo:'Bot: poção a 60% e refúgio a 30%',itens:[
+ {id:'0.71',data:'10/12/2026',titulo:'Bot: poção a 60% e refúgio a 30%',itens:[
   {ic:'🧪',t:'Quando o bot bebe poção',antes:'Nas hunts bebia a 25% de PV (e só longe do refúgio); nas dungeons, a 35%.',agora:'Bebe quando o PV chega a <b>60%</b> ou menos, nas hunts e nas dungeons, com 2 segundos de intervalo entre uma poção e outra.'},
   {ic:'🏕️',t:'Quando o bot vai ao refúgio',antes:'Voltava ao refúgio com 35% de PV.',agora:'Volta com cerca de <b>30%</b> de PV.'}]},
- {id:'v70',data:'10/12/2026',titulo:'Limpeza de testes',itens:[
+ {id:'0.70',data:'10/12/2026',titulo:'Limpeza de testes',itens:[
   {ic:'🧹',t:'Botões de teste removidos',antes:'Havia os botões “[teste] Nv 10” e “[teste] Nv 20”.',agora:'Foram removidos: o nível agora só sobe jogando.'}]},
- {id:'v69',data:'Dez/2026',titulo:'PV por dado, dungeon, vozes, recompensas e Passe',itens:[
+ {id:'0.69',data:'Dez/2026',titulo:'PV por dado, dungeon, vozes, recompensas e Passe',itens:[
   {ic:'❤️',t:'PV por dado de vida',antes:'O PV por nível não dependia de sorteio.',agora:'A cada nível o PV sobe pela rolagem do dado de vida da sua classe, mais o modificador de Constituição.'},
   {ic:'🧪',t:'Poções na dungeon',antes:'As poções gastas só saíam do inventário no fim da dungeon.',agora:'A tela da dungeon mostra quantas poções você tem. Cada poção bebida sai do inventário na hora, seja pelo bot ou à mão.'},
   {ic:'✨',t:'Magias e habilidades na dungeon',antes:'Não dava para ver as magias e habilidades dos personagens.',agora:'Aparecem as magias e habilidades (prontas ou em recarga) de você e dos aliados do grupo.'},
   {ic:'🗣️',t:'Vozes mais humanas na cidade',antes:'O burburinho, as risadas e os pregões soavam robóticos.',agora:'Novo murmúrio de multidão, risadas e pregões com sons de fala sintetizados, bem mais naturais.'},
   {ic:'🎁',t:'Recompensas diárias reformuladas',antes:'Calendário diário simples.',agora:'Calendário de 31 dias com marcos nos dias 7, 14, 21 e 28, baús com animação, Ficha de Reposição para recuperar dias perdidos e aviso quando falta pouco para a próxima recompensa.'},
   {ic:'🏆',t:'Passe de Batalha',antes:'Ainda não existia.',agora:'30 níveis com trilhas Grátis, VIP e Premium, missões diárias que dão pontos (PP), títulos, aura dourada e itens de cosmético no perfil.'}]},
- {id:'v0',data:'Versões anteriores',titulo:'Tudo o que já estava no jogo',itens:[
+ {id:'0.0',data:'Versões anteriores',titulo:'Tudo o que já estava no jogo',itens:[
   {ic:'🏰',t:'Cidade do Dragão',antes:'',agora:'Cidade para caminhar, com taverna, mercado, leilão, ferreiro, ladino e a Estalagem da Meia Caneca (caldeirão compartilhado, contratos diários, quartos, queda de braço e mural de recados).'},
   {ic:'⚔️',t:'Hunts e bot',antes:'',agora:'Caça solo em várias regiões, com monstros do SRD de D&amp;D 5e, bosses, loot, bot de ataque e nível máximo 20.'},
   {ic:'🕳️',t:'Dungeons em grupo',antes:'',agora:'Dungeons de nível 10 e 20, solo ou em grupo, com bot, habilidades e recompensas diárias.'},
   {ic:'📊',t:'Análise, Bolsa, Perfil e Catálogo',antes:'',agora:'Análise de ganhos por hora, bolsa de itens, perfil com amigos e correio, missões, bestiário e rank.'},
   {ic:'🎲',t:'Dados',antes:'',agora:'Mesa de dados para apostar contra outros jogadores.'}]}
 ];
-function logNovos(){const v=(S&&S.cat&&S.cat.logVisto)||'';const i=CHANGELOG.findIndex(e=>e.id===v);return i<0?CHANGELOG.filter(e=>e.id!=='v0').length:i}
+function logNovos(){let v=(S&&S.cat&&S.cat.logVisto)||'';if(/^v\d+$/.test(v))v='0.'+v.slice(1);const i=CHANGELOG.findIndex(e=>e.id===v);return i<0?CHANGELOG.filter(e=>e.id!=='0.0').length:i}
 function logVisto(){if(S&&S.cat&&S.cat.logVisto!==CHANGELOG[0].id){S.cat.logVisto=CHANGELOG[0].id;try{salvar()}catch(e){}}}
 function logHtml(){
   let h='<div class="cat-bt"><b>Log de atualizações</b><span>o que mudou no jogo</span></div><div class="cat-log">';
@@ -7780,6 +7783,10 @@ function logHtml(){
     h+='</div>'}
   return h+'</div>';
 }
+
+// versão atual (a primeira do log): etiqueta pequena fixa no canto inferior esquerdo
+function verTag(){try{if(document.getElementById('vtag'))return;const s=document.createElement('div');s.id='vtag';s.textContent='v'+CHANGELOG[0].id+' · beta';s.title='Versão atual. A 1.0 será a versão piloto (testes e open beta).';s.style.cssText='position:fixed;left:10px;bottom:6px;z-index:3;font:600 11px system-ui,sans-serif;letter-spacing:.5px;color:#e8d3a0;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000';document.body.appendChild(s)}catch(e){}}
+verTag();
 
 // ===== Extras: estatísticas e conquistas, atalho de poção, alerta de PV baixo, tutorial =====
 // ---- estatísticas ----
