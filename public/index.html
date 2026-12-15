@@ -92,10 +92,14 @@ main{max-width:1560px!important;padding:10px 16px!important}
 .gw canvas{width:100%}
 #chatw{position:absolute;right:10px;bottom:10px;width:min(300px,42%);display:flex;flex-direction:column;gap:3px;pointer-events:none;z-index:2;opacity:.62;transition:opacity .2s}
 #chatw:hover,#chatw:focus-within{opacity:1}
-#chatw #chat{height:92px;margin:0;font-size:11.5px;line-height:1.35;background:rgba(10,8,18,.38);color:#f4ecd8;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:4px 7px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;text-shadow:0 1px 2px #000;pointer-events:none}
-#chatw:hover #chat{overflow:auto;pointer-events:auto}
+#chatw #chat,#chatw #feitos{height:92px;margin:0;font-size:11.5px;line-height:1.35;background:rgba(10,8,18,.38);color:#f4ecd8;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:4px 7px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;text-shadow:0 1px 2px #000;pointer-events:none}
+#chatw:hover #chat,#chatw:hover #feitos{overflow:auto;pointer-events:auto}
 #chatw #chat .sys{color:#c9bfa6}#chatw #chat .eu{color:#ffd98a}
 #chatw .chf{pointer-events:auto;gap:4px}
+#chtabs{display:flex;gap:4px;pointer-events:auto}#chtabs button{flex:1;position:relative;padding:2px 6px;font-size:11px;border-radius:6px;border:1px solid rgba(255,255,255,.18);background:rgba(10,8,18,.55);color:#d8cdb2;cursor:pointer}
+#chtabs button.on{background:rgba(120,84,20,.75);color:#ffe9b0;border-color:#d6aa5a}#chtabs i{position:absolute;top:-3px;right:-2px;width:8px;height:8px;border-radius:50%;background:#ff5a4d}
+#chatw.fe #chat,#chatw.fe .chf{display:none}#chatw:not(.fe) #feitos{display:none}
+#chatw #feitos .eu{font-weight:700}#chatw #feitos .fe-nv{color:#ffd98a}#chatw #feitos .fe-dg{color:#9fd8ff}#chatw #feitos .fe-ra{color:#c9a0ff}#chatw #feitos .fe-un{color:#ffb35a}
 #chatw .chf input{padding:4px 8px;font-size:12px;background:rgba(10,8,18,.5);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:6px}
 #chatw .chf button{padding:4px 9px;font-size:12px;border-radius:6px}
 #anal{position:fixed;top:12px;right:12px;bottom:12px;width:360px;max-width:calc(100vw - 24px);z-index:60;display:flex;flex-direction:column;border-radius:14px;border:2px solid #b8893a;background:linear-gradient(180deg,#2a1d13,#1a120b);color:#f1e2c0;box-shadow:0 0 0 2px #3b2a1a,0 12px 40px rgba(0,0,0,.6),inset 0 0 40px rgba(0,0,0,.35)}
@@ -481,7 +485,7 @@ h1{text-shadow:0 1px 0 rgba(255,255,255,.4);letter-spacing:.3px}
   </div>
 </div>
 <div id="hpd" hidden></div>
-<div id="chatw"><div id="chat"></div><form id="chatf" class="chf"><input type="text" id="chati" maxlength="200" autocomplete="off" disabled placeholder="Chat indisponível"><button id="chatb" disabled>Enviar</button></form></div></div>
+<div id="chatw"><div id="chtabs"><button type="button" data-ct="c" class="on">💬 Chat</button><button type="button" data-ct="f">🏆 Feitos<i id="fedot" hidden></i></button></div><div id="chat"></div><div id="feitos"></div><form id="chatf" class="chf"><input type="text" id="chati" maxlength="200" autocomplete="off" disabled placeholder="Chat indisponível"><button id="chatb" disabled>Enviar</button></form></div></div>
 <div class="box" style="margin-top:10px"><b>Diário de batalha</b><div id="log"></div><div class="mut" style="margin-top:8px;font-size:12px">Com o bot desligado, clique num monstro para atacá-lo. Dentro do círculo da fogueira os monstros não entram: você recupera PV e, ao ficar com PV baixo, descansa por completo (magias e habilidades voltam).</div></div>
 <div class="mut" style="font-size:11px;margin-top:8px;text-align:center">Baseado no D&amp;D 5e. Monstros e regras do Systems Reference Document 5.1 (Wizards of the Coast, licença CC-BY 4.0).</div>
 <div style="text-align:center;margin-top:8px"><button id="reset" class="off" style="font-size:12px">Recomeçar</button></div>
@@ -3288,8 +3292,9 @@ async function iniciarSala(){
   if(!R){onlineAtualizar();chatEstado();sysChat('Chat e jogadores online indisponíveis neste modo de visualização.');return}
   R.onPeers(onlineAtualizar,()=>{});R.onConnection(()=>{onlineAtualizar();chatEstado()},()=>{});
   R.on('chat',m=>{
-    const d=m.data;if(!d||typeof d.t!=='string'||typeof d.n!=='string'||!CLASSES[d.c])return;
-    const l=Math.floor(+d.l);if(!(l>=10&&l<=20))return;            // só vale quem declara nível 10+
+    const d=m.data;if(d&&d.k==='feito'){if(!m.isMe&&typeof feRecebe==='function')feRecebe(d);return}   // 0.135: aba Feitos
+    if(!d||typeof d.t!=='string'||typeof d.n!=='string'||!CLASSES[d.c])return;
+    const l=Math.floor(+d.l);if(!(l>=10&&l<=MAXLVL))return;            // só vale quem declara nível 10+
     addChat({n:d.n.slice(0,16),c:d.c,l,t:d.t.slice(0,200),me:m.isMe})
   },()=>{});
   try{dadosLigar()}catch(e){}
@@ -7189,7 +7194,7 @@ function cxRender(){
   h+='<div class="cx-pay"><div><div class="cx-sec" style="margin-top:0">Outro valor</div><input class="cx-in" id="cxcust" inputmode="decimal" placeholder="Mínimo '+sy+' '+min+',00" value="'+esc(cxCustom)+'"><div class="cx-sec">Cupom de streamer</div><div style="display:flex;gap:8px"><input class="cx-in" id="cxcup" placeholder="Digite o cupom"><button class="cx-btn sec" id="cxcupb">Aplicar</button></div></div>';
   h+='<div><div class="cx-rec">VOCÊ RECEBE<span id="cxrec">'+CX_GEM+(ok?cxFmt(cxRecebe(v,m)):'—')+'</span></div><div class="cx-pb"><button class="cx-btn cx-pix" data-cxpay="pix"'+(ok?'':' disabled')+'>Pagar com PIX</button><button class="cx-btn cx-stripe" data-cxpay="stripe"'+(ok?'':' disabled')+'>Doar com cartão · Stripe</button></div></div></div>';
   h+='<div class="cx-msg" id="cxmsg">'+esc(cxMsg)+'</div>';
-  h+='<div class="cx-test">[provisório, só para testar a loja] <button class="cx-btn sec" id="cxtest">+500 💎 grátis</button></div>';
+  
  }
  $('cxb').innerHTML=h;
 }
@@ -7222,7 +7227,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  const eq=t.closest('[data-cxeq]');if(eq){cxEquipar(eq.dataset.cxeq);cxRender();return}
  const py=t.closest('[data-cxpay]');if(py){cxMsg='Pagamentos ainda não foram ativados. Em breve você poderá pagar com PIX e cartão aqui. Nada foi cobrado.';cxRender();return}
  if(t.id==='cxcupb'){cxMsg='Cupons de streamer serão conferidos na hora do pagamento (ainda não ativado).';cxRender();return}
- if(t.id==='cxtest'){const c=cxInit();c.d+=500;salvar();cxRender();return}
+ if(t.id==='cxtest')return;
 });
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='cxcust'){cxCustom=t.value;cxSel='c';const m=cxMoeda,v=+String(cxCustom).replace(',','.')||0,min=m==='usd'?1:5,ok=v>=min&&v<=(m==='usd'?100:500);
  const r=$('cxrec');if(r)r.innerHTML=CX_GEM+(ok?cxFmt(cxRecebe(v,m)):'—');document.querySelectorAll('.cx-pk.sel').forEach(x=>x.classList.remove('sel'));document.querySelectorAll('[data-cxpay]').forEach(b=>b.disabled=!ok)}});
@@ -7542,6 +7547,11 @@ document.head.appendChild(s)})();
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'0.135',data:'15/12/2026',titulo:'Aba Feitos e mais segurança',itens:[
+  {ic:'🏆',t:'Nova aba "Feitos" na caixa de mensagens',antes:'',agora:'Ao lado do <b>Chat</b> agora existe a aba <b>🏆 Feitos</b>, com as conquistas dos jogadores: nível 10, 15, 20… (de 5 em 5), primeira vitória em cada dungeon, drops raros (+3 ou mais) e armas únicas. Uma bolinha vermelha avisa quando há novidade. Só entram eventos reais, conferidos pelo jogo de quem recebe.'},
+  {ic:'💬',t:'Chat para quem passou do nível 20',antes:'Jogadores acima do nível 20 não apareciam no chat de quem estava na sala.',agora:'O chat agora vale até o nível máximo.'},
+  {ic:'🛡️',t:'Botão de teste removido da versão pública',antes:'Na versão web existia um botão provisório de "+500 💎 grátis" na loja de Cash.',agora:'Ele só existe na versão de testes. Na versão pública os diamantes não podem mais ser criados pelo jogador.'}
+ ]},
  {id:'0.134',data:'15/12/2026',titulo:'Nova numeração de versões (rumo ao 1.0)',itens:[
   {ic:'🔢',t:'Versões 0.x até o piloto',antes:'As atualizações eram numeradas v1, v2 … v132.',agora:'Agora todas as versões são <b>0.x</b>, e o <b>1.0</b> será a versão piloto (testes e open beta). A numeração anterior virou 0.69 … 0.132 (por exemplo, a antiga v131 é a <b>0.131</b>). A versão atual aparece pequena no canto inferior esquerdo da tela.'}
  ]},
@@ -8132,6 +8142,67 @@ document.addEventListener('click',e=>{
   if(r&&diResgatar(r.dataset.di)){salvar();const b=mdlCorpo('diarias');b.dataset.k='';diAtu()}
 });
 setInterval(()=>{try{diAtu()}catch(e){}},1500);
+
+// ===================== FEITOS (0.135): aba "🏆 Feitos" na caixa de mensagens =====================
+// Mostra as conquistas dos jogadores (níveis 10/15/20…, 1ª vitória em cada dungeon, drops raros e armas únicas).
+// Segurança: o que viaja pela sala é só um código (tipo + nº do nível/id do item/dungeon), nunca texto livre; quem recebe valida
+// tudo contra as tabelas do próprio jogo e monta a frase localmente. Eventos inválidos são ignorados.
+const FE=[];let feAba='c',feUlt=0;
+const FE_MAX=40;
+function feNomeOk(n){return typeof n==='string'?n.replace(/[^\p{L}\p{N} _.'-]/gu,'').trim().slice(0,16):''}
+function feFrase(d){
+  const nm=d.nome||'Aventureiro';
+  if(d.e==='nv'){const v=Math.floor(+d.v);if(!(v>=10&&v<=(typeof MAXLVL!=='undefined'?MAXLVL:50)))return null;return {t:'⭐ '+nm+' alcançou o nível '+v+'!',c:'fe-nv'}}
+  if(d.e==='dg'){const k=String(d.v);let nome=null;
+    for(const s in SOLO)if(SOLO[s].id===k)nome=SOLO[s].nome;
+    for(const g in DUNGEONS)if(String(DUNGEONS[g].id)===k||String(g)===k)nome=DUNGEONS[g].nome;
+    if(!nome)return null;return {t:'🕳️ '+nm+' venceu '+nome+' pela primeira vez!',c:'fe-dg'}}
+  if(d.e==='raro'){const it=typeof d.v==='string'&&ITENS[d.v];if(!it||!(it.rar>=3))return null;return {t:'🌟 '+nm+' obteve '+it.n+' ('+RAR_IT[Math.min(5,it.rar)][0]+')!',c:'fe-ra'}}
+  if(d.e==='unica'){const it=typeof d.v==='string'&&Object.values(UNICAS).includes(d.v)&&ITENS[d.v];if(!it)return null;return {t:'🔥 '+nm+' conquistou a arma única '+it.n+'!',c:'fe-un'}}
+  return null;
+}
+function feAdd(f,eu){
+  const box=document.getElementById('feitos');if(!box)return;
+  const el=document.createElement('div');el.className=f.c+(eu?' eu':'');el.textContent=f.t;
+  FE.push(f);const bot=box.scrollTop+box.clientHeight>=box.scrollHeight-30;box.appendChild(el);
+  while(box.children.length>FE_MAX)box.removeChild(box.firstChild);while(FE.length>FE_MAX)FE.shift();
+  if(bot||eu)box.scrollTop=box.scrollHeight;
+  const dot=document.getElementById('fedot');if(dot&&feAba!=='f')dot.hidden=false;
+}
+// recebido de outro jogador (via sala)
+function feRecebe(d){
+  if(!d||d.k!=='feito'||!CLASSES[d.c])return;const nome=feNomeOk(d.n);if(!nome)return;
+  const l=Math.floor(+d.l);if(!(l>=1&&l<=(typeof MAXLVL!=='undefined'?MAXLVL:50)))return;
+  const f=feFrase({e:d.e,v:d.v,nome:(CLASSES[d.c].ic||'')+' '+nome});if(f)feAdd(f,false);
+}
+// do próprio jogador: aparece sempre para ele e vai para a sala quando houver
+function feitoNovo(e,v){
+  if(!S)return;const f=feFrase({e,v,nome:'Você'});if(f)feAdd(f,true);
+  try{const agora=Date.now();if(R&&R.connected&&R.connected()&&agora-feUlt>2500){feUlt=agora;
+    R.emit('chat',{k:'feito',e,v,n:S.nome,c:S.classe,l:S.lvl}).catch(()=>{})}}catch(x){}
+}
+function feAba_(a){
+  feAba=a;const w=document.getElementById('chatw');if(!w)return;w.classList.toggle('fe',a==='f');
+  document.querySelectorAll('#chtabs button').forEach(b=>b.classList.toggle('on',b.dataset.ct===a));
+  if(a==='f'){const d=document.getElementById('fedot');if(d)d.hidden=true;const bx=document.getElementById('feitos');if(bx)bx.scrollTop=bx.scrollHeight}
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#chtabs button');if(b)feAba_(b.dataset.ct)});
+// ganchos
+{const _s=subirNivel;subirNivel=function(){const r=_s.apply(this,arguments);try{if(S.lvl>=10&&(S.lvl%5===0||S.lvl===MAXLVL))feitoNovo('nv',S.lvl)}catch(e){}return r}}
+{const _p=dgPremio;dgPremio=function(sn){
+  const it0=S.itens.length,dg0=Object.assign({},S.dg||{});const r=_p.apply(this,arguments);
+  try{
+    S.fe=S.fe&&typeof S.fe==='object'?S.fe:{dg:{}};S.fe.dg=S.fe.dg||{};
+    for(const id of S.itens.slice(it0)){
+      if(Object.values(UNICAS).includes(id)){feitoNovo('unica',id)}
+      else{const b=ITENS[id];if(b&&b.rar>=3)feitoNovo('raro',id)}
+    }
+    for(const k in S.dg)if(S.dg[k]!==dg0[k]){
+      if(dg0[k]){S.fe.dg[k]=1;continue}                                        // já tinha vencido antes: não anuncia
+      if(!S.fe.dg[k]){S.fe.dg[k]=1;feitoNovo('dg',k)}
+    }
+  }catch(e){}
+  return r}}
 
 // ===================== GUILDA =====================
 // Dados compartilhados (banco da página):  guildas/{chave-do-nome}  e  gmembros/{uid} (um documento por jogador).
