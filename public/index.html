@@ -495,7 +495,7 @@ h1{text-shadow:0 1px 0 rgba(255,255,255,.4);letter-spacing:.3px}
 </main>
 <div id="raca" class="ov" hidden>
  <div class="crt rcz" role="dialog" aria-label="Escolher raça">
-  <div class="sh-top"><div><b>🌍 Escolha sua raça</b><small>Passo 1 de 2 · define bônus de atributo e traços</small></div></div>
+  <div class="sh-top"><div><b>🌍 Escolha sua raça</b><small>Passo 1 de 2 · define bônus de atributo e traços</small></div><button class="x ccan" hidden aria-label="Cancelar">✕</button></div>
   <div class="cb">
    <div class="rgrid" id="rcards"></div>
    <button id="rok" style="font-size:16px">Continuar →</button>
@@ -504,7 +504,7 @@ h1{text-shadow:0 1px 0 rgba(255,255,255,.4);letter-spacing:.3px}
 </div>
 <div id="criar" class="ov" hidden>
  <div class="crt" role="dialog" aria-label="Criar personagem">
-  <div class="sh-top"><div><b>📜 Criar personagem</b><small>Passo 2 de 2 · regras do Livro do Jogador · compra de pontos</small></div></div>
+  <div class="sh-top"><div><b>📜 Criar personagem</b><small>Passo 2 de 2 · regras do Livro do Jogador · compra de pontos</small></div><button class="x ccan" hidden aria-label="Cancelar">✕</button></div>
   <div class="cb">
    <div id="craca" class="craca"></div>
    <input type="text" id="cnome" maxlength="16" placeholder="Nome do herói (único)"><div id="cnerro" class="warn" hidden style="font-size:12px"></div>
@@ -820,6 +820,8 @@ const nPocoes=()=>POCOES.reduce((t,p)=>t+((S&&S.inv&&S.inv[p.id])||0),0);
 const RAR={comum:{n:'Comum',cor:'#9aa0a6',ch:1},incomum:{n:'Incomum',cor:'#3fae5a',ch:.12}};
 // tesouro individual (aproximação das médias da tabela do Guia do Mestre, por faixa de ND)
 const ouroMedio=cr=>(cr<=4?5:cr<=10?77:cr<=16?500:3000)*OURO_K;
+// v123: cada monstro dropa de 0 a X de ouro (sorteio); X cresce com o nível do monstro (dentro de cada faixa também)
+const ouroMax=cr=>Math.max(2,Math.round(2+.6*cr+.02*Math.pow(cr,2.57)));
 
 // ----- Monstros (SRD 5.1) e hunts -----
 const MON={"kobold":{"id":"kobold","n":"Kobold","tipo":"goblin","cor":"#b5562b","esc":1.25,"drops":[["Escama de Kobold","🦎"],["Adaga Gasta","🗡️"]],"cr":0.125,"xp":25,"ca":12,"hp":5,"hd":"2d6","tc":"humanoid","ataques":null,"alt":[{"n":"Dagger","b":4,"d":[{"q":1,"f":4,"m":2,"t":"piercing"}]}],"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":-2,"DES":2,"CON":-1,"INT":-1,"SAB":-2,"CAR":-1}},"giant-rat":{"id":"giant-rat","n":"Rato Gigante","tipo":"rato","cor":"#6f5d4c","esc":1.25,"drops":[["Rabo de Rato","🐀"],["Dente de Rato","🦷"]],"cr":0.125,"xp":25,"ca":12,"hp":7,"hd":"2d6","tc":"beast","ataques":null,"alt":[{"n":"Bite","b":4,"d":[{"q":1,"f":4,"m":2,"t":"piercing"}]}],"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":-2,"DES":2,"CON":0,"INT":-4,"SAB":0,"CAR":-3}},"skeleton":{"id":"skeleton","n":"Esqueleto","tipo":"esqueleto","cor":"#e6e2d3","esc":1.25,"drops":[["Osso Antigo","🦴"],["Crânio Rachado","💀"]],"cr":0.25,"xp":50,"ca":13,"hp":13,"hd":"2d8","tc":"undead","ataques":null,"alt":[{"n":"Shortsword","b":4,"d":[{"q":1,"f":6,"m":2,"t":"piercing"}]}],"breath":null,"regen":0,"imun":["poison"],"res":[],"vul":["bludgeoning"],"sv":{"FOR":0,"DES":2,"CON":2,"INT":-2,"SAB":-1,"CAR":-3}},"ghoul":{"id":"ghoul","n":"Carniçal","tipo":"esqueleto","cor":"#8fa07c","esc":1.25,"drops":[["Garra de Carniçal","🦴"],["Dente Podre","🦷"]],"cr":1,"xp":200,"ca":12,"hp":22,"hd":"5d8","tc":"undead","ataques":null,"alt":[{"n":"Bite","b":2,"d":[{"q":2,"f":6,"m":2,"t":"piercing"}]},{"n":"Claws","b":4,"d":[{"q":2,"f":4,"m":2,"t":"slashing"}]}],"breath":null,"regen":0,"imun":["poison"],"res":[],"vul":[],"sv":{"FOR":1,"DES":2,"CON":0,"INT":-2,"SAB":0,"CAR":-2}},"dire-wolf":{"id":"dire-wolf","n":"Lobo Atroz","tipo":"lobo2","cor":"#5d5a63","esc":1.25,"drops":[["Pele de Lobo Atroz","🐺"],["Presa de Lobo Atroz","🦷"]],"cr":1,"xp":200,"ca":14,"hp":37,"hd":"5d10","tc":"beast","ataques":null,"alt":[{"n":"Bite","b":5,"d":[{"q":2,"f":6,"m":3,"t":"piercing"}]}],"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":3,"DES":2,"CON":2,"INT":-4,"SAB":1,"CAR":-2}},"giant-boar":{"id":"giant-boar","n":"Javali Gigante","tipo":"javali","cor":"#7a4a2a","esc":1.25,"drops":[["Couro de Javali","🟤"],["Presa de Javali","🦷"]],"cr":2,"xp":450,"ca":12,"hp":42,"hd":"5d10","tc":"beast","ataques":null,"alt":[{"n":"Tusk","b":5,"d":[{"q":2,"f":6,"m":3,"t":"slashing"}]}],"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":3,"DES":0,"CON":3,"INT":-4,"SAB":-2,"CAR":-3}},"green-hag":{"id":"green-hag","n":"Bruxa Verde","tipo":"bruxa","cor":"#5a8a50","esc":1.25,"drops":[["Cabelo de Bruxa","🧙"],["Olho de Bruxa","👁"]],"cr":3,"xp":700,"ca":17,"hp":82,"hd":"11d8","tc":"fey","ataques":null,"alt":[{"n":"Claws","b":6,"d":[{"q":2,"f":8,"m":4,"t":"slashing"}]}],"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":4,"DES":1,"CON":3,"INT":1,"SAB":2,"CAR":2}},"mummy":{"id":"mummy","n":"Múmia","tipo":"esqueleto","cor":"#cbb98a","esc":1.25,"drops":[["Atadura Antiga","🩹"],["Escaravelho Dourado","🪲"]],"cr":3,"xp":700,"ca":11,"hp":58,"hd":"9d8","tc":"undead","ataques":[{"n":"Rotting Fist","b":5,"d":[{"q":2,"f":6,"m":3,"t":"bludgeoning"},{"q":3,"f":6,"m":0,"t":"necrotic"}]}],"alt":null,"breath":null,"regen":0,"imun":["necrotic","poison"],"res":[],"vul":["fire"],"sv":{"FOR":3,"DES":-1,"CON":2,"INT":-2,"SAB":2,"CAR":1}},"manticore":{"id":"manticore","n":"Mantícora","tipo":"manticora","cor":"#b8743a","esc":1.25,"drops":[["Pelo de Mantícora","🦁"],["Espinho de Mantícora","📌"]],"cr":3,"xp":700,"ca":14,"hp":68,"hd":"8d10","tc":"monstrosity","ataques":[{"n":"Bite","b":5,"d":[{"q":1,"f":8,"m":3,"t":"piercing"}]},{"n":"Claw","b":5,"d":[{"q":1,"f":6,"m":3,"t":"slashing"}]},{"n":"Claw","b":5,"d":[{"q":1,"f":6,"m":3,"t":"slashing"}]}],"alt":null,"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":3,"DES":3,"CON":3,"INT":-2,"SAB":1,"CAR":-1}},"minotaur":{"id":"minotaur","n":"Minotauro","tipo":"minotauro","cor":"#7a4a32","esc":1.25,"drops":[["Chifre de Minotauro","🐂"],["Machado Rúnico","🪓"]],"cr":3,"xp":700,"ca":14,"hp":76,"hd":"9d10","tc":"monstrosity","ataques":null,"alt":[{"n":"Greataxe","b":6,"d":[{"q":2,"f":12,"m":4,"t":"slashing"}]},{"n":"Gore","b":6,"d":[{"q":2,"f":8,"m":4,"t":"piercing"}]}],"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":4,"DES":0,"CON":3,"INT":-2,"SAB":3,"CAR":-1}},"ettin":{"id":"ettin","n":"Ettin","tipo":"ettin","cor":"#c4966a","esc":1.25,"drops":[["Corrente Rústica","⛓️"],["Couro de Ettin","🟤"]],"cr":4,"xp":1100,"ca":12,"hp":85,"hd":"10d10","tc":"giant","ataques":[{"n":"Battleaxe","b":7,"d":[{"q":2,"f":8,"m":5,"t":"slashing"}]},{"n":"Morningstar","b":7,"d":[{"q":2,"f":8,"m":5,"t":"piercing"}]}],"alt":null,"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":5,"DES":-1,"CON":3,"INT":-2,"SAB":0,"CAR":-1}},"chuul":{"id":"chuul","n":"Chuul","tipo":"chuul","cor":"#3f6f7f","esc":1.25,"drops":[["Casca de Chuul","🦞"],["Pinça de Chuul","🦀"]],"cr":4,"xp":1100,"ca":16,"hp":93,"hd":"11d10","tc":"aberration","ataques":[{"n":"Pincer","b":6,"d":[{"q":2,"f":6,"m":4,"t":"bludgeoning"}]},{"n":"Pincer","b":6,"d":[{"q":2,"f":6,"m":4,"t":"bludgeoning"}]}],"alt":null,"breath":null,"regen":0,"imun":["poison"],"res":[],"vul":[],"sv":{"FOR":4,"DES":0,"CON":3,"INT":-3,"SAB":0,"CAR":-3}},"troll":{"id":"troll","n":"Troll","tipo":"orc","cor":"#5f8a4a","esc":1.25,"drops":[["Pele de Troll","🟢"],["Sangue de Troll","🩸"]],"cr":5,"xp":1800,"ca":15,"hp":84,"hd":"8d10","tc":"giant","ataques":[{"n":"Bite","b":7,"d":[{"q":1,"f":6,"m":4,"t":"piercing"}]},{"n":"Claw","b":7,"d":[{"q":2,"f":6,"m":4,"t":"slashing"}]},{"n":"Claw","b":7,"d":[{"q":2,"f":6,"m":4,"t":"slashing"}]}],"alt":null,"breath":null,"regen":10,"imun":[],"res":[],"vul":[],"sv":{"FOR":4,"DES":1,"CON":5,"INT":-2,"SAB":-1,"CAR":-2}},"mammoth":{"id":"mammoth","n":"Mamute","tipo":"mamute","cor":"#8a6a4a","esc":1.25,"drops":[["Lã de Mamute","🧶"],["Presa de Mamute","🦣"]],"cr":6,"xp":2300,"ca":13,"hp":126,"hd":"11d12","tc":"beast","ataques":null,"alt":[{"n":"Gore","b":10,"d":[{"q":4,"f":8,"m":7,"t":"piercing"}]}],"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":7,"DES":-1,"CON":5,"INT":-4,"SAB":0,"CAR":-2}},"stone-giant":{"id":"stone-giant","n":"Gigante da Pedra","tipo":"orc","cor":"#9a9288","esc":1.25,"drops":[["Pedra Talhada","🪨"],["Clava de Pedra","🪵"]],"cr":7,"xp":2900,"ca":17,"hp":126,"hd":"11d12","tc":"giant","ataques":[{"n":"Greatclub","b":9,"d":[{"q":3,"f":8,"m":6,"t":"bludgeoning"}]},{"n":"Greatclub","b":9,"d":[{"q":3,"f":8,"m":6,"t":"bludgeoning"}]}],"alt":null,"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":6,"DES":5,"CON":8,"INT":0,"SAB":4,"CAR":-1}},"young-bronze-dragon":{"id":"young-bronze-dragon","n":"Dragão de Bronze Jovem","tipo":"dragao","cor":"#b0793a","esc":1.25,"drops":[["Escama de Bronze","🐉"],["Presa de Dragão","🦷"]],"cr":8,"xp":3900,"ca":18,"hp":142,"hd":"15d10","tc":"dragon","ataques":[{"n":"Bite","b":8,"d":[{"q":2,"f":10,"m":5,"t":"piercing"}]},{"n":"Claw","b":8,"d":[{"q":2,"f":6,"m":5,"t":"slashing"}]},{"n":"Claw","b":8,"d":[{"q":2,"f":6,"m":5,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro Elétrico","d":{"q":10,"f":10,"m":0,"t":"lightning"},"dc":15,"save":"DES"},"regen":0,"imun":["lightning"],"res":[],"vul":[],"sv":{"FOR":5,"DES":3,"CON":7,"INT":2,"SAB":4,"CAR":6}},"fire-giant":{"id":"fire-giant","n":"Gigante do Fogo","tipo":"orc","cor":"#c4552b","esc":1.25,"drops":[["Carvão Ardente","🔥"],["Martelo Derretido","🔨"]],"cr":9,"xp":5000,"ca":18,"hp":162,"hd":"13d12","tc":"giant","ataques":[{"n":"Greatsword","b":11,"d":[{"q":6,"f":6,"m":7,"t":"slashing"}]},{"n":"Greatsword","b":11,"d":[{"q":6,"f":6,"m":7,"t":"slashing"}]}],"alt":null,"breath":null,"regen":0,"imun":["fire"],"res":[],"vul":[],"sv":{"FOR":7,"DES":3,"CON":10,"INT":0,"SAB":2,"CAR":5}},"young-red-dragon":{"id":"young-red-dragon","n":"Dragão Vermelho Jovem","tipo":"dragao","cor":"#c0392b","esc":1.25,"drops":[["Escama Rubra","🔴"],["Coração de Dragão","❤️"]],"cr":10,"xp":5900,"ca":18,"hp":178,"hd":"17d10","tc":"dragon","ataques":[{"n":"Bite","b":10,"d":[{"q":2,"f":10,"m":6,"t":"piercing"},{"q":1,"f":6,"m":0,"t":"fire"}]},{"n":"Claw","b":10,"d":[{"q":2,"f":6,"m":6,"t":"slashing"}]},{"n":"Claw","b":10,"d":[{"q":2,"f":6,"m":6,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro de Fogo","d":{"q":16,"f":6,"m":0,"t":"fire"},"dc":17,"save":"DES"},"regen":0,"imun":["fire"],"res":[],"vul":[],"sv":{"FOR":6,"DES":4,"CON":9,"INT":2,"SAB":4,"CAR":8}},"horned-devil":{"id":"horned-devil","n":"Diabo Chifrudo","tipo":"orc","cor":"#7a2a3a","esc":1.25,"drops":[["Chifre Infernal","😈"],["Brasa do Inferno","🔥"]],"cr":11,"xp":7200,"ca":18,"hp":178,"hd":"17d10","tc":"fiend","ataques":[{"n":"Fork","b":10,"d":[{"q":2,"f":8,"m":6,"t":"piercing"}]},{"n":"Tail","b":10,"d":[{"q":1,"f":8,"m":6,"t":"piercing"}]}],"alt":null,"breath":null,"regen":0,"imun":["fire","poison"],"res":["cold"],"vul":[],"sv":{"FOR":10,"DES":7,"CON":5,"INT":1,"SAB":7,"CAR":7}},"erinyes":{"id":"erinyes","n":"Erínia","tipo":"dragao","cor":"#8a3a3a","esc":1.25,"drops":[["Pena Negra","🪶"],["Corda Infernal","⛓️"]],"cr":12,"xp":8400,"ca":18,"hp":153,"hd":"18d8","tc":"fiend","ataques":[{"n":"Longsword","b":8,"d":[{"q":1,"f":8,"m":4,"t":"slashing"},{"q":3,"f":8,"m":0,"t":"poison"}]},{"n":"Longsword","b":8,"d":[{"q":1,"f":8,"m":4,"t":"slashing"},{"q":3,"f":8,"m":0,"t":"poison"}]},{"n":"Longsword","b":8,"d":[{"q":1,"f":8,"m":4,"t":"slashing"},{"q":3,"f":8,"m":0,"t":"poison"}]}],"alt":null,"breath":null,"regen":0,"imun":["fire","poison"],"res":["cold"],"vul":[],"sv":{"FOR":4,"DES":7,"CON":8,"INT":2,"SAB":6,"CAR":8}},"adult-white-dragon":{"id":"adult-white-dragon","n":"Dragão Branco Adulto","tipo":"dragao","cor":"#d6ecf5","esc":1.4,"drops":[["Escama Gélida","❄️"],["Presa de Gelo","🦷"]],"cr":13,"xp":10000,"ca":18,"hp":200,"hd":"16d12","tc":"dragon","ataques":[{"n":"Bite","b":11,"d":[{"q":2,"f":10,"m":6,"t":"piercing"},{"q":1,"f":8,"m":0,"t":"cold"}]},{"n":"Claw","b":11,"d":[{"q":2,"f":6,"m":6,"t":"slashing"}]},{"n":"Claw","b":11,"d":[{"q":2,"f":6,"m":6,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro Gélido","d":{"q":12,"f":8,"m":0,"t":"cold"},"dc":19,"save":"CON"},"regen":0,"imun":["cold"],"res":[],"vul":[],"sv":{"FOR":6,"DES":5,"CON":11,"INT":-1,"SAB":6,"CAR":6}},"ice-devil":{"id":"ice-devil","n":"Diabo de Gelo","tipo":"orc","cor":"#7fb4d8","esc":1.3,"drops":[["Gelo Infernal","🧊"],["Chifre Congelado","😈"]],"cr":14,"xp":11500,"ca":18,"hp":180,"hd":"19d10","tc":"fiend","ataques":[{"n":"Bite","b":10,"d":[{"q":2,"f":6,"m":5,"t":"piercing"},{"q":3,"f":6,"m":0,"t":"cold"}]},{"n":"Claws","b":10,"d":[{"q":2,"f":4,"m":5,"t":"slashing"},{"q":3,"f":6,"m":0,"t":"cold"}]},{"n":"Tail","b":10,"d":[{"q":2,"f":6,"m":5,"t":"bludgeoning"},{"q":3,"f":6,"m":0,"t":"cold"}]}],"alt":null,"breath":null,"regen":0,"imun":["fire","poison"],"res":[],"vul":[],"sv":{"FOR":5,"DES":7,"CON":9,"INT":4,"SAB":7,"CAR":9}},"adult-green-dragon":{"id":"adult-green-dragon","n":"Dragão Verde Adulto","tipo":"dragao","cor":"#3f9a4a","esc":1.4,"drops":[["Escama Esmeralda","🟢"],["Glândula de Veneno","☠️"]],"cr":15,"xp":13000,"ca":19,"hp":207,"hd":"18d12","tc":"dragon","ataques":[{"n":"Bite","b":11,"d":[{"q":2,"f":10,"m":6,"t":"piercing"},{"q":2,"f":6,"m":0,"t":"poison"}]},{"n":"Claw","b":11,"d":[{"q":2,"f":6,"m":6,"t":"slashing"}]},{"n":"Claw","b":11,"d":[{"q":2,"f":6,"m":6,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro Venenoso","d":{"q":16,"f":6,"m":0,"t":"poison"},"dc":18,"save":"CON"},"regen":0,"imun":["poison"],"res":[],"vul":[],"sv":{"FOR":6,"DES":6,"CON":10,"INT":4,"SAB":7,"CAR":8}},"purple-worm":{"id":"purple-worm","n":"Verme Púrpuro","tipo":"dragao","cor":"#7a4aa0","esc":1.45,"drops":[["Muco Púrpura","🟣"],["Ferrão do Verme","📌"]],"cr":15,"xp":13000,"ca":18,"hp":247,"hd":"15d20","tc":"monstrosity","ataques":[{"n":"Bite","b":9,"d":[{"q":3,"f":8,"m":9,"t":"piercing"}]},{"n":"Tail Stinger","b":9,"d":[{"q":3,"f":6,"m":9,"t":"piercing"}]}],"alt":null,"breath":null,"regen":0,"imun":[],"res":[],"vul":[],"sv":{"FOR":9,"DES":-2,"CON":11,"INT":-5,"SAB":4,"CAR":-3}},"mummy-lord":{"id":"mummy-lord","n":"Senhor Múmia","tipo":"esqueleto","cor":"#d8c07a","esc":1.35,"drops":[["Selo Real","📿"],["Coração Mumificado","🏺"]],"cr":15,"xp":13000,"ca":17,"hp":200,"hd":"13d8","tc":"undead","ataques":[{"n":"Rotting Fist","b":9,"d":[{"q":3,"f":6,"m":4,"t":"bludgeoning"},{"q":6,"f":6,"m":0,"t":"necrotic"}]}],"alt":null,"breath":null,"regen":0,"imun":["necrotic","poison"],"res":[],"vul":["fire"],"sv":{"FOR":4,"DES":0,"CON":8,"INT":5,"SAB":9,"CAR":8}},"androsphinx":{"id":"androsphinx","n":"Androesfinge","tipo":"manticora","cor":"#d9b56a","esc":1.4,"drops":[["Pelo Dourado","🦁"],["Enigma Gravado","📜"]],"cr":17,"xp":18000,"ca":17,"hp":199,"hd":"19d10","tc":"monstrosity","ataques":[{"n":"Claw","b":12,"d":[{"q":2,"f":10,"m":6,"t":"slashing"}]},{"n":"Claw","b":12,"d":[{"q":2,"f":10,"m":6,"t":"slashing"}]}],"alt":null,"breath":null,"regen":0,"imun":["psychic"],"res":[],"vul":[],"sv":{"FOR":6,"DES":6,"CON":11,"INT":9,"SAB":10,"CAR":6}},"planetar":{"id":"planetar","n":"Planetar","tipo":"orc","cor":"#f2efe0","esc":1.35,"drops":[["Pluma Celestial","🪶"],["Espada Radiante","⚔️"]],"cr":16,"xp":15000,"ca":19,"hp":200,"hd":"16d10","tc":"celestial","ataques":[{"n":"Greatsword","b":12,"d":[{"q":4,"f":6,"m":7,"t":"slashing"},{"q":5,"f":8,"m":0,"t":"radiant"}]},{"n":"Greatsword","b":12,"d":[{"q":4,"f":6,"m":7,"t":"slashing"},{"q":5,"f":8,"m":0,"t":"radiant"}]}],"alt":null,"breath":null,"regen":0,"imun":[],"res":["radiant"],"vul":[],"sv":{"FOR":7,"DES":5,"CON":12,"INT":4,"SAB":11,"CAR":12}},"adult-silver-dragon":{"id":"adult-silver-dragon","n":"Dragão de Prata Adulto","tipo":"dragao","cor":"#c9d3dc","esc":1.4,"drops":[["Escama de Prata","⚪"],["Presa Prateada","🦷"]],"cr":16,"xp":15000,"ca":19,"hp":243,"hd":"18d12","tc":"dragon","ataques":[{"n":"Bite","b":13,"d":[{"q":2,"f":10,"m":8,"t":"piercing"}]},{"n":"Claw","b":13,"d":[{"q":2,"f":6,"m":8,"t":"slashing"}]},{"n":"Claw","b":13,"d":[{"q":2,"f":6,"m":8,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro Gélido","d":{"q":13,"f":8,"m":0,"t":"cold"},"dc":20,"save":"CON"},"regen":0,"imun":["cold"],"res":[],"vul":[],"sv":{"FOR":8,"DES":5,"CON":12,"INT":3,"SAB":6,"CAR":10}},"dragon-turtle":{"id":"dragon-turtle","n":"Tartaruga-Dragão","tipo":"dragao","cor":"#2f7f7a","esc":1.5,"drops":[["Casco Marinho","🐢"],["Pérola Abissal","🦪"]],"cr":17,"xp":18000,"ca":20,"hp":341,"hd":"22d20","tc":"dragon","ataques":[{"n":"Bite","b":13,"d":[{"q":3,"f":12,"m":7,"t":"piercing"}]},{"n":"Claw","b":13,"d":[{"q":2,"f":8,"m":7,"t":"slashing"}]},{"n":"Claw","b":13,"d":[{"q":2,"f":8,"m":7,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro de Vapor","d":{"q":15,"f":6,"m":0,"t":"fire"},"dc":18,"save":"CON"},"regen":0,"imun":[],"res":["fire"],"vul":[],"sv":{"FOR":7,"DES":6,"CON":11,"INT":0,"SAB":7,"CAR":1}},"adult-blue-dragon":{"id":"adult-blue-dragon","n":"Dragão Azul Adulto","tipo":"dragao","cor":"#3a6fd0","esc":1.4,"drops":[["Escama Azul","🔵"],["Glândula Elétrica","⚡"]],"cr":16,"xp":15000,"ca":19,"hp":225,"hd":"18d12","tc":"dragon","ataques":[{"n":"Bite","b":12,"d":[{"q":2,"f":10,"m":7,"t":"piercing"},{"q":1,"f":10,"m":0,"t":"lightning"}]},{"n":"Claw","b":12,"d":[{"q":2,"f":6,"m":7,"t":"slashing"}]},{"n":"Claw","b":12,"d":[{"q":2,"f":6,"m":7,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro Elétrico","d":{"q":12,"f":10,"m":0,"t":"lightning"},"dc":19,"save":"DES"},"regen":0,"imun":["lightning"],"res":[],"vul":[],"sv":{"FOR":7,"DES":5,"CON":11,"INT":3,"SAB":7,"CAR":9}},"balor":{"id":"balor","n":"Balor","tipo":"orc","cor":"#a8281c","esc":1.5,"drops":[["Chifre de Balor","😈"],["Chicote Flamejante","🔥"]],"cr":19,"xp":22000,"ca":19,"hp":262,"hd":"21d12","tc":"fiend","ataques":[{"n":"Longsword","b":14,"d":[{"q":3,"f":8,"m":8,"t":"slashing"},{"q":3,"f":8,"m":0,"t":"lightning"}]},{"n":"Whip","b":14,"d":[{"q":2,"f":6,"m":8,"t":"slashing"},{"q":3,"f":6,"m":0,"t":"fire"}]}],"alt":null,"breath":null,"regen":0,"imun":["fire","poison"],"res":["cold","lightning"],"vul":[],"sv":{"FOR":14,"DES":2,"CON":12,"INT":5,"SAB":9,"CAR":12}},"adult-red-dragon":{"id":"adult-red-dragon","n":"Dragão Vermelho Adulto","tipo":"dragao","cor":"#c0261c","esc":1.45,"drops":[["Escama Carmesim","🔴"],["Cinza Incandescente","🌋"]],"cr":17,"xp":18000,"ca":19,"hp":256,"hd":"19d12","tc":"dragon","ataques":[{"n":"Bite","b":14,"d":[{"q":2,"f":10,"m":8,"t":"piercing"},{"q":2,"f":6,"m":0,"t":"fire"}]},{"n":"Claw","b":14,"d":[{"q":2,"f":6,"m":8,"t":"slashing"}]},{"n":"Claw","b":14,"d":[{"q":2,"f":6,"m":8,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro de Fogo","d":{"q":18,"f":6,"m":0,"t":"fire"},"dc":21,"save":"DES"},"regen":0,"imun":["fire"],"res":[],"vul":[],"sv":{"FOR":8,"DES":6,"CON":13,"INT":3,"SAB":7,"CAR":11}},"pit-fiend":{"id":"pit-fiend","n":"Diabo do Fosso","tipo":"orc","cor":"#8a1a1a","esc":1.5,"drops":[["Asa Infernal","🦇"],["Selo do Contrato","📜"]],"cr":20,"xp":25000,"ca":19,"hp":300,"hd":"24d10","tc":"fiend","ataques":[{"n":"Bite","b":14,"d":[{"q":4,"f":6,"m":8,"t":"piercing"}]},{"n":"Claw","b":14,"d":[{"q":2,"f":8,"m":8,"t":"slashing"}]},{"n":"Mace","b":14,"d":[{"q":2,"f":6,"m":8,"t":"bludgeoning"}]},{"n":"Tail","b":14,"d":[{"q":3,"f":10,"m":8,"t":"bludgeoning"}]}],"alt":null,"breath":null,"regen":0,"imun":["fire","poison"],"res":["cold"],"vul":[],"sv":{"FOR":8,"DES":8,"CON":13,"INT":6,"SAB":10,"CAR":7}},"lich":{"id":"lich","n":"Lich","tipo":"esqueleto","cor":"#8f7ad8","esc":1.35,"drops":[["Filactério Rachado","💀"],["Grimório Maldito","📕"]],"cr":21,"xp":33000,"ca":17,"hp":290,"hd":"18d8","tc":"undead","ataques":[{"n":"Paralyzing Touch","b":12,"d":[{"q":3,"f":6,"m":0,"t":"cold"}]},{"n":"Death Ray","b":12,"d":[{"q":8,"f":8,"m":0,"t":"necrotic"}]}],"alt":null,"breath":null,"regen":0,"imun":["poison"],"res":["cold","lightning","necrotic"],"vul":[],"sv":{"FOR":0,"DES":3,"CON":10,"INT":12,"SAB":9,"CAR":3}},"ancient-brass-dragon":{"id":"ancient-brass-dragon","n":"Dragão de Latão Ancião","tipo":"dragao","cor":"#c89a3a","esc":1.6,"drops":[["Escama de Latão","🟡"],["Areia Ardente","⏳"]],"cr":20,"xp":25000,"ca":20,"hp":297,"hd":"17d20","tc":"dragon","ataques":[{"n":"Bite","b":14,"d":[{"q":2,"f":10,"m":8,"t":"piercing"}]},{"n":"Claw","b":14,"d":[{"q":2,"f":6,"m":8,"t":"slashing"}]},{"n":"Claw","b":14,"d":[{"q":2,"f":6,"m":8,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro de Fogo","d":{"q":16,"f":6,"m":0,"t":"fire"},"dc":21,"save":"DES"},"regen":0,"imun":["fire"],"res":[],"vul":[],"sv":{"FOR":8,"DES":6,"CON":13,"INT":3,"SAB":8,"CAR":10}},"ancient-copper-dragon":{"id":"ancient-copper-dragon","n":"Dragão de Cobre Ancião","tipo":"dragao","cor":"#b8643a","esc":1.6,"drops":[["Escama de Cobre","🟠"],["Pedra Corroída","🪨"]],"cr":21,"xp":33000,"ca":21,"hp":350,"hd":"20d20","tc":"dragon","ataques":[{"n":"Bite","b":15,"d":[{"q":2,"f":10,"m":8,"t":"piercing"}]},{"n":"Claw","b":15,"d":[{"q":2,"f":6,"m":8,"t":"slashing"}]},{"n":"Claw","b":15,"d":[{"q":2,"f":6,"m":8,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro Ácido","d":{"q":14,"f":8,"m":0,"t":"acid"},"dc":22,"save":"DES"},"regen":0,"imun":["acid"],"res":[],"vul":[],"sv":{"FOR":8,"DES":8,"CON":14,"INT":5,"SAB":10,"CAR":11}},"solar":{"id":"solar","n":"Solar","tipo":"orc","cor":"#fff1b0","esc":1.5,"drops":[["Pena Solar","☀️"],["Arco Dourado","🏹"]],"cr":21,"xp":33000,"ca":21,"hp":243,"hd":"18d10","tc":"celestial","ataques":[{"n":"Greatsword","b":15,"d":[{"q":4,"f":6,"m":8,"t":"slashing"},{"q":6,"f":8,"m":0,"t":"radiant"}]},{"n":"Greatsword","b":15,"d":[{"q":4,"f":6,"m":8,"t":"slashing"},{"q":6,"f":8,"m":0,"t":"radiant"}]}],"alt":null,"breath":null,"regen":0,"imun":["necrotic","poison"],"res":["radiant"],"vul":[],"sv":{"FOR":8,"DES":6,"CON":8,"INT":14,"SAB":14,"CAR":17}},"ancient-silver-dragon":{"id":"ancient-silver-dragon","n":"Dragão de Prata Ancião","tipo":"dragao","cor":"#dfe6ee","esc":1.6,"drops":[["Escama Argêntea","⚪"],["Gema de Gelo Eterno","💠"]],"cr":23,"xp":50000,"ca":22,"hp":487,"hd":"25d20","tc":"dragon","ataques":[{"n":"Bite","b":17,"d":[{"q":2,"f":10,"m":10,"t":"piercing"}]},{"n":"Claw","b":17,"d":[{"q":2,"f":6,"m":10,"t":"slashing"}]},{"n":"Claw","b":17,"d":[{"q":2,"f":6,"m":10,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro Gélido","d":{"q":15,"f":8,"m":0,"t":"cold"},"dc":24,"save":"CON"},"regen":0,"imun":["cold"],"res":[],"vul":[],"sv":{"FOR":10,"DES":7,"CON":16,"INT":4,"SAB":9,"CAR":13}},"ancient-gold-dragon":{"id":"ancient-gold-dragon","n":"Dragão de Ouro Ancião","tipo":"dragao","cor":"#e3b82a","esc":1.65,"drops":[["Escama Áurea","🟡"],["Coração Dourado","💛"]],"cr":24,"xp":62000,"ca":22,"hp":546,"hd":"28d20","tc":"dragon","ataques":[{"n":"Bite","b":17,"d":[{"q":2,"f":10,"m":10,"t":"piercing"}]},{"n":"Claw","b":17,"d":[{"q":2,"f":6,"m":10,"t":"slashing"}]},{"n":"Claw","b":17,"d":[{"q":2,"f":6,"m":10,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro de Fogo","d":{"q":13,"f":10,"m":0,"t":"fire"},"dc":24,"save":"DES"},"regen":0,"imun":["fire"],"res":[],"vul":[],"sv":{"FOR":10,"DES":9,"CON":16,"INT":4,"SAB":10,"CAR":16}},"ancient-red-dragon":{"id":"ancient-red-dragon","n":"Dragão Vermelho Ancião","tipo":"dragao","cor":"#9c1010","esc":1.7,"drops":[["Escama Ancestral","🔴"],["Coroa de Brasa","👑"]],"cr":24,"xp":62000,"ca":22,"hp":546,"hd":"28d20","tc":"dragon","ataques":[{"n":"Bite","b":17,"d":[{"q":2,"f":10,"m":10,"t":"piercing"},{"q":4,"f":6,"m":0,"t":"fire"}]},{"n":"Claw","b":17,"d":[{"q":2,"f":6,"m":10,"t":"slashing"}]},{"n":"Claw","b":17,"d":[{"q":2,"f":6,"m":10,"t":"slashing"}]}],"alt":null,"breath":{"n":"Sopro de Fogo","d":{"q":26,"f":6,"m":0,"t":"fire"},"dc":24,"save":"DES"},"regen":0,"imun":["fire"],"res":[],"vul":[],"sv":{"FOR":10,"DES":7,"CON":16,"INT":4,"SAB":9,"CAR":13}}};
@@ -1094,9 +1096,9 @@ function ganhar(m){
   if(S.lvl>=H_().max){{const xp=Math.round(rnd(2,4));S.xp+=xp;{const st=stGaranta();if(st){st.k++;if(m.chefe)st.ch++}}anGanho(m,xp,0);try{passeAb(!!m.chefe)}catch(e){}msProg('kill',1);if(m.chefe)msProg('boss',1);try{estKill(m)}catch(e){}
     log('💀 '+m.n+' derrotado. Você já superou esta hunt: só +'+xp+' XP, sem loot (a missão conta).');
     while(S.lvl<MAXLVL&&S.xp>=XPT[S.lvl])subirNivel();return}}
-  const H=H_();const K=m.chefe?3:1;let xp=Math.max(1,Math.round(m.xp*K*(H.fx||1)*xpMult(S.lvl))),ouro=Math.max(1,Math.round(ouroMedio(m.cr)*K*rnd(.5,1.5)*(H.fg||1)));const mb=mundoBonus();xp=Math.max(1,Math.round(xp*(1+mb.xp)));ouro=Math.max(1,Math.round(ouro*(1+mb.ouro)));let roubo=0;if(vgAtiva()){roubo=Math.max(1,Math.round(xp*.1));xp-=roubo}
+  const H=H_();const K=m.chefe?3:1;let xp=Math.max(1,Math.round(m.xp*K*(H.fx||1)*xpMult(S.lvl))),ouro=Math.floor(rnd(m.chefe?1:0,ouroMax(m.cr)*K+1));const mb=mundoBonus();xp=Math.max(1,Math.round(xp*(1+mb.xp)));ouro=Math.round(ouro*(1+mb.ouro));let roubo=0;if(vgAtiva()){roubo=Math.max(1,Math.round(xp*.1));xp-=roubo}
   S.xp+=xp;S.gold+=ouro;anGanho(m,xp,ouro);passeKill(!!m.chefe);stKill(m,xp,ouro);
-  log('💀 '+m.n+' derrotado! +'+xp+' XP'+(roubo?' (+'+roubo+' para a Vingadora)':'')+', +'+ouro+' ouro.');
+  log('💀 '+m.n+' derrotado! +'+xp+' XP'+(roubo?' (+'+roubo+' para a Vingadora)':'')+(ouro>0?', +'+ouro+' ouro.':'.'));
   {const pk=m.chefe?2:(Math.random()<POT_DROP*(1+mb.drop)?1:0);if(pk){const p=pocaoDrop();if(p){S.inv[p.id]=(S.inv[p.id]||0)+pk;log('🧪 Drop: <b style="color:'+p.cor+'">'+pk+'× '+p.n+'</b>')}}}
   for(let rr=0;rr<K;rr++)for(const id of DROPS[m.id]||[])if(Math.random()<RAR[MATS[id].r].ch*(1+mb.drop)){
     S.bag[id]=(S.bag[id]||0)+1;anLoot(id);
@@ -4387,6 +4389,7 @@ setInterval(()=>{if(S)rankPublicar(false)},15000);
 const NUVEM=(typeof window!=='undefined'&&window.ELDORIA_CFG&&window.ELDORIA_CFG.url&&window.ELDORIA_CFG.key)?window.ELDORIA_CFG:null;
 const NV={ses:null,on:false,existe:false,pid:null,uid:null,pend:null,sig:'',salvando:false,sujo:false,ult:0,tm:0,renP:null,modo:'entrar',msg:''};
 const NV_SK='eldoria-sessao',NV_CHAVE0=CHAVE;
+if(!NUVEM){try{if(localStorage.getItem('eldoria-idle-slot')==='2')CHAVE=NV_CHAVE0+':2'}catch(e){}}   // v123: modo local, 2º personagem guardado em outra chave
 const nvLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
 const NV_ERR={
   invalid_credentials:'E-mail ou senha incorretos.',
@@ -4401,7 +4404,7 @@ const NV_ERR={
   same_password:'Escolha uma senha diferente da anterior.',
   nome_em_uso:'Esse nome já está em uso por outro jogador.',
   nome_invalido:'Use de 3 a 16 caracteres, com pelo menos 3 letras ou números.',
-  personagem_ja_existe:'Esta conta já tem um personagem.',
+  personagem_ja_existe:'Esta conta já tem 2 personagens (o máximo).',personagem_inexistente:'Personagem não encontrado nesta conta.',
   classe_invalida:'Classe inválida.',raca_invalida:'Raça inválida.',
   estado_inicial_invalido:'Personagem inicial inválido. Recarregue a página.',
   rede:'Sem conexão com o servidor. Verifique a internet e tente de novo.',
@@ -4530,7 +4533,7 @@ async function nvPosLogin(){
   const uid=NV.ses&&NV.ses.user&&NV.ses.user.id;if(!uid)throw{code:'sem_sessao'};
   // sessão que expirou no meio do jogo: continua o mesmo personagem, sem recarregar
   if(S&&NV.existe&&NV.uid===uid){nvAuthFechar();NV.on=true;nvBar();nvSalvar();return}
-  const r=await nvReq('/rest/v1/personagens?select=id,estado&limit=1');
+  const r=await nvReq('/rest/v1/personagens?select=id,estado&ativo=eq.true&limit=1');
   NV.uid=uid;NV.on=true;CHAVE=NV_CHAVE0+':'+uid;
   S=null;mons=[];
   if(r&&r[0]&&r[0].estado){
@@ -4542,12 +4545,14 @@ async function nvPosLogin(){
     NV.existe=false;NV.pid=null;nvLs(CHAVE,null);nvAuthFechar();criarAbrir();
   }
   nvBar();nvRankCarregar();
+  try{lvlMostrado=0;presKey=''}catch(e){}
+  if(typeof slCarregar==='function')slCarregar();
 }
 async function nvSair(){
   clearTimeout(NV.tm);NV.tm=0;
   try{await nvSalvarAgora()}catch(e){}
   try{await nvReq('/auth/v1/logout',{metodo:'POST'})}catch(e){}
-  nvSesLimpar();NV.on=false;NV.existe=false;NV.pid=null;NV.uid=null;NV.sig='';
+  nvSesLimpar();NV.on=false;NV.existe=false;NV.pid=null;NV.uid=null;NV.sig='';if(typeof SL!=='undefined')SL.ls=[];
   S=null;mons=[];CHAVE=NV_CHAVE0;
   nvAuthAbrir('entrar','Você saiu da conta.',true);
 }
@@ -4559,12 +4564,12 @@ function nvStatus(k){const e=$a('nvst');if(!e)return;e.textContent=({salvando:'�
 // ----- salvamento -----
 const NV_INTERVALO=20000;
 function nvAgendar(){
-  if(!NUVEM||!NV.on||!NV.existe||!S||NV.tm)return;
+  if(!NUVEM||!NV.on||!NV.existe||!S||NV.tm||NV.trocando)return;
   const espera=Math.max(1500,NV_INTERVALO-(Date.now()-NV.ult));
   NV.tm=setTimeout(()=>{NV.tm=0;nvSalvar()},espera);
 }
 async function nvSalvar(){
-  if(!NV.on||!NV.existe||!S)return;
+  if(!NV.on||!NV.existe||!S||NV.trocando)return;
   if(NV.salvando){NV.sujo=true;return}
   const corpo=JSON.stringify(S);if(corpo===NV.sig)return;
   NV.salvando=true;NV.sujo=false;nvStatus('salvando');
@@ -4574,7 +4579,7 @@ async function nvSalvar(){
     if(typeof rs==='string'&&rs.indexOf('recusado')===0){ // v90: o servidor conferiu o progresso e não aceitou
       nvStatus('recusado');
       if(!NV.avisou){NV.avisou=1;try{log('⚠️ O servidor não aceitou o último salvamento: o progresso não bate com o tempo jogado. Se você jogou normalmente, recarregue a página e avise o suporte.')}catch(e){}}
-    }else{NV.sig=corpo;NV.avisou=0;nvStatus('ok')}
+    }else{NV.sig=corpo;NV.avisou=0;NV.ultOk=Date.now();nvStatus('ok')}
   }catch(e){
     if(e&&e.code==='sem_sessao'){NV.on=false;nvBar();nvAuthAbrir('entrar','Sua sessão expirou. Entre de novo; o jogo continua do ponto em que parou.',false)}
     else nvStatus('erro');
@@ -4586,7 +4591,7 @@ async function nvSalvar(){
 async function nvSalvarAgora(){while(NV.salvando)await new Promise(r=>setTimeout(r,100));await nvSalvar()}
 function nvEncerrando(){
   // última tentativa ao fechar a aba (keepalive deixa o pedido terminar depois do fechamento)
-  if(!NV.on||!NV.existe||!S||!NV.ses)return;
+  if(!NV.on||!NV.existe||!S||!NV.ses||NV.trocando)return;
   try{const c=JSON.stringify(S);if(c===NV.sig||c.length>60000)return;
     fetch(NUVEM.url+'/rest/v1/rpc/salvar_personagem',{method:'POST',keepalive:true,headers:{apikey:NUVEM.key,'Content-Type':'application/json',Authorization:'Bearer '+NV.ses.access_token},body:'{"p_estado":'+c+'}'})}catch(e){}
 }
@@ -4601,18 +4606,21 @@ if(NUVEM){
 async function nuvemCriar(nm){
   const btn=$('cok'),erro=t=>{$('cnome').focus();$('cnome').style.borderColor='#e0584a';const m=$('cnerro');if(m){m.textContent='⚠️ '+t;m.hidden=false}};
   if(nm.length<3||nomeChave(nm).length<3){erro(NV_ERR.nome_invalido);return}
+  const extra=!!(CR&&CR.extra),Sant=S;   // v123: 2º personagem: o atual é guardado e volta se der erro
   btn.disabled=true;
   try{
     if(NV.pend)await NV.pend;
     if(!NV.ses||!NV.on){nvAuthAbrir('entrar','Sua sessão expirou. Entre novamente.');return}
     if(!(await nvRpc('nome_disponivel',{p_nome:nm}))){erro(NV_ERR.nome_em_uso);return}
+    if(extra){await nvSalvarAgora();NV.trocando=true}   // salva o atual e trava o salvamento até o servidor trocar o personagem ativo
     criarMonta(nm);
     try{
       const r=await nvRpc('criar_personagem',null,JSON.stringify({p_nome:S.nome,p_classe:S.classe,p_raca:S.raca,p_estado:S}));
       NV.existe=true;NV.pid=r&&r.id;NV.sig=JSON.stringify(S);NV.ult=Date.now();
-    }catch(e){S=null;erro(nvMsg(e));return}
-    criarEntra({ok:true});nvStatus('ok');nvRankCarregar();
-  }catch(e){S=null;erro(nvMsg(e))}
+    }catch(e){S=extra?Sant:null;NV.trocando=false;erro(nvMsg(e));return}
+    NV.trocando=false;
+    criarEntra({ok:true});nvStatus('ok');nvRankCarregar();if(typeof slCarregar==='function')slCarregar();
+  }catch(e){S=extra?Sant:null;NV.trocando=false;erro(nvMsg(e))}
   finally{btn.disabled=false}
 }
 // "Recomeçar": apaga o personagem no servidor (o nome fica livre)
@@ -7319,7 +7327,7 @@ function pfBadges(){
 }
 function pfRender(force){
   const el=$('perfil');if(!el||el.hidden||!S)return;pfGaranta();
-  const key=JSON.stringify([pfAba,pfDm,pfMsg,S.perfil,S.amigos,S.dm,S.dmN,S.cor,S.corOk,pfLetras,S.gold,S.lvl,pfOnline().map(p=>p.presence.u),pfAdm,pfSug.length,S.est.kills]);
+  const key=JSON.stringify([pfAba,pfDm,pfMsg,S.perfil,S.amigos,S.dm,S.dmN,S.cor,S.corOk,pfLetras,S.gold,S.lvl,pfOnline().map(p=>p.presence.u),pfAdm,pfSug.length,S.est.kills,typeof slKey==='function'?slKey():'']);
   if(!force&&key===pfKey)return;pfKey=key;
   const bd=pfBadges();
   const foco=document.activeElement&&document.activeElement.id,fv=foco&&$(foco)?$(foco).value:'';
@@ -7333,6 +7341,7 @@ function pfAv(){
   const c=cls(),e=S.est,hu=HUNTS[S.hunt];
   const arma=S.equip.arma&&ITENS[S.equip.arma]?ITENS[S.equip.arma].n:'—';
   let h='<div class="pf-card"><div class="pf-ava">'+c.ic+'</div><div><b>'+esc(S.nome)+'</b><small>'+c.n+' · nível '+S.lvl+(S.titulo?' · 『'+esc(S.titulo)+'』':'')+(S.perfil.t?' · '+esc(S.perfil.t):'')+'</small></div></div>';
+  h+=(typeof slHtml==='function'?slHtml():'');
   h+='<div class="pf-grid">'+[['Nível',S.lvl],['XP',S.xp.toLocaleString('pt-BR')],['Ouro',S.gold.toLocaleString('pt-BR')],['Hunt atual',hu?hu.emoji+' '+hu.nome:'—'],['Abates',(e.kills||0).toLocaleString('pt-BR')],['Chefes 👑',(e.chefes||0).toLocaleString('pt-BR')],['Tempo de caça',pfTempo(e.t||0)],['Arma',arma],['Passe',typeof passeNivel==='function'?'nível '+passeNivel():'—']].map(([a,b])=>'<div><small>'+a+'</small><b>'+b+'</b></div>').join('')+'</div>';
   h+=(typeof rcCosmeticosHtml==='function'?rcCosmeticosHtml():'');
   h+='<div class="pf-sec">Sobre mim <span>(os amigos veem)</span></div><input id="pfnome" maxlength="24" placeholder="Título (ex.: Caçador de Dragões)" value="'+esc(S.perfil.t)+'"><textarea id="pfbio" maxlength="120" rows="3" placeholder="Conte algo sobre você (até 120 letras)">'+esc(S.perfil.b)+'</textarea><button data-pfa="salvar" class="pf-bt">💾 Salvar</button>';
@@ -7401,6 +7410,8 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   else if(k==='voltar'){pfDm=null;pfRender(true)}
   else if(k==='carta'){pfDm=a.dataset.u;pfAba='co';pfMsg='';pfRender(true)}
   else if(k==='receber'){pfReceber(a.dataset.id);pfRender(true)}
+  else if(k==='sltroca'&&typeof slTrocar==='function')slTrocar(+a.dataset.s);
+  else if(k==='slnovo'&&typeof slNovo==='function')slNovo();
 });
 document.addEventListener('submit',e=>{const f=e.target.closest?e.target.closest('[data-pff]'):null;if(!f)return;e.preventDefault();pfGaranta();
   const k=f.dataset.pff;
@@ -7411,9 +7422,129 @@ document.addEventListener('submit',e=>{const f=e.target.closest?e.target.closest
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('perfil')&&!$('perfil').hidden)$('perfil').hidden=true});
 setInterval(()=>{if(!S)return;pfGaranta();pfSubscrever();pfDmLigar();const b=$('perfilBtn');if(b){const t=pfBadges().total,em=b.querySelector('em');if(em)em.textContent=t?String(t):'';b.classList.toggle('pronto',t>0)}pfRender()},1000);
 
+// ===================== v123: 2 PERSONAGENS POR CONTA =====================
+// Nuvem: a tabela "personagens" tem slot (1|2) e ativo; o servidor só deixa 2 por conta e salva sempre o ativo.
+// Modo local (Claude): o 2º personagem fica em outra chave do localStorage (CHAVE + ':2').
+// A escolha de com qual jogar fica no Perfil > Aventureiro.
+const SL_MAX=2,SL_KEY='eldoria-idle-slot';
+const SL={ls:[],busy:false};
+const slLocalSlot=()=>{try{return localStorage.getItem(SL_KEY)==='2'?2:1}catch(e){return 1}};
+const slLocalChave=n=>NV_CHAVE0+(n===2?':2':'');
+function slLocalLer(n){try{const s=JSON.parse(localStorage.getItem(slLocalChave(n)));if(s&&s.v===2&&CLASSES[s.classe])return s}catch(e){}return null}
+function slLista(){
+  if(NUVEM){
+    if(!SL.ls.length)return S?[{slot:1,ativo:true,nome:S.nome,classe:S.classe,nivel:S.lvl}]:[];
+    return SL.ls.map(x=>x.ativo&&S?Object.assign({},x,{nome:S.nome,classe:S.classe,nivel:S.lvl}):x);
+  }
+  const at=slLocalSlot(),L=[];
+  for(const n of [1,2]){const s=n===at?S:slLocalLer(n);if(s)L.push({slot:n,ativo:n===at,nome:s.nome,classe:s.classe,nivel:s.lvl})}
+  return L;
+}
+const slKey=()=>JSON.stringify([slLista().map(x=>[x.slot,x.ativo,x.nome,x.nivel]),SL.busy]);
+function slMsg(t){pfMsg=t;pfKey='';try{pfRender(true)}catch(e){}}
+async function slCarregar(){
+  if(!NUVEM||!NV.on)return;
+  try{
+    const r=await nvReq('/rest/v1/personagens?select=id,slot,ativo,nome,classe,nivel&order=slot');
+    if(Array.isArray(r)){SL.ls=r.filter(x=>x&&CLASSES[x.classe]).map(x=>({id:x.id,slot:+x.slot||1,ativo:!!x.ativo,nome:String(x.nome||'').slice(0,16),classe:x.classe,nivel:Math.max(1,+x.nivel||1)}));pfKey=''}
+  }catch(e){}
+}
+function slHtml(){
+  const L=slLista();if(!L.length)return'';
+  let h='<div class="pf-sec">Meus personagens <span>('+L.length+'/'+SL_MAX+' na conta)</span></div><div class="sl-box">';
+  for(const x of L){const c=CLASSES[x.classe]||{ic:'🧙',n:''};
+    h+='<div class="sl-ch'+(x.ativo?' on':'')+'"><span class="sl-ic">'+c.ic+'</span><div><b>'+esc(x.nome)+'</b><small>'+esc(c.n)+' · nível '+x.nivel+'</small></div>'+
+      (x.ativo?'<em>● jogando</em>':'<button class="pf-bt" data-pfa="sltroca" data-s="'+x.slot+'"'+(SL.busy?' disabled':'')+'>▶ Jogar com este</button>')+'</div>'}
+  if(L.length<SL_MAX)h+='<button class="sl-novo" data-pfa="slnovo"'+(SL.busy?' disabled':'')+'>➕ Criar segundo personagem</button>';
+  return h+'</div>';
+}
+const slNaDungeon=()=>typeof DG!=='undefined'&&!!DG;
+// ----- trocar de personagem -----
+async function slTrocar(n){
+  if(SL.busy||!S)return;
+  const alvo=slLista().find(x=>x.slot===n);if(!alvo||alvo.ativo)return;
+  if(slNaDungeon()){slMsg('Saia da dungeon antes de trocar de personagem.');return}
+  SL.busy=true;pfMsg='';pfKey='';pfRender(true);
+  try{
+    if(NUVEM){
+      const c0=JSON.stringify(S),t0=Date.now();
+      await nvSalvarAgora();                                   // o personagem atual é salvo antes de sair
+      if(!(c0===NV.sig||NV.ultOk>=t0))throw{code:'salvar'};
+      NV.trocando=true;                                        // trava o salvamento até o servidor trocar o ativo
+      await nvRpc('trocar_personagem',{p_slot:n});
+      clearTimeout(NV.tm);NV.tm=0;NV.existe=false;S=null;mons=[];
+      try{await nvPosLogin()}finally{NV.trocando=false}
+      await slCarregar();
+    }else{
+      salvar();
+      try{localStorage.setItem(SL_KEY,String(n))}catch(e){}
+      CHAVE=slLocalChave(n);S=null;mons=[];logs=[];$('log').innerHTML='';iniciarJogo();lvlMostrado=0;presKey='';
+    }
+    pfMsg=S?'✅ Agora você joga com '+S.nome+'.':'';
+  }catch(e){
+    NV.trocando=false;
+    if(!S){try{await nvPosLogin()}catch(_){location.reload();return}}
+    pfMsg=e&&e.code==='salvar'?'Não consegui salvar o personagem atual agora. Tente de novo em instantes.':'⚠️ '+nvMsg(e);
+  }finally{SL.busy=false;pfKey='';try{pfRender(true)}catch(e){}}
+}
+// ----- criar o segundo personagem -----
+function slNovo(){
+  if(SL.busy||!S)return;
+  if(slLista().length>=SL_MAX){slMsg('Você já tem 2 personagens (o máximo por conta).');return}
+  if(slNaDungeon()){slMsg('Saia da dungeon antes de criar outro personagem.');return}
+  $('perfil').hidden=true;
+  criarAbrir();CR.extra=true;document.querySelectorAll('.ccan').forEach(b=>b.hidden=false);
+}
+function slCancelar(){
+  if(CR)CR.extra=false;$('criar').hidden=true;$('raca').hidden=true;
+  document.querySelectorAll('.ccan').forEach(b=>b.hidden=true);
+}
+function slPosCriar(){if(CR)CR.extra=false;document.querySelectorAll('.ccan').forEach(b=>b.hidden=true);pfKey=''}
+function slLocalPrep(){   // modo local: guarda o personagem atual e passa a gravar no outro espaço
+  if(NUVEM)return;
+  salvar();const novo=slLocalSlot()===1?2:1;
+  try{localStorage.setItem(SL_KEY,String(novo))}catch(e){}
+  CHAVE=slLocalChave(novo);
+}
+// ----- "Recomeçar": apaga só o personagem atual; se houver o outro, entra nele -----
+function slPosApagar(){
+  if(NUVEM){
+    if(SL.ls.length<2){SL.ls=[];return false}
+    const p=NV.pend;
+    (async()=>{
+      try{await p}catch(e){}
+      await slCarregar();
+      if(SL.ls.length){S=null;mons=[];NV.existe=false;try{await nvPosLogin()}catch(e){criarAbrir()}}else criarAbrir();
+    })();
+    return true;
+  }
+  const outro=slLocalSlot()===1?2:1;
+  if(slLocalLer(outro)){
+    try{localStorage.setItem(SL_KEY,String(outro))}catch(e){}
+    CHAVE=slLocalChave(outro);S=null;mons=[];logs=[];$('log').innerHTML='';iniciarJogo();lvlMostrado=0;presKey='';return true;
+  }
+  try{localStorage.setItem(SL_KEY,'1')}catch(e){}CHAVE=slLocalChave(1);
+  return false;
+}
+document.addEventListener('click',e=>{const t=e.target;if(t&&t.closest&&t.closest('.ccan'))slCancelar()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CR&&CR.extra&&(!$('criar').hidden||!$('raca').hidden))slCancelar()});
+(()=>{const s=document.createElement('style');s.textContent=
+'#perfil .sl-box{display:flex;flex-direction:column;gap:6px}'+
+'#perfil .sl-ch{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid #5a4222;border-radius:10px;background:rgba(0,0,0,.25)}'+
+'#perfil .sl-ch.on{border-color:#e6b84c;background:linear-gradient(90deg,rgba(230,184,76,.2),rgba(0,0,0,.2))}'+
+'#perfil .sl-ic{font-size:26px}#perfil .sl-ch div{flex:1;min-width:0}#perfil .sl-ch b{display:block;color:#ffe9b0}#perfil .sl-ch small{color:#d9c595;font-size:12px}'+
+'#perfil .sl-ch em{font-style:normal;color:#8fe08f;font-size:12px;font-weight:700;white-space:nowrap}'+
+'#perfil .sl-novo{border:1px dashed #b8893a;background:transparent;color:#ffe08a;padding:10px;border-radius:10px;font-weight:700;cursor:pointer}'+
+'#perfil .sl-novo:disabled,#perfil .pf-bt:disabled{opacity:.5;cursor:default}';
+document.head.appendChild(s)})();
+
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v123',data:'15/12/2026',titulo:'2 personagens por conta e ouro dos monstros',itens:[
+  {ic:'🧙',t:'Segundo personagem na mesma conta',antes:'Cada conta tinha só 1 personagem.',agora:'Em Perfil › Aventureiro você vê seus personagens (até 2), cria o segundo e escolhe com qual jogar. Cada um tem nível, itens e ouro próprios. "Recomeçar" apaga só o personagem atual.'},
+  {ic:'💰',t:'Todo monstro dropa ouro, de 0 a X',antes:'O ouro por morte era quase sempre 1.',agora:'Cada morte sorteia de 0 a um máximo que cresce com o nível do monstro (de 0–2 nos mais fracos até 0–87 nos mais fortes). Chefes dão até o triplo, e sempre pelo menos 1.'}
+ ]},
  {id:'v122',data:'15/12/2026',titulo:'Itens mágicos escalonados, Ferreiro quebra itens presos, destaque de habilidades',itens:[
   {ic:'⚔️',t:'+1 < +2 < +3 < +4 < +5, sempre',antes:'Alguns itens +3 davam menos dano que o +2, e as armas únicas valiam menos que um +1.',agora:'Cada nível de bônus dá mais dano que o anterior, na mesma arma, mesmo que os dados mudem. Armas únicas valem +4. Escudos seguem a mesma regra em CA e PV.'},
   {ic:'🕳️',t:'Dungeons dão itens mais fortes quanto mais difíceis',antes:'Nv 30 e 40 davam os mesmos itens.',agora:'Nv 10: +1/+2 · Nv 20: +2/+3 · Nv 30: +3/+4 · Nv 40: +4/+5.'},
@@ -9526,10 +9657,10 @@ function criarMonta(nm){
   novoPersonagem(nm,CR.classe,AF,(CR.classe==='guerreiro'||CR.classe==='paladino'||CR.classe==='patrulheiro')?CR.est:null,CR.raca);
 }
 function criarEntra(rn){
-  logs=[];$('log').innerHTML='';hero.cd=0;S.nomeOk=!rn.off;$('criar').hidden=true;$('raca').hidden=true;entrar(0,true);lvlMostrado=0;presKey='';
+  logs=[];$('log').innerHTML='';hero.cd=0;S.nomeOk=!rn.off;$('criar').hidden=true;$('raca').hidden=true;entrar(0,true);lvlMostrado=0;presKey='';if(typeof slPosCriar==='function')slPosCriar();
   log('📜 '+S.nome+', '+RACAS[S.raca].n.toLowerCase()+' '+cls().n.toLowerCase()+', chega a Eldória. Campina: monstros fracos e o refúgio à esquerda.');salvar();rankPublicar(true);
 }
-function criarFim(nm,rn){criarMonta(nm);criarEntra(rn)}
+function criarFim(nm,rn){if(CR.extra&&typeof slLocalPrep==='function')slLocalPrep();criarMonta(nm);criarEntra(rn)}
 $('cok').onclick=async()=>{
   const nm=(CR.nome||'').trim().slice(0,16);
   if(nm.length<3||nomeChave(nm).length<3){   // v91: não deixa criar sem nome (mínimo 3 letras ou números)
@@ -9541,7 +9672,7 @@ $('cok').onclick=async()=>{
   const rn=await nomeReservar(nm);$('cok').disabled=false;if(!rn.ok){$('cnome').focus();$('cnome').style.borderColor='#e0584a';$('cnome').placeholder=rn.msg;const m=$('cnerro');if(m){m.textContent='⚠️ '+rn.msg;m.hidden=false}return}
   criarFim(nm,rn);
 };
-function criarAbrir(){CR={nome:'',raca:'humano',classe:'guerreiro',A:{...CLASSES.guerreiro.sug},est:'def'};$('cnome').value='';$('criar').hidden=true;$('raca').hidden=false;racaRender()}
+function criarAbrir(){document.querySelectorAll('.ccan').forEach(b=>b.hidden=true);CR={nome:'',raca:'humano',classe:'guerreiro',A:{...CLASSES.guerreiro.sug},est:'def'};$('cnome').value='';$('criar').hidden=true;$('raca').hidden=false;racaRender()}
 
 // ----- menu / info da hunt -----
 function montar(){
@@ -9806,7 +9937,9 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||!t.clo
   if(botAtkAlt())log('🤖 Bot de ataque '+(S.bot?'<b>LIGADO</b>.':'desligado.'))});
 document.addEventListener('contextmenu',e=>{const t=e.target;if(t&&t.closest&&t.closest('#botBtn')){e.preventDefault();botAbrir()}});
 function recomecarFazer(){
-  if(S)nomeLiberar(S.nome);if(NUVEM)nuvemApagar();try{localStorage.removeItem(CHAVE)}catch(e){}S=null;mons=[];criarAbrir();
+  if(S)nomeLiberar(S.nome);if(NUVEM)nuvemApagar();try{localStorage.removeItem(CHAVE)}catch(e){}S=null;mons=[];
+  if(typeof slPosApagar==='function'&&slPosApagar())return;   // v123: se existir o outro personagem, entra nele
+  criarAbrir();
 }
 function recomecarConfirmar(){
   if(document.getElementById('rcfOv'))return;
@@ -9815,7 +9948,8 @@ function recomecarConfirmar(){
   ov.innerHTML='<div style="max-width:420px;width:100%;background:linear-gradient(180deg,#3a2818,#2a1c10);color:#f3e6c8;border:1px solid #b8893a;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);overflow:hidden;font-family:inherit">'
    +'<div id="rcfT" style="padding:12px 16px;background:linear-gradient(180deg,#5a2418,#3e180f);border-bottom:1px solid #8a3a24;color:#ffd9a0;font-weight:700;letter-spacing:.4px">⚠️ Recomeçar do zero?</div>'
    +'<div style="padding:16px;font-size:14px;line-height:1.5"><p style="margin:0 0 10px"><b>Esta ação não tem volta.</b></p>'
-   +'<p style="margin:0 0 10px">Ao continuar, o seu personagem atual será <b>apagado para sempre</b> (nível, itens, ouro e todo o progresso) para você começar um novo.</p>'
+   +'<p style="margin:0 0 10px">Ao continuar, o seu personagem atual'+(S?' (<b>'+esc(S.nome)+'</b>)':'')+' será <b>apagado para sempre</b> (nível, itens, ouro e todo o progresso) para você começar um novo.</p>'
+   +(typeof slLista==='function'&&slLista().length>1?'<p style="margin:0 0 10px">O seu <b>outro personagem não é afetado</b>.</p>':'')
    +'<p style="margin:0">Tem certeza de que é isso que deseja?</p></div>'
    +'<div style="display:flex;gap:8px;justify-content:flex-end;padding:0 16px 16px;flex-wrap:wrap">'
    +'<button id="rcfNo" style="padding:9px 16px;border-radius:9px;border:1px solid #b8893a;background:#4a3420;color:#ffe9b8;font-size:13px;font-weight:600;cursor:pointer">Cancelar, manter meu personagem</button>'
