@@ -763,18 +763,22 @@ for(const id of Object.keys(ITENS).filter(k=>ITENS[k].tipo==='armadura'&&!ITENS[
 // peças de armadura (capacete, luvas, calça, botas) +1: também só saem da forja
 for(const id of Object.keys(ITENS).filter(k=>ITENS[k].tipo==='peca'&&!ITENS[k].mag)){const b=ITENS[id],m=Object.assign({},b,{id:id+'_m1',base:id,n:b.n+' +1',mag:true,rar:1,bca:(b.bca||0)+1,nv:b.nv+1,preco:Math.round((400+b.preco*2)/10)*10});m.txt=b.txt.replace(/ · (\+1 de CA|sem bônus de CA)/,'')+' · +'+m.bca+' de CA · mágica +1';ITENS[m.id]=m;ARMAGICAS.push(m.id)}
 // raridade 2 (+2) e raridade 3 (+1/+2 com bônus extra): só saem de dungeons (e podem ser negociados no leilão)
-const RAROS={2:[],3:[]};
+const RAROS={2:[],3:[],4:[],5:[]};
 function _novo(b,suf,nome,ex){const m=Object.assign({},b,{id:b.id+suf,base:b.id,n:b.n+' '+nome,mag:true,nv:b.nv+1},ex);ITENS[m.id]=m;return m}
 for(const id of Object.keys(ITENS).filter(k=>(ITENS[k].tipo==='arma'||k==='escudo')&&!ITENS[k].mag)){
   const b=ITENS[id];
   if(b.tipo==='arma'){
     let m=_novo(b,'_m2','+2',{rar:2,ba:2,preco:Math.round((1500+b.preco*12)/10)*10});m.txt=b.txt+' · +2 de dano (só com proficiência)';RAROS[2].push(m.id);
-    m=_novo(b,'_r3p','+1 de Precisão',{rar:3,ba:1,bat:2,preco:Math.round((4000+b.preco*16)/10)*10});m.txt=b.txt+' · +1 de dano, +2 de ataque (só com proficiência)';RAROS[3].push(m.id);
-    m=_novo(b,'_r3f','+2 da Fúria',{rar:3,ba:2,bat:1,preco:Math.round((4500+b.preco*16)/10)*10});m.txt=b.txt+' · +2 de dano, +1 de ataque (só com proficiência)';RAROS[3].push(m.id);
+    m=_novo(b,'_r3p','+3 de Precisão',{rar:3,ba:3,bat:2,preco:Math.round((4000+b.preco*16)/10)*10});m.txt=b.txt+' · +3 de dano, +2 de ataque (só com proficiência)';RAROS[3].push(m.id);
+    m=_novo(b,'_r3f','+3 da Fúria',{rar:3,ba:3,bat:1,preco:Math.round((4500+b.preco*16)/10)*10});m.txt=b.txt+' · +3 de dano, +1 de ataque (só com proficiência)';RAROS[3].push(m.id);
+    m=_novo(b,'_m4','+4',{rar:4,ba:4,bat:2,preco:Math.round((9000+b.preco*20)/10)*10});m.txt=b.txt+' · +4 de dano, +2 de ataque (só com proficiência)';RAROS[4].push(m.id);
+    m=_novo(b,'_m5','+5',{rar:5,ba:5,bat:3,preco:Math.round((16000+b.preco*28)/10)*10});m.txt=b.txt+' · +5 de dano, +3 de ataque (só com proficiência)';RAROS[5].push(m.id);
   }else{
     let m=_novo(b,'_m2','+2',{rar:2,bca:2,preco:1700});m.txt='+4 de CA';RAROS[2].push(m.id);
-    m=_novo(b,'_r3g','do Guardião',{rar:3,bca:1,bhp:15,preco:4300});m.txt='+3 de CA, +15 PV máximos';RAROS[3].push(m.id);
-    m=_novo(b,'_r3m','da Muralha',{rar:3,bca:2,bhp:5,preco:4800});m.txt='+4 de CA, +5 PV máximos';RAROS[3].push(m.id);
+    m=_novo(b,'_r3g','do Guardião',{rar:3,bca:3,bhp:15,preco:4300});m.txt='+5 de CA, +15 PV máximos';RAROS[3].push(m.id);
+    m=_novo(b,'_r3m','da Muralha',{rar:3,bca:3,bhp:5,preco:4800});m.txt='+5 de CA, +5 PV máximos';RAROS[3].push(m.id);
+    m=_novo(b,'_m4','+4',{rar:4,bca:3,bhp:25,preco:9500});m.txt='+5 de CA, +25 PV máximos';RAROS[4].push(m.id);
+    m=_novo(b,'_m5','+5',{rar:5,bca:4,bhp:40,preco:17000});m.txt='+6 de CA, +40 PV máximos';RAROS[5].push(m.id);
   }
 }
 // ===== Vingadora Sagrada: arma única de paladino. Para qualquer outra classe é uma espada longa comum. =====
@@ -785,7 +789,7 @@ const UNICAS={paladino:'vingadora',guerreiro:'unica_guerreiro',clerigo:'unica_cl
 ITENS.unica_guerreiro=Object.assign({},ITENS.greatsword,{id:'unica_guerreiro',base:'greatsword',n:'Quebra-Montanhas',ic:'⚔️',mag:true,lig:true,rar:4,nv:1,preco:0,txt:'Arma única de guerreiro (poderes mágicos ainda a definir). Por enquanto age como uma espada grande comum. Não pode ser vendida.'});
 ITENS.unica_clerigo=Object.assign({},ITENS.mace,{id:'unica_clerigo',base:'mace',n:'Maça da Aurora',ic:'🔨',mag:true,lig:true,rar:4,nv:1,preco:0,txt:'Arma única de clérigo (poderes mágicos ainda a definir). Por enquanto age como uma maça comum. Não pode ser vendida.'});
 ITENS.unica_mago=Object.assign({},ITENS.quarterstaff,{id:'unica_mago',base:'quarterstaff',n:'Cajado de Eldória',ic:'🪄',mag:true,lig:true,rar:4,nv:1,preco:0,txt:'Arma única de mago (poderes mágicos ainda a definir). Por enquanto age como um cajado comum. Não pode ser vendida.'});
-const temUnica=()=>!!S.unica||S.itens.some(i=>ITENS[i]&&ITENS[i].rar===4)||Object.values(S.equip).some(i=>ITENS[i]&&ITENS[i].rar===4);
+const temUnica=()=>!!S.unica||S.itens.some(i=>ITENS[i]&&ITENS[i].lig&&ITENS[i].rar===4)||Object.values(S.equip).some(i=>ITENS[i]&&ITENS[i].lig&&ITENS[i].rar===4);
 const VG_XP=[0,2000,6000,15000,35000,75000];                   // XP da arma para cada nível (1..5 e Suprema = 6). A arma 'rouba' 10% do XP que o paladino ganha por monstro.
 const VG_NOME=['','Nível 1','Nível 2','Nível 3','Nível 4','Nível 5','Suprema'];
 const VG_CD={exp:14,lux:25,sen:20,asc:120,ver:45};              // recargas (s)
@@ -2099,6 +2103,50 @@ function desenhar(t){
   g.restore();
   g.fillStyle=vig;g.fillRect(0,0,W,H);
 }
+
+// ===================== v122: destaque visual ao usar habilidade (faixa com o nome, aura colorida, som e tremor) =====================
+// Vale para manobras (guerreiro, paladino…) e magias de nível 1+ (truques, que são o ataque básico, não destacam)
+let habAtiva=null;
+const HAB_COR={mago:'#c58bff',clerigo:'#ffe9a0',druida:'#8be07a',bardo:'#ff9ad5',bruxo:'#b06bff',feiticeiro:'#ff7a5c',paladino:'#ffe27a',guerreiro:'#ffb347',barbaro:'#ff6a4a',ladino:'#9fd8c8',monge:'#9fd3ff',patrulheiro:'#8bd88b'};
+function habFx(nome,tipo){
+  if(!S||S.local!=='hunt'||typeof hero==='undefined')return;
+  const cor=tipo==='cura'?'#7be08a':tipo==='buf'?'#9ccfff':(HAB_COR[S.classe]||'#ffe27a');
+  habAtiva={nome,cor,t0:performance.now(),dur:1100};
+  try{abalo=Math.max(abalo,tipo==='cura'||tipo==='buf'?0:.12)}catch(e){}
+  try{somFx(tipo==='cura'||tipo==='buf'?'cura':'nova')}catch(e){}
+  try{faiscas(hero.x,hero.y-10,10,cor)}catch(e){}
+}
+// manobras: detecta o início da recarga no turno do herói
+{const _ma=manAuto;
+ manAuto=function(m){
+  const antes=Object.assign({},S.mc||{});const r=_ma.apply(this,arguments);
+  try{if(S.mc)for(let t=1;t<=5;t++){const mv=escMagia(t);if(mv&&(antes[mv.id]||0)<=0&&(S.mc[mv.id]||0)>0)habFx(mv.n,mv.k==='cura'?'cura':mv.k==='buf'?'buf':'at')}}catch(e){}
+  return r}}
+// magias nível 1+: envolve o run de cada opção
+for(const c in ESCOLHAS)for(const L in ESCOLHAS[c]){if(+L<1)continue;for(const sp of ESCOLHAS[c][L]){if(typeof sp.run!=='function'||sp._hf)continue;const r0=sp.run;sp._hf=1;
+  sp.run=function(){const rs=r0.apply(this,arguments);try{if(!(S&&S.classe===c))return rs;habFx(sp.n,sp.buff?'buf':/cura|curar|restaur|ben[cç][aã]o/i.test(sp.n)?'cura':'at')}catch(e){}return rs}}}
+{const _ef=efeitos;
+ efeitos=function(t){
+  _ef.apply(this,arguments);
+  const h=habAtiva;if(!h||typeof hero==='undefined')return;
+  const p=(performance.now()-h.t0)/h.dur;if(p>=1){habAtiva=null;return}
+  const x=hero.x,y=hero.y+14;
+  g.save();g.globalCompositeOperation='lighter';
+  // aura: coluna de luz + dois anéis que sobem
+  const a=1-p;
+  const gr=g.createRadialGradient(x,y-14,2,x,y-14,34);gr.addColorStop(0,'rgba(255,255,255,'+(.35*a)+')');gr.addColorStop(.5,h.cor);gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.globalAlpha=.55*a;g.fillStyle=gr;g.beginPath();g.arc(x,y-14,34,0,7);g.fill();
+  g.strokeStyle=h.cor;g.lineWidth=2.4;
+  for(let i=0;i<2;i++){const q=(p*1.6+i*.5)%1;g.globalAlpha=(1-q)*.9*a+.05;g.beginPath();g.ellipse(x,y-q*34,12+q*10,4+q*3,0,0,7);g.stroke()}
+  g.restore();
+  // faixa com o nome (sobe e some)
+  const yy=y-74-p*10,txt=h.nome.toUpperCase();
+  g.save();g.globalAlpha=Math.min(1,a*3);g.font='bold 11px sans-serif';g.textAlign='center';
+  const w=Math.ceil(g.measureText(txt).width)+18;
+  g.fillStyle='rgba(15,10,6,.82)';g.strokeStyle=h.cor;g.lineWidth=1.5;
+  g.beginPath();if(g.roundRect)g.roundRect(x-w/2,yy-10,w,16,8);else g.rect(x-w/2,yy-10,w,16);g.fill();g.stroke();
+  g.fillStyle='#fff';g.shadowColor=h.cor;g.shadowBlur=6;g.fillText(txt,x,yy+2);g.restore();
+ }}
 
 // ===================== SOM: tudo é sintetizado com Web Audio (nenhum arquivo de áudio) =====================
 // O som só começa depois do primeiro clique ou tecla (regra dos navegadores). Há volume de música e de efeitos, e botão de mudo.
@@ -4616,7 +4664,8 @@ function ferrRender(){
   const pk=ferrAba==='arma'?pa:pr;
   let h='<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill">🔩 Peças de Arma <b>'+pa+'</b>/'+FERR_N+'</span><span class="pill">⚙️ Peças de Armadura <b>'+pr+'</b>/'+FERR_N+'</span><span class="pill" style="border-color:#ff3d4f">🔴 Essências da Magia <b>'+es+'</b></span></div>';
   if(ferrMsg)h+='<div class="mut" style="font-size:13px;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg)">'+ferrMsg+'</div>';
-  h+='<div class="tabs2" style="padding:0"><button data-fa="arma" class="'+(ferrAba==='arma'?'on':'')+'">⚔️ Forjar arma</button><button data-fa="armadura" class="'+(ferrAba==='armadura'?'on':'')+'">🛡️ Forjar armadura</button></div>';
+  h+='<div class="tabs2" style="padding:0"><button data-fa="arma" class="'+(ferrAba==='arma'?'on':'')+'">⚔️ Forjar arma</button><button data-fa="armadura" class="'+(ferrAba==='armadura'?'on':'')+'">🛡️ Forjar armadura</button><button data-fa="quebrar" class="'+(ferrAba==='quebrar'?'on':'')+'">♻️ Quebrar item preso</button></div>';
+  if(ferrAba==='quebrar'){h+=ferrQuebrarHtml();$('fbody').innerHTML=h;return}
   const ouroN=ferrAba==='arma'?FERR_OURO.arma:FERR_OURO.armadura;
   h+='<div class="mut" style="font-size:12px">Custo por item: <b>'+FERR_N+' peças</b> + <b>💰 '+ouroN+'</b>'+(ferrAba==='armadura'?' (vale para peitoral, capacete, luvas, calça e botas)':'')+'. Derrote os <b>Chefes</b> (👑) das hunts para coletar as peças.</div>';
   h+='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button data-fe="1" style="margin:0;padding:6px 12px"'+(es<FERR_ESS?' disabled':'')+'>'+(ferrEss?'✅':'⬜')+' Usar '+FERR_ESS+' essências 🔴 (tentar item mágico)</button><span class="mut" style="font-size:12px">'+(es<FERR_ESS?'Você precisa de '+FERR_ESS+' Essências da Magia.':'Chance de sair mágico: <b style="color:var(--ac)">'+Math.round(FERR_CHM*100)+'%</b>'+(ferrAba==='arma'?' · 20% dos mágicos saem +2':'')+' · não é garantido: as essências se gastam mesmo se não vier.')+'</span></div>';
@@ -4626,6 +4675,20 @@ function ferrRender(){
     h+='<div class="item" data-tid="'+i.id+'" data-tf="Clique em Forjar para fazer este item" style="margin:0"><div class="ico" style="font-size:28px">'+i.ic+'</div><div class="it-t"><b>'+i.n+'</b><span class="tag">nv '+i.nv+'</span><p class="mut">'+i.txt+'</p></div><div class="buy"><button data-ff="'+i.id+'"'+(trav||sem?' disabled':'')+'>'+(trav?'🔒 Nv '+i.nv:'Forjar<br><small>'+FERR_N+' peças · 💰 '+ferrPreco(i)+'</small>')+'</button></div></div>'}
   $('fbody').innerHTML=h;
 }
+// ----- quebrar itens presos ao personagem (armas únicas) em Essência da Magia -----
+const FERR_QESS=3;
+function ferrQuebrarHtml(){
+  const l=[];S.itens.forEach((id,ix)=>{const it=ITENS[id];if(it&&it.lig)l.push({it,ix})});
+  let h='<div class="mut" style="font-size:12px">Eadric quebra armas <b>presas ao seu personagem</b> (as únicas das dungeons solo) e devolve <b>'+FERR_QESS+' Essências da Magia 🔴</b> por arma. Só vale para itens guardados na Bolsa, não equipados.</div>';
+  if(!l.length)h+='<div class="vazio-l mut">Nenhum item preso na Bolsa.</div>';
+  for(const e of l)h+='<div class="item" data-tid="'+e.it.id+'" style="margin:0"><div class="ico" style="font-size:28px">'+e.it.ic+'</div><div class="it-t"><b>'+e.it.n+'</b><p class="mut">'+e.it.txt+'</p></div><div class="buy"><button data-fq="'+e.ix+'">Quebrar<br>🔴 +'+FERR_QESS+'</button></div></div>';
+  return h}
+function ferrQuebrar(ix){
+  const id=S.itens[ix],it=ITENS[id];if(!it||!it.lig)return;
+  S.itens.splice(ix,1);S.bag.essencia=(S.bag.essencia||0)+FERR_QESS;
+  ferrMsg='💥 Eadric quebra <b>'+it.n+'</b> e entrega 🔴 '+FERR_QESS+' Essências da Magia.';
+  log('⚒️ Eadric quebrou <b>'+it.n+'</b> em '+FERR_QESS+' Essências da Magia.');
+  salvar();ferrRender()}
 function ferrForjar(id){
   const base=ITENS[id];if(!base||S.lvl<base.nv)return;
   const k=base.tipo==='arma'?'peca_arma':'peca_armadura';
@@ -4651,6 +4714,7 @@ document.addEventListener('click',e=>{
   if(t.closest('#fx')){$('ferr').hidden=true;return}
   const a=t.closest('[data-fa]');if(a){ferrAba=a.dataset.fa;ferrMsg='';ferrRender();return}
   const q=t.closest('[data-fe]');if(q&&!q.disabled){ferrEss=ferrEss?0:FERR_ESS;ferrRender();return}
+  const q2=t.closest('[data-fq]');if(q2&&!q2.disabled){ferrQuebrar(+q2.dataset.fq);return}
   const f=t.closest('[data-ff]');if(f&&!f.disabled)ferrForjar(f.dataset.ff);
 });
 
@@ -6033,12 +6097,12 @@ const DUNGEONS={
   boss:{mid:'young-red-dragon',esc:2.5,cor:'#a82a20',n:"Zhar'Kuun, Dragão Rubro Ancião",ic:'🐲',hp:14500,ca:21,vel:1,at:[{b:10,q:2,f:10,m:4},{b:10,q:2,f:6,m:4},{b:10,q:2,f:6,m:4}],
    esp:[{id:'sopro',n:'Sopro de Fogo',tipo:'aoe',cd:20,q:7,f:6,m:0,dc:18},{id:'cauda',n:'Golpe de Cauda',tipo:'multi',alvos:2,cd:12,q:3,f:8,m:4,dc:17}],
    inv:[{em:.5,q:2,t:dgInim('horned-devil',{ic:'👿',hp:.8,m:0,b:-2})}]}},
- 30:{id:30,nome:'Cidadela do Lich Sem Nome',ic:'🪦',min:30,rar:[3,3],pot:{lendaria:5,suprema:3},chRaro:.40,xp:60000,ouro:{5:36000,6:44000},
+ 30:{id:30,nome:'Cidadela do Lich Sem Nome',ic:'🪦',min:30,rar:[3,4],pot:{lendaria:5,suprema:3},chRaro:.40,xp:60000,ouro:{5:36000,6:44000},
   ondas:[[{t:dgInim('mummy-lord',{ic:'🏺',hp:.6,m:-2,b:-2}),q:4}],[{t:dgInim('androsphinx',{ic:'🦁',hp:.5,m:-1,b:-2}),q:2},{t:dgInim('mummy-lord',{ic:'🏺',hp:.6,m:-2,b:-2}),q:3}]],
   boss:{mid:'lich',esc:1.9,cor:'#7d6ad0',n:'Morvath, o Lich Sem Nome',ic:'💀',mal:true,hp:62000,ca:19,vel:1,at:[{b:13,q:3,f:6,m:6},{b:13,q:3,f:6,m:6}],
    esp:[{id:'dor',n:'Palavra de Poder: Dor',tipo:'aoe',cd:15,q:9,f:6,m:0,dc:20},{id:'toque',n:'Toque Paralisante',tipo:'multi',alvos:2,cd:11,q:4,f:8,m:6,dc:19}],
    inv:[{em:.66,q:2,t:dgInim('mummy-lord',{ic:'🏺',hp:.6,m:-2,b:-2})},{em:.33,q:2,t:dgInim('mummy-lord',{ic:'🏺',hp:.6,m:-2,b:-2})}]}},
- 40:{id:40,nome:'Trono do Dragão Dourado',ic:'🏆',min:40,dano:2,rec:'Dificuldade extrema: só para grupos de personagens muito fortes, com armas e equipamentos mágicos de bônus +5 ou mais.',rar:[3,3],pot:{divina:5,lendaria:3},chRaro:.40,xp:100000,ouro:{5:60000,6:72000},
+ 40:{id:40,nome:'Trono do Dragão Dourado',ic:'🏆',min:40,dano:2,rec:'Dificuldade extrema: só para grupos de personagens muito fortes, com armas e equipamentos mágicos de bônus +5 ou mais.',rar:[4,5],pot:{divina:5,lendaria:3},chRaro:.40,xp:100000,ouro:{5:60000,6:72000},
   ondas:[[{t:dgInim('adult-red-dragon',{ic:'🐲',hp:.55,m:-3,b:-3}),q:4}],[{t:dgInim('adult-blue-dragon',{ic:'🐉',hp:.55,m:-3,b:-3}),q:3},{t:dgInim('planetar',{ic:'👼',hp:.55,m:-3,b:-3}),q:3}]],
   boss:{mid:'ancient-gold-dragon',esc:2.6,cor:'#e0b020',n:'Solvaryn, o Dragão Dourado Ancestral',ic:'🐲',hp:105000,ca:22,vel:1,at:[{b:17,q:2,f:10,m:10},{b:17,q:2,f:6,m:10},{b:17,q:2,f:6,m:10}],
    esp:[{id:'sopro',n:'Sopro de Fogo Dourado',tipo:'aoe',cd:19,q:24,f:10,m:0,dc:24},{id:'cauda',n:'Golpe de Cauda',tipo:'multi',alvos:3,cd:11,q:4,f:8,m:10,dc:23}],
@@ -6233,16 +6297,9 @@ function dgPremio(sn){
     if(!semXp){const xk=Math.round(def.xp*DG_XP_K);recXp(xk);linhas.push('✨ '+xk.toLocaleString('pt-BR')+' XP')}else linhas.push('Nível alto demais para esta dungeon: sem XP (só ouro).');
     S.gold+=def.ouro;linhas.push('💰 '+def.ouro.toLocaleString('pt-BR')+' moedas de ouro');
     {const pp=def.pot||{};for(const k in pp){S.inv[k]=(S.inv[k]||0)+pp[k];linhas.push('🧪 '+pp[k]+' × '+POCOES.find(p=>p.id===k).n)}}
-    if(temUnica()){
-      // item 11: a arma única de cada classe é uma só; se cair outra igual, vira prêmio em vez de bloquear a chance
-      if(Math.random()<def.drop){const id=UNICAS[S.classe],n=3;S.inv.suprema=(S.inv.suprema||0)+n;
-        linhas.push('🌟 A arma única <b>'+(ITENS[id]?ITENS[id].n:'única')+'</b> caiu de novo, mas é idêntica à que você já tem: convertida em 🧪 '+n+' × '+POCOES.find(p=>p.id==='suprema').n)}
-      else linhas.push('Você já possui sua arma única: o Boss dá ouro, XP e, se a sorte ajudar, um prêmio extra ('+Math.round(def.drop*100)+'%).')
-    }else{
-      if(Math.random()<def.drop){const id=UNICAS[S.classe];S.unica=id;S.itens.push(id);if(id==='vingadora')S.vg={xp:0,cd:{},t:{}};
-        linhas.push('🌟 DROP ÚNICO: <b>'+ITENS[id].n+'</b>! (vai para a Bolsa)')}
-      else linhas.push('A arma única não caiu desta vez ('+Math.round(def.drop*100)+'% de chance).')
-    }
+    if(Math.random()<def.drop){const id=UNICAS[S.classe],rep=temUnica();S.unica=S.unica||id;S.itens.push(id);if(id==='vingadora'&&!S.vg)S.vg={xp:0,cd:{},t:{}};
+      linhas.push('🌟 DROP ÚNICO: <b>'+ITENS[id].n+'</b>! (vai para a Bolsa'+(rep?'; é repetida, mas fica guardada: o Ferreiro pode quebrá-la em Essência da Magia':'')+')')}
+    else linhas.push('A arma única não caiu desta vez ('+Math.round(def.drop*100)+'% de chance).')
   }else if(sn.fim==='vitoria'){
     const lock=S.dg[DG.d]===dgHoje();
     if(lock){linhas.push('Vitória! Você já recebeu a recompensa desta dungeon hoje (1 por dia).')}
@@ -6254,7 +6311,7 @@ function dgPremio(sn){
       {const pp=def.pot||{};for(const k in pp){S.inv[k]=(S.inv[k]||0)+pp[k];linhas.push('🧪 '+pp[k]+' × '+POCOES.find(p=>p.id===k).n)}}
       const itens=[dgItem(def.rar[0])];if(Math.random()<(def.chRaro||.40))itens.push(dgItem(def.rar[1]===undefined?1:def.rar[1]));
       // Nv10: +1 garantido, +2 (35%); Nv20: +2 garantido, rar.3 (40%) — rar = [garantido, chance]
-      for(const it of itens){S.itens.push(it);linhas.push('⚔️ '+ITENS[it].n+' ('+['','comum','incomum','raro'][ITENS[it].rar]+')')}
+      for(const it of itens){S.itens.push(it);linhas.push('⚔️ '+ITENS[it].n+' ('+(RAR_IT[ITENS[it].rar]||['mágico'])[0].toLowerCase()+')')}
     }
   }else linhas.push('Derrota. Você só perdeu as poções usadas.');
   salvar();DG.linhas=linhas;log('🕳️ Dungeon: '+(sn.fim==='vitoria'?'VITÓRIA':'derrota')+' · '+linhas.join(' · '));dgDesenha();
@@ -6262,7 +6319,7 @@ function dgPremio(sn){
 function dgItem(rar){
   const c=cls(),base=c.fav.slice();if(c.arm.includes('escudo'))base.push('escudo','escudo');
   const id=base[Math.floor(Math.random()*base.length)],arma=id!=='escudo';
-  const suf=rar===1?'_m1':rar===2?'_m2':(arma?(Math.random()<.5?'_r3p':'_r3f'):(Math.random()<.5?'_r3g':'_r3m'));
+  const suf=rar===1?'_m1':rar===2?'_m2':rar===4?'_m4':rar>=5?'_m5':(arma?(Math.random()<.5?'_r3p':'_r3f'):(Math.random()<.5?'_r3g':'_r3m'));
   const r=id+suf;return ITENS[r]?r:id+'_m1';
 }
 // ---------- tela de batalha ----------
@@ -7357,6 +7414,13 @@ setInterval(()=>{if(!S)return;pfGaranta();pfSubscrever();pfDmLigar();const b=$('
 // ===== LOG de atualizações (Catálogo → Log). Cada atualização nova entra NO TOPO desta lista. =====
 // {id, data, titulo, itens:[{ic, t, antes, agora}]}   (antes pode ser vazio para recursos novos)
 const CHANGELOG=[
+ {id:'v122',data:'15/12/2026',titulo:'Itens mágicos escalonados, Ferreiro quebra itens presos, destaque de habilidades',itens:[
+  {ic:'⚔️',t:'+1 < +2 < +3 < +4 < +5, sempre',antes:'Alguns itens +3 davam menos dano que o +2, e as armas únicas valiam menos que um +1.',agora:'Cada nível de bônus dá mais dano que o anterior, na mesma arma, mesmo que os dados mudem. Armas únicas valem +4. Escudos seguem a mesma regra em CA e PV.'},
+  {ic:'🕳️',t:'Dungeons dão itens mais fortes quanto mais difíceis',antes:'Nv 30 e 40 davam os mesmos itens.',agora:'Nv 10: +1/+2 · Nv 20: +2/+3 · Nv 30: +3/+4 · Nv 40: +4/+5.'},
+  {ic:'🎒',t:'Itens repetidos se acumulam na Bolsa',antes:'Se você já tinha a arma única, ela não podia cair de novo.',agora:'A arma única pode cair de novo e fica guardada na Bolsa.'},
+  {ic:'♻️',t:'Ferreiro quebra item preso em Essência da Magia',antes:'',agora:'Na aba "Quebrar item preso" do Eadric, cada arma única guardada na Bolsa vira 3 Essências da Magia.'},
+  {ic:'✨',t:'Destaque ao usar habilidade',antes:'Difícil perceber quando o personagem usava uma habilidade.',agora:'Faixa com o nome, aura colorida, som e um leve tremor da tela.'}
+ ]},
  {id:'v119',data:'14/12/2026',titulo:'Cores de itens e poções, Passe por PP, ouro menor e dungeons mais duras',itens:[
   {ic:'🎨',t:'Bordas por força do item e da poção',antes:'Brilho diferente por item.',agora:'Comum sem borda · +1 verde · +2 laranja · +3 amarelo · +4 azul · +5 vermelho · roxo para a poção mais forte. As poções seguem a mesma sequência.'},
   {ic:'🧪',t:'Poções de cura com novos dados',antes:'',agora:'Simples 2d4 · Cura 4d4 · Maior 6d4+2 · Superior 8d4+2 · Lendária 12d4+4 · Divina 12d6+6 · Suprema 16d6+10.'},
@@ -9077,6 +9141,11 @@ function rodadaFeiticeiro(m){
   (escMagia(0)||ESCOLHAS.feiticeiro[0][0]).run(m);
 }
 
+// v122: toda arma mágica rende mais dano que a de bônus menor (+1 < +2 < +3 < +4 < +5), mesmo que os dados mudem.
+// Armas únicas (ligadas ao personagem) valem +4 de dano; o resto já nasce com o bônus da sua raridade.
+for(const id in ITENS){const it=ITENS[id];if(!it||it.tipo!=='arma'||!it.mag||it.enc)continue;
+  const t=Math.max(1,Math.min(5,it.rar||1));if((it.ba||0)<t)it.ba=t;}
+
 // ===================== NÍVEIS ÉPICOS (21–40; preparado para 60) =====================
 // Acima do nível 20 o personagem recebe "Dádivas Épicas" automáticas: mais PV, +1 de CA a cada 4 níveis e dano maior.
 // Todos os números vivem aqui: para ir ao nível 60 basta subir MAXLVL (core.js) e calibrar estas constantes.
@@ -9584,7 +9653,7 @@ function eqRender(){
 }
 // ----- tooltip dos equipamentos -----
 const TD_PT={slashing:'cortante',piercing:'perfurante',bludgeoning:'contundente'};
-const RAR_IT=[['Mundano','#9a9a9a'],['Mágico +1','#4cd964'],['Mágico +2','#ff9a1f'],['Mágico +3','#ffe14d'],['Único (+4)','#3d8bff'],['Mágico +5','#ff3b3b']];
+const RAR_IT=[['Mundano','#9a9a9a'],['Mágico +1','#4cd964'],['Mágico +2','#ff9a1f'],['Mágico +3','#ffe14d'],['Mágico +4','#3d8bff'],['Mágico +5','#ff3b3b']];
 // comparação com o item equipado no mesmo slot (aparece ao passar o mouse na Bolsa, lojas, leilão, forja)
 function valItem(i){const f=cls().fav.includes(i.base||i.id)||!!(racaInfo()&&racaInfo().arm.includes(i.base||i.id));
   return{dano:i.tipo==='arma'?(i.d?i.d[0]*(i.d[1]+1)/2:0)+(f?(i.ba||0):0):0,atq:i.tipo==='arma'&&f?(i.bat||0):0,ca:(i.tipo==='armadura'?i.ca:i.tipo==='escudo'?(i.ca||2):0)+(i.bca||0),hp:i.bhp||0}}
@@ -9595,7 +9664,7 @@ function cmpHtml(it,eq){
   return L.length?'<div class="tcmp"><p class="tf" style="margin:6px 0 2px;opacity:.9;color:#ffd98a">Comparado ao equipado:</p>'+L.join('')+'</div>':'<p class="tf" style="color:#ffd98a">Igual ao equipado em números.</p>';
 }
 function tipHtml(slot,it,rod,eqCmp){
-  const [nm,cor]=RAR_IT[it.rar||0],L=[];const lin=(r,v,c)=>L.push('<div class="tl"><span>'+r+'</span><b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b></div>');
+  const [nm0,cor]=RAR_IT[it.rar||0],nm=(it.lig&&it.rar===4)?'Único (+4)':nm0,L=[];const lin=(r,v,c)=>L.push('<div class="tl"><span>'+r+'</span><b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b></div>');
   const base=ITENS[it.base||it.id]||it;
   let tipo=it.tipo==='arma'?'Arma '+(base.cat==='simples'?'simples':'marcial'):it.tipo==='armadura'?'Armadura '+({leve:'leve',media:'média',pesada:'pesada'})[it.cat]:it.tipo==='escudo'?'Escudo':(SLOTS.find(s=>s[0]===slot)||[0,'Item'])[1];
   if(it.tipo==='arma'){
@@ -10854,7 +10923,7 @@ const ALIAS={rapieira:'w_rapiera',escudo:'s_escudo_comum',
   malho:'w_martelo_pesado',malho_de_guerra:'w_martelo_pesado',martelo_de_batalha:'w_martelo_de_guerra',clava_de_ferro:'w_clava',
   lanca_de_guerra:'w_lanca',adaga_serrilhada:'w_adaga',arco_composto:'w_arco_longo',arco_longo_elfico:'w_arco_longo',arco_de_guerra:'w_arco_longo',foice:'w_glaive',foice_lunar:'w_glaive'};
 function chave(it){
-  const n=sl(String(it.n||'').replace(/\s*\+\d+\s*$/,''));
+  const n=sl(String(it.n||'').replace(/\s*\+\d+.*$/,'').replace(/\s+(do guardi[aã]o|da muralha)$/i,''));
   if(it.s==='armadura'||it.tipo==='armadura')return ARM[n]||null;
   if(it.s==='escudo'||it.tipo==='escudo')return n==='escudo'?'s_escudo_comum':('s_'+n);
   if(it.s==='arma'||it.tipo==='arma')return ALIAS[n]||('w_'+n);
