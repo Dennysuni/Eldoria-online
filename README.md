@@ -2,7 +2,9 @@
 
 Jogo de RPG idle no navegador, baseado no SRD 5.1 de D&D (CC-BY 4.0).
 
-- `public/index.html`: o jogo inteiro (página única). Já traz a URL e a chave PÚBLICA do Supabase.
+- `public/index.html`: o site (história, monstros, Esferas, rank, guildas). `public/regras.html`: as regras.
+- `public/jogar.html`: o jogo inteiro, em /jogar. Já traz a URL e a chave PÚBLICA do Supabase.
+- `public/img/`: arte do jogo e do site.
 - `public/_headers`: cabeçalhos de segurança (CSP etc.) aplicados pela Cloudflare.
 - `wrangler.jsonc`: configuração do Cloudflare Workers (serve a pasta `public`).
 - `supabase/migrations/`: SQL do banco (tabelas, regras de acesso, funções).
