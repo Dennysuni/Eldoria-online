@@ -1,5 +1,5 @@
 # Mantém o projeto Supabase do Eldória ativo (o plano gratuito pausa projetos sem atividade por ~7 dias).
-# Faz uma consulta simples a cada 2 dias usando a chave PÚBLICA (publishable) — nenhum segredo é necessário.
+# Chama a função ping() (só devolve a hora, não lê tabelas) a cada 2 dias usando a chave PÚBLICA (publishable) — nenhum segredo é necessário.
 name: Supabase keep-alive
 on:
   schedule:
@@ -12,7 +12,7 @@ jobs:
       - name: Consulta ao banco
         run: |
           set -e
-          URL="https://treyuynsyyfjyeihpyoo.supabase.co/rest/v1/personagens?select=id&limit=1"
+          URL="https://treyuynsyyfjyeihpyoo.supabase.co/rest/v1/rpc/ping"
           KEY="sb_publishable_Ab6d-BtvCDQbqrqsyod1Ow_1ShEW2PB"
           for i in 1 2 3; do
             code=$(curl -s -o /tmp/r.txt -w '%{http_code}' "$URL" -H "apikey: $KEY" || true)
